@@ -67,9 +67,12 @@ in
                   EULA = "TRUE";
                   MEMORY = "16G";
                   USE_MEOWICE_FLAGS = "TRUE";
-                  TYPE = "FABRIC";
+                  TYPE = "MODRINTH";
+                  MODRINTH_LOADER = "fabric";
                   VERSION = "1.21.1";
-                  MODRINTH_PROJECTS = "cobbleverse,fabric-api";
+                  MODRINTH_PROJECTS = "fabric-api";
+                  MODRINTH_VERSION = "1.8.1";
+                  MODRINTH_MOCKPACK = "cobbleverse";
                   MODRINTH_DOWNLOAD_DEPENDENCIES = "required";
                 };
 
