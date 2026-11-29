@@ -51,23 +51,6 @@ in
       template.metadata = { inherit labels; };
       template.spec = {
         nodeSelector."kubernetes.io/hostname" = "r440";
-        # Start only once no other pod named `minecraft` or `cobblemon` runs on
-        # the node, so two servers never open the same world at once.
-        affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution = [
-          {
-            topologyKey = "kubernetes.io/hostname";
-            labelSelector.matchExpressions = [
-              {
-                key = "app.kubernetes.io/name";
-                operator = "In";
-                values = [
-                  "minecraft"
-                  name
-                ];
-              }
-            ];
-          }
-        ];
         containers = [
           {
             inherit name;
@@ -86,7 +69,7 @@ in
                   USE_MEOWICE_FLAGS = "TRUE";
                   TYPE = "FABRIC";
                   VERSION = "1.21.1";
-                  MODRINTH_PROJECTS = "cobblemon,fabric-api";
+                  MODRINTH_PROJECTS = "cobbleverse,fabric-api";
                   MODRINTH_DOWNLOAD_DEPENDENCIES = "required";
                 };
 
