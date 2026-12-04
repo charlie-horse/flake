@@ -1,12 +1,12 @@
 # Flake input updates, pushed straight to main (hands-free).
 #
-# `nix flake update` (every input, vllm-fork included), then the gate a
+# `nix flake update` (every input, vllm-sm70 included), then the gate a
 # human change gets: `nix flake check` (host evals and the k8s render
 # included). Only if it passes is flake.lock committed and pushed to main;
 # on failure nothing is pushed and the failed run is the signal.
 #
 # GITHUB_TOKEN pushes trigger no workflows, so the job then dispatches
-# render.yml on main. A vllm-fork bump is flagged in the
+# render.yml on main. A vllm-sm70 bump is flagged in the
 # commit message and run summary. Needs main to allow pushes by
 # github-actions[bot]. Details: docs/ci.md#updateyml
 name: update
@@ -77,12 +77,12 @@ jobs:
             | select(.new != .old)
             | "\(.k) \(.old[0:12]) -> \(.new[0:12])"' flake.lock)
           vllm=false
-          if echo "$rows" | grep -q '^vllm-fork '; then vllm=true; fi
+          if echo "$rows" | grep -q '^vllm-sm70 '; then vllm=true; fi
           {
             echo "flake.lock: update inputs ($(date -u +%Y-%m-%d))"
             echo
             if [ "$vllm" = true ]; then
-              echo "WARNING: vllm-fork moved. This changes c4130's production vLLM on its"
+              echo "WARNING: vllm-sm70 moved. This changes c4130's production vLLM on its"
               echo "next switch: build it on r440 and GC c4130 first."
               echo
             fi
@@ -97,7 +97,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$vllm" = true ]; then
-            echo "::warning::vllm-fork moved; c4130's next switch changes production vLLM"
+            echo "::warning::vllm-sm70 moved; c4130's next switch changes production vLLM"
           fi
 
       # Fast-forward only. If main moved during the run and the new commits
