@@ -1,10 +1,10 @@
 # Host values for the vLLM service. The modules, packages, models and the
-# Python environment live in vllm-sm70's flake (input `vllm-fork`, nix/ there).
+# Python environment live in vllm-sm70's flake (input `vllm-sm70`, nix/ there).
 # Docs: docs/hosts/c4130-vllm.md
 { inputs, ... }:
 {
   imports = [
-    inputs.vllm-fork.nixosModules.vllm # also imports nixosModules.lmcache
+    inputs.vllm-sm70.nixosModules.vllm # also imports nixosModules.lmcache
   ];
 
   services.vllm-sm70 = {

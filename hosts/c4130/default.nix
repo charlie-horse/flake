@@ -3,7 +3,7 @@
 #
 # Built by lib.system.x86_64-linux.mkServer (parts/hosts.nix): only this
 # dir + modules/cluster + modules/server, not the mkHost module tree.
-# Needs specialArgs `inputs` with inputs.vllm-fork (vllm-sm70; see flake.nix).
+# Needs specialArgs `inputs` with inputs.vllm-sm70 (see flake.nix).
 #
 # Keep the import order: list-merged options (such as firewall ports)
 # follow it.

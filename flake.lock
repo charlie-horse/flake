@@ -337,15 +337,15 @@
     "pyproject-build-systems": {
       "inputs": {
         "nixpkgs": [
-          "vllm-fork",
+          "vllm-sm70",
           "nixpkgs"
         ],
         "pyproject-nix": [
-          "vllm-fork",
+          "vllm-sm70",
           "pyproject-nix"
         ],
         "uv2nix": [
-          "vllm-fork",
+          "vllm-sm70",
           "uv2nix"
         ]
       },
@@ -366,7 +366,7 @@
     "pyproject-nix": {
       "inputs": {
         "nixpkgs": [
-          "vllm-fork",
+          "vllm-sm70",
           "nixpkgs"
         ]
       },
@@ -397,7 +397,7 @@
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "sops-nix": "sops-nix",
-        "vllm-fork": "vllm-fork"
+        "vllm-sm70": "vllm-sm70"
       }
     },
     "rust-overlay": {
@@ -444,11 +444,11 @@
     "uv2nix": {
       "inputs": {
         "nixpkgs": [
-          "vllm-fork",
+          "vllm-sm70",
           "nixpkgs"
         ],
         "pyproject-nix": [
-          "vllm-fork",
+          "vllm-sm70",
           "pyproject-nix"
         ]
       },
@@ -466,7 +466,7 @@
         "type": "github"
       }
     },
-    "vllm-fork": {
+    "vllm-sm70": {
       "inputs": {
         "nixpkgs": "nixpkgs_2",
         "pyproject-build-systems": "pyproject-build-systems",
