@@ -44,6 +44,7 @@ let
     "apps/headlamp" = ./components/apps/headlamp.nix;
     "apps/open-webui" = ./components/apps/open-webui.nix;
     "apps/atproto" = ./components/apps/atproto;
+    "apps/tangled-spindle" = ./components/apps/tangled-spindle;
     "apps/lldap" = ./components/apps/lldap;
     "apps/atproto-edge" = ./components/apps/atproto-edge;
     "apps/minecraft" = ./components/apps/minecraft;

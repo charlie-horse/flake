@@ -95,6 +95,7 @@ in
       clusterNode = {
         node = {
           gpu = false;
+          kvm = false;
           cri = "containerd";
           keepalivedPriority = 100;
           labels = { };

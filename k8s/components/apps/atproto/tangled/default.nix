@@ -11,6 +11,7 @@
 # KNOT_MASTER_KEY, unseals sealed-keys). Image: pkgs/atproto-images/
 # tangled-knot.nix, pushed to GHCR by .github/workflows/atproto-images.yml;
 # replicas 0 while digest is null.
+# CI runner: the spindle (apps/tangled-spindle).
 # Operation: docs/k8s/apps.md#atproto-services
 {
   lib,

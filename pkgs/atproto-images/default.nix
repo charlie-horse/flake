@@ -2,7 +2,13 @@
 # from upstream sources and pushed to GHCR by
 # .github/workflows/atproto-images.yml. Name -> streamLayeredImage script.
 # pkgsUnstable: nixpkgs-unstable, for the Rust toolchain these need.
-{ pkgs, pkgsUnstable }:
+# tangled: the `tangled` input's packages (null: no spindle image).
+{
+  pkgs,
+  pkgsUnstable,
+  tangled,
+}:
 import ./tranquil-pds.nix { inherit pkgs pkgsUnstable; }
 // import ./tangled-knot.nix { inherit pkgs pkgsUnstable; }
 // import ./atcr.nix { inherit pkgs; }
+// pkgs.lib.optionalAttrs (tangled != null) (import ./tangled-spindle.nix { inherit pkgs tangled; })
