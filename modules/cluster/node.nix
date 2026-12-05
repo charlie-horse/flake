@@ -117,6 +117,12 @@ in
       boot.kernelModules = [
         "br_netfilter"
         "overlay"
+      ]
+      # The Tangled spindle's microVMs talk to it over vsock.
+      ++ lib.optionals node.kvm [
+        "vhost"
+        "vsock"
+        "vhost_vsock"
       ];
     }
 
