@@ -56,6 +56,8 @@
         import ../pkgs/atproto-images {
           inherit pkgs;
           pkgsUnstable = inputs.nixpkgs-unstable.legacyPackages.${system};
+          # CI builds the images for x86_64 only.
+          tangled = if system == "x86_64-linux" then inputs.tangled.packages.${system} else null;
         }
       )
       # Installer ISO for the desktop host (lib/system/mkHost.nix).

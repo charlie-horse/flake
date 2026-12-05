@@ -82,6 +82,14 @@
     serviceIP = "10.96.0.25";
   };
 
+  # Tangled spindle (CI runner of the knot), namespace `tangled-spindle`
+  # (k8s/components/apps/tangled-spindle/). The hostname is the spindle's
+  # identity (did:web:<host>), and repositories name it: never change it.
+  tangledSpindle = {
+    host = "spindle.neuros.is";
+    serviceIP = "10.96.0.26";
+  };
+
   # ATCR AppView (OCI registry API and web UI).
   atcr = {
     host = "cr.neuros.is";
@@ -137,6 +145,8 @@
         "worker"
       ];
       gpu = true;
+      # /dev/kvm and vhost-vsock: the Tangled spindle may run here.
+      kvm = true;
       cri = "containerd";
       keepalivedPriority = 150;
       labels = { };
@@ -184,6 +194,7 @@
         "worker"
       ];
       gpu = false;
+      kvm = true;
       cri = "containerd";
       keepalivedPriority = 100;
       labels = { };
@@ -204,6 +215,7 @@
         "worker"
       ];
       gpu = false;
+      kvm = false;
       cri = "containerd";
       keepalivedPriority = 50;
       labels = { };

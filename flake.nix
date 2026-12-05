@@ -52,6 +52,12 @@
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
 
+    # The Tangled spindle (CI runner) image, pkgs/atproto-images/
+    # tangled-spindle.nix: the Tangled monorepo at a release tag. No
+    # nixpkgs.follows, so the spindle and its microVM image are upstream's
+    # tested set; move it with the tag.
+    tangled.url = "git+https://tangled.org/@tangled.org/core?ref=refs/tags/v1.20.1";
+
     # Kubernetes manifests in Nix (k8s/ renders every in-cluster resource).
     catenix.url = "github:charlie-horse/catenix";
     # The renders (helm, kubeconform) use the servers' nixpkgs.
