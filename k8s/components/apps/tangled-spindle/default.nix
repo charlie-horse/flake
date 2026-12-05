@@ -28,7 +28,7 @@ let
   garage = (import ../atproto/atcr/settings.nix).garage;
 
   # From .github/workflows/atproto-images.yml on main.
-  digest = null;
+  digest = "sha256:1c465d002c0446fd60d70bec6a1ac1a642f2eb60c1846f070e6065d6defe6fce";
   imageRepo = "ghcr.io/charlie-horse/flake/tangled-spindle";
   image = if digest == null then "${imageRepo}:main" else "${imageRepo}@${digest}";
 
