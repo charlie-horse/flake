@@ -13,6 +13,6 @@
     ./configuration.nix
     ./hardware-configuration.nix
     ./vllm
-    ./builder.nix
+    ./nix.nix
   ];
 }

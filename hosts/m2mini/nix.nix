@@ -29,7 +29,8 @@ in
         ];
         auto-optimise-store = true;
         trusted-users = users;
-        allowed-users = users;
+        # Plus the remote-build user (modules/cluster/nix-builders.nix).
+        allowed-users = users ++ [ "nixremote" ];
       };
   };
 
@@ -37,6 +38,7 @@ in
   # x86_64 paths, so this host gets only arch-independent paths from it
   # (sources, fixed-output downloads, data). netrc: sops key
   # nix-cache-netrc in secrets/m2mini.yaml (docs/build-cache.md); without
-  # it Nix warns and uses cache.nixos.org alone.
+  # it Nix warns and uses cache.nixos.org alone. Reached over the tailnet.
   custom.nixCache.enable = true;
+  custom.nixCache.viaTailnet = true;
 }

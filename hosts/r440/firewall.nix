@@ -8,8 +8,5 @@
     # ./configuration.nix opens ssh on every interface.
     # tailscaled's WireGuard port, for direct (non-relayed) connections.
     allowedUDPPorts = [ 41641 ];
-    # ssh on the direct link to c4130, for remote builds. ./cache.nix opens
-    # the cache port per source.
-    interfaces.bond0.allowedTCPPorts = [ 22 ];
   };
 }
