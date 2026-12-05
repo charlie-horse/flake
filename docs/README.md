@@ -14,7 +14,7 @@ tool these procedures use, except the root-CA tools in `ca-ceremony-tools`
 | --- | --- |
 | [cluster.md](cluster.md) | Changing a host, etcd health check, changing something in the cluster, Kubernetes API access, Tailscale |
 | [secrets.md](secrets.md) | Where each secret lives and how to change it |
-| [build-cache.md](build-cache.md) | r440 remote builder and binary cache: setup, adding and revoking a client |
+| [build-cache.md](build-cache.md) | Remote builds between the nodes, binary cache: setup, adding and revoking a client |
 | [ci.md](ci.md) | `nix flake check` as the gate, the pre-commit hook, CI rules |
 | [auth.md](auth.md) | sops-nix on the hosts, `custom.auth` (registering keys, enabling the factor, lockout recovery), desktop YubiKey |
 | [pki.md](pki.md) | Cluster PKI: renewal, break-glass, offline signing, CA rotation, export job |

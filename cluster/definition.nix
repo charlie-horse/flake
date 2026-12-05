@@ -109,6 +109,17 @@
     publicKey = "r440-cache-1:8fh7/X6s7t2jRyhLZZRc6boWitD/RSJt2B9DxmF5Gj8=";
   };
 
+  # Nix remote builds between the nodes (modules/cluster/nix-builders.nix).
+  # Every node builds for every other over the tailnet: user `user`, on sshd
+  # port `sshPort`, with the shared key whose public half is `publicKey`
+  # (private half: secrets/nix-builders.yaml). Per-node limits are
+  # nodes.<name>.nixBuilder.
+  nixBuilders = {
+    user = "nixremote";
+    sshPort = 2222;
+    publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILPRijIdI8bmXPSssaH2OyIc4BbwDmJISg4UJmj0Hj3c nixremote";
+  };
+
   # OIDC issuers whose tokens kube-apiserver accepts: authentik's provider
   # `kubernetes`, and provider `headlamp` for the ID tokens Headlamp
   # forwards. Each authentik provider is its own issuer, so `headlamp` must
@@ -170,6 +181,20 @@
         imageGCLowThresholdPercent = 97;
       };
       rollout.stage = "full";
+      # Nix builds (local and for the other nodes). maxJobs x cores CUDA
+      # compiler jobs must fit in nix-daemon's memory cap
+      # (hosts/c4130/nix.nix). speedFactor: higher gets picked first.
+      nixBuilder = {
+        maxJobs = 2;
+        cores = 8;
+        speedFactor = 4;
+        features = [
+          "nixos-test"
+          "benchmark"
+          "big-parallel"
+          "kvm"
+        ];
+      };
     };
 
     r440 = {
@@ -190,6 +215,19 @@
       taints = { };
       extraSANs = [ ];
       rollout.stage = "full";
+      # maxJobs x cores at most 16 CUDA compiler jobs, or the builds run
+      # this host out of RAM (hosts/r440/memory.nix caps nix-daemon).
+      nixBuilder = {
+        maxJobs = 2;
+        cores = 8;
+        speedFactor = 2;
+        features = [
+          "nixos-test"
+          "benchmark"
+          "big-parallel"
+          "kvm"
+        ];
+      };
     };
 
     m2mini = {
@@ -210,6 +248,15 @@
       taints = { };
       extraSANs = [ ];
       rollout.stage = "full";
+      nixBuilder = {
+        maxJobs = 1;
+        cores = 4;
+        speedFactor = 1;
+        features = [
+          "benchmark"
+          "big-parallel"
+        ];
+      };
     };
   };
 }

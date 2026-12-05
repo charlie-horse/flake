@@ -28,7 +28,16 @@ let
 
   # Through inputs.self, not a relative path: mkHost imports modules/ from
   # its own store copy, which has no ../cluster.
-  cache = (import "${inputs.self}/cluster/definition.nix").binaryCache;
+  cluster = import "${inputs.self}/cluster/definition.nix";
+  cache = cluster.binaryCache;
+  # The cache host's own address on the tailnet (WireGuard-encrypted).
+  # r440's nginx lets the cluster nodes' tailnet IPs in without the netrc
+  # (hosts/r440/cache.nix).
+  cacheUrl =
+    if cfg.viaTailnet then
+      "http://${cluster.nodes.${cache.node}.tailnetIP}:${toString cache.port}"
+    else
+      "https://${cache.host}";
 
   # nixpkgs' CUDA team cache. Its priority must stay below this cache's
   # (asserted below).
@@ -47,6 +56,16 @@ in
       description = ''
         Substituter priority (lower first). Must stay above
         cache.nixos.org's, so this cache serves only what that one lacks.
+      '';
+    };
+
+    viaTailnet = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Reach the cache over the tailnet, straight to its node, instead of
+        through the public tunnel. Only for cluster nodes: the cache lets
+        their tailnet IPs in without a password.
       '';
     };
 
@@ -103,7 +122,7 @@ in
         mode = "0600";
       };
       nix.settings = {
-        substituters = [ "https://${cache.host}?priority=${toString cfg.priority}" ];
+        substituters = [ "${cacheUrl}?priority=${toString cfg.priority}" ];
         trusted-public-keys = [ cache.publicKey ];
         netrc-file = cfg.netrcFile;
         connect-timeout = mkDefault 5;

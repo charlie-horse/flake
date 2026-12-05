@@ -44,7 +44,7 @@ at it.
 | Cloudflare API token `cert-manager/cloudflare-api-token` (Zone DNS Edit + Zone Read, zone `neuros.is` only; ACME issuers and dynamic DNS) | `k8s/secrets/cert-manager/cloudflare-api-token.sops.yaml` | before it expires: new token, `sops` the file, PR, merge, revoke the old one ([k8s/apps.md](k8s/apps.md#the-cloudflare-api-token)) |
 | ACME account keys `cert-manager/letsencrypt-{staging,production}-account` | Kubernetes Secrets only, made by cert-manager | never; lost, cert-manager registers a new account |
 | Binary cache: signing key, htpasswd, client netrc | `secrets/r440.yaml` (`harmonia-signing-key`, `nix-cache-htpasswd`), `secrets/<host>.yaml` (`nix-cache-netrc`) | [build-cache.md](build-cache.md) |
-| Remote-build SSH key `nixremote` | `secrets/c4130.yaml`; public half in `hosts/r440/builder.nix` | `ssh-keygen`, `sops` the private half, update the public half, PR, merge, switch both |
+| Remote-build SSH key `nixremote` (shared by the cluster nodes) | `nix-builder-ssh-key` in `secrets/nix-builders.yaml`; public half `nixBuilders.publicKey` in `cluster/definition.nix` | [build-cache.md](build-cache.md#remote-builds) |
 | Tailscale auth key (reinstall only) | `/var/lib/tailscale/authkey` (root, 0600) on the new server; delete after enrolment | admin console: pre-approved, non-ephemeral, tagged `tag:node` ([cluster.md](cluster.md#tailscale)) |
 | Admin password | `admin-password` (plaintext) in `secrets/common.yaml` | `sops secrets/common.yaml`, switch every host ([auth.md](auth.md#sops-nix-on-the-hosts)) |
 | charlie's password (Famine only) | `charlie-password` in `secrets/famine.yaml` | `sops secrets/famine.yaml` |
