@@ -9,8 +9,10 @@
 
   services.vllm-sm70 = {
     enable = true;
-    # Only one model fits on the GPUs at a time.
-    activeModel = "inkling-2-mini-uncensored";
+    # Only one model fits on the GPUs at a time. Every entry's weights stay
+    # on disk, so switching back (e.g. to "inkling-2-mini-uncensored") is
+    # this one line.
+    activeModel = "qwen4-35b-a3b";
     # Interfaces the API is open on. The API has no authentication.
     firewallInterfaces = [
       "eno1"
@@ -44,6 +46,49 @@
       "--hf-overrides"
       ''{"architectures":["FlintSm70ForCausalLM"]}''
     ];
+
+    # Qwen4-35B-A3B, GGUF UD-Q5_K_M (2 shards) with its vision tower
+    # (mmproj-F16.gguf, found next to the shards), served through vllm-sm70's
+    # GGUF plugin. The HF dir holds the tokenizer and config.
+    # Weights are placed by hand: docs/hosts/c4130-vllm.md#running-a-custom-model.
+    # The module adds --dtype half, TP2, --enable-prefix-caching and
+    # --enable-auto-tool-choice.
+    models."qwen4-35b-a3b" =
+      let
+        dir = "/var/lib/vllm/models";
+        hf = "${dir}/Qwen4-35B-A3B-hf";
+      in
+      {
+        path = "${dir}/Qwen4-35B-A3B-UD-Q5_K_M/Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf";
+        gguf = true;
+        lmcache = false;
+        asyncScheduling = true;
+        maxModelLen = 131072;
+        gpuMemoryUtilization = 0.87;
+        maxNumSeqs = 8;
+        maxNumBatchedTokens = 8192;
+        env = {
+          CUDA_DEVICE_ORDER = "PCI_BUS_ID";
+          VLLM_SKIP_P2P_CHECK = "0";
+          VLLM_PLUGINS = "sm70,gguf";
+        };
+        args = [
+          "--tokenizer"
+          hf
+          "--hf-config-path"
+          hf
+          "--speculative-config"
+          ''{"method":"mtp","num_speculative_tokens":1}''
+          "--reasoning-parser"
+          "qwen3"
+          "--tool-call-parser"
+          "qwen3_coder"
+          "--limit-mm-per-prompt"
+          ''{"image":1,"video":0}''
+          "--mm-processor-kwargs"
+          ''{"max_pixels":1048576}''
+        ];
+      };
   };
 
   # Enabled by the active model's `lmcache` field.
