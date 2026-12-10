@@ -4,10 +4,12 @@
 { inputs, ... }:
 let
   dir = "/var/lib/vllm/models";
-  hf = "${dir}/Qwen4-35B-A3B-hf";
   qwen4 =
     {
       path,
+      # Tokenizer and config. LMCache keys its cache on this folder, so
+      # each set of weights gets its own copy.
+      hf ? "${dir}/Qwen4-35B-A3B-hf",
       mtp ? null,
     }:
     {
@@ -113,6 +115,7 @@ in
     # dealignai's uncensored Q4_K_M build.
     models."qwen4-35b-a3b-uncensored" = qwen4 {
       path = "${uncensored}/Qwen4-35B-A3B-Q4_K_M.gguf";
+      hf = "${uncensored}/hf";
       mtp = "${uncensored}/mtp-Qwen4-35B-A3B-Q8_0.gguf";
     };
   };
