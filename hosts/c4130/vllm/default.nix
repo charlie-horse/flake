@@ -80,9 +80,12 @@
           hf
           "--hf-config-path"
           hf
-          # 4-bit KV cache: about 3x the tokens of fp16 (vllm-sm70 docs/nix.md).
+          # 4-bit KV cache, including the indexer's keys: about 3.7x the
+          # tokens of fp16 (vllm-sm70 docs/nix.md).
           "--kv-cache-dtype"
           "nvfp4"
+          "--attention-config"
+          ''{"indexer_kv_dtype":"nvfp4"}''
           "--speculative-config"
           ''{"method":"mtp","num_speculative_tokens":1}''
           "--reasoning-parser"
