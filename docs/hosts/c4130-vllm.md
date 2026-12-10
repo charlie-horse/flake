@@ -79,8 +79,10 @@ sm_70 (CUDA compute capability 7.0). Deploying:
 
 ## Bumping vllm-sm70
 
-In this repo on a branch: `nix flake update vllm-sm70` (or merge the
-`update.yml` PR that bumps it), CI, merge. Then deploy
+`vllm-sm70.url` in `flake.nix` names the branch `latest` or one commit
+sha. In this repo on a branch: `nix flake update vllm-sm70` (or merge the
+`update.yml` PR that bumps it), or put the new sha in the URL and run
+`nix flake lock`; then CI, merge. Then deploy
 ([c4130.md](c4130.md#deploying-c4130)) with the RAM guard around the switch.
 
 ## Kill switches
