@@ -61,7 +61,9 @@
       {
         path = "${dir}/Qwen4-35B-A3B-UD-Q5_K_M/Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf";
         gguf = true;
-        lmcache = false;
+        # vLLM picks KV blocks of 1088 tokens for this model (its startup log:
+        # "kv lcm block sizes"); the chunk must be a multiple of that.
+        lmcacheChunkSize = 1088;
         asyncScheduling = true;
         maxModelLen = 131072;
         gpuMemoryUtilization = 0.87;
