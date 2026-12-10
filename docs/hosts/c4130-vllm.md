@@ -3,7 +3,7 @@
 vLLM is the server that runs a language model on the GPUs and serves an
 OpenAI-style API. LMCache stores vLLM's KV cache (the per-request attention
 state) outside the GPUs: L1 in RAM, L2 on disk, so repeated prompts start
-faster. Both come from flake input `vllm-fork` (the vllm-sm70 repo: modules,
+faster. Both come from flake input `vllm-sm70` (the vllm-sm70 repo: modules,
 built-in models and per-model fields in its `nix/module.nix`);
 `hosts/c4130/vllm/default.nix` sets the host values. The V100 GPUs are
 sm_70 (CUDA compute capability 7.0). Deploying:
@@ -77,10 +77,10 @@ sm_70 (CUDA compute capability 7.0). Deploying:
    It takes minutes; the first start of a model also compiles kernels.
    Wait for "Application startup complete" or a Traceback.
 
-## Bumping vllm-fork
+## Bumping vllm-sm70
 
-`vllm-fork.url` in `flake.nix` names the branch `latest` or one commit
-sha. In this repo on a branch: `nix flake update vllm-fork` (or merge the
+`vllm-sm70.url` in `flake.nix` names the branch `latest` or one commit
+sha. In this repo on a branch: `nix flake update vllm-sm70` (or merge the
 `update.yml` PR that bumps it), or put the new sha in the URL and run
 `nix flake lock`; then CI, merge. Then deploy
 ([c4130.md](c4130.md#deploying-c4130)) with the RAM guard around the switch.

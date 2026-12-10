@@ -358,6 +358,7 @@ resolution and did:web documents only, served by nginx in
   open the existing sealed keys.
 - Back up `/var/lib/tangled-knot` on the node its volume is pinned to
   (repos, LFS, sealed keys, SSH host key).
+- CI: the [Tangled spindle](#tangled-spindle).
 
 ### ATCR
 
@@ -381,6 +382,80 @@ push; manage crew and storage at `https://hold.neuros.is/admin`.
   `curl https://cr.neuros.is/v2/`.
 - Back up `/var/lib/atcr` on the node its volumes are pinned to (blobs,
   signing and OAuth keys). Tags and manifests live in each owner's PDS.
+
+## Tangled spindle
+
+The CI runner for repositories on the knot: `components/apps/tangled-spindle/`,
+namespace `tangled-spindle`, image `pkgs/atproto-images/tangled-spindle.nix`
+(deployed like the [ATProto images](#atproto-services)). Workflows run in
+QEMU microVMs (small virtual machines), so the pod is privileged and runs
+on a node with `kvm = true` in `cluster/definition.nix`, preferring one
+without a GPU. Its database (repository secrets, allow-list, quotas) is
+copied continuously to the Garage bucket `tangled-spindle` by Litestream (a
+SQLite replication tool) and restored from it at every start, so the pod
+can move between those nodes. Clones, workflow logs and VM disks stay on
+the node they ran on, in `/var/lib/tangled-spindle`.
+
+Rules:
+
+- Admission stays `closed`: only the owner and the allow-list get CI.
+  Allow only people whose code may run on a cluster node.
+- Never change `cluster.tangledSpindle.host`: it is the spindle's DID
+  (`did:web:<host>`), and repositories name it.
+- Never replace `spindle-key` once the spindle has served: other services
+  cache the public key from its DID document and reject a new one.
+- The spindle starts only while `atcr-garage` is up: restore waits for the
+  bucket rather than start with an empty database.
+
+### Going live
+
+1. Create the bucket and its key, as a cluster admin:
+
+   ```sh
+   g="kubectl -n atproto exec deploy/atcr-garage -- /garage"
+   $g bucket create tangled-spindle
+   $g key create tangled-spindle      # prints the key ID and secret key
+   $g bucket allow --read --write tangled-spindle --key tangled-spindle
+   ```
+
+2. Write the Secret ([secrets.md](secrets.md#adding-one)) with the key and
+   a new signing key (an EC P-256 PEM), without plaintext on disk:
+
+   ```sh
+   read -rp 'Key ID: ' id; read -rsp 'Secret key: ' sk; echo
+   f=k8s/secrets/tangled-spindle/tangled-spindle-secrets.sops.yaml
+   kubectl create secret generic tangled-spindle-secrets -n tangled-spindle \
+       --dry-run=client -o yaml \
+       --from-literal=LITESTREAM_ACCESS_KEY_ID="$id" \
+       --from-file=LITESTREAM_SECRET_ACCESS_KEY=<(printf %s "$sk") \
+       --from-file=spindle-key=<(openssl ecparam -name prime256v1 -genkey -noout) \
+     | yq '.metadata |= {"name": .name, "namespace": .namespace} | sort_keys(..)' \
+     | sops encrypt --filename-override "$f" --input-type yaml --output-type yaml /dev/stdin > "$f.tmp" \
+     && mv "$f.tmp" "$f"
+   ```
+
+3. Pin the image `digest` in the component (as for the ATProto images),
+   in the same PR as the Secret. Merge.
+4. DNS route for `spindle.neuros.is` ([Cloudflare tunnel](#cloudflare-tunnel)).
+5. `curl https://spindle.neuros.is/_health`.
+6. On tangled.org, signed in as the owner: a repository's Settings →
+   Pipelines → select `spindle.neuros.is`. Push a
+   `.tangled/workflows/*.yml` to start a run.
+
+### Operating it
+
+The `spindle` command in the pod runs the admin subcommands with the
+pod's settings:
+
+- Let someone use it:
+  `kubectl -n tangled-spindle exec deploy/tangled-spindle -- spindle allowlist add <handle or DID>`.
+- Usage and limits: `… -- spindle quota usage`.
+- Logs: `kubectl -n tangled-spindle logs deploy/tangled-spindle`; workflow
+  logs in `/var/lib/tangled-spindle/logs` on the node that ran them.
+- Workflows name a microVM image with `image:`; the image ships only
+  `nixos` (the default). `engine: nixery` (Docker) workflows fail.
+- Back up the bucket `tangled-spindle` with Garage's data
+  ([ATCR](#atcr)).
 
 ## LLDAP
 

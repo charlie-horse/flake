@@ -18,6 +18,7 @@ rec {
         "fluxWebhook"
         "tranquilPds"
         "tangledKnot"
+        "tangledSpindle"
         "atcr"
         "atcrHold"
       ]
