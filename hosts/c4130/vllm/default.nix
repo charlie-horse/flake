@@ -2,6 +2,62 @@
 # Python environment live in vllm-sm70's flake (input `vllm-sm70`, nix/ there).
 # Docs: docs/hosts/c4130-vllm.md
 { inputs, ... }:
+let
+  dir = "/var/lib/vllm/models";
+  hf = "${dir}/Qwen4-35B-A3B-hf";
+  qwen4 =
+    {
+      path,
+      mtp ? null,
+    }:
+    {
+      inherit path;
+      gguf = true;
+      # vLLM picks KV blocks of 2112 tokens for this model with the NVFP4
+      # KV cache (its startup log: "kv lcm block sizes"); the chunk must be
+      # a multiple of that.
+      lmcacheChunkSize = 2112;
+      asyncScheduling = true;
+      maxModelLen = 131072;
+      gpuMemoryUtilization = 0.87;
+      maxNumSeqs = 8;
+      maxNumBatchedTokens = 8192;
+      env = {
+        CUDA_DEVICE_ORDER = "PCI_BUS_ID";
+        VLLM_SKIP_P2P_CHECK = "0";
+        VLLM_PLUGINS = "sm70,gguf";
+      };
+      args = [
+        "--tokenizer"
+        hf
+        "--hf-config-path"
+        hf
+        # 4-bit KV cache, including the indexer's keys: about 3.7x the
+        # tokens of fp16 (vllm-sm70 docs/nix.md).
+        "--kv-cache-dtype"
+        "nvfp4"
+        "--attention-config"
+        ''{"indexer_kv_dtype":"nvfp4"}''
+        "--speculative-config"
+        (builtins.toJSON (
+          {
+            method = "mtp";
+            num_speculative_tokens = 1;
+          }
+          // (if mtp == null then { } else { model = mtp; })
+        ))
+        "--reasoning-parser"
+        "qwen3"
+        "--tool-call-parser"
+        "qwen3_coder"
+        "--limit-mm-per-prompt"
+        ''{"image":1,"video":0}''
+        "--mm-processor-kwargs"
+        ''{"max_pixels":1048576}''
+      ];
+    };
+  uncensored = "${dir}/Qwen4-35B-A3B-UNCENSORED-Q4_K_M";
+in
 {
   imports = [
     inputs.vllm-sm70.nixosModules.vllm # also imports nixosModules.lmcache
@@ -12,7 +68,7 @@
     # Only one model fits on the GPUs at a time. Every entry's weights stay
     # on disk, so switching back (e.g. to "inkling-2-mini-uncensored") is
     # this one line.
-    activeModel = "qwen4-35b-a3b";
+    activeModel = "qwen4-35b-a3b-uncensored";
     # Interfaces the API is open on. The API has no authentication.
     firewallInterfaces = [
       "eno1"
@@ -22,9 +78,6 @@
     # (VLLM_SM70_MODELOPT_NVFP4_GEMV, ..._MOE_QPN_DECODE) give way to the
     # batched kernels: more total throughput, less speed per request.
     models.flint.maxNumSeqs = 20;
-    # Keep at 3 or less: with more concurrent requests its KV cache (vLLM's
-    # per-token attention memory) runs out and total throughput drops.
-    models."qwen3.8-27b".maxNumSeqs = 3;
     # Serves Flint with vllm-sm70's sm_70 model class (--hf-overrides);
     # upstream's FlintForCausalLM needs FlashInfer and bf16, which V100 lacks.
     # `args` replaces the module's Flint list (nix/module.nix in vllm-sm70),
@@ -47,57 +100,21 @@
       ''{"architectures":["FlintSm70ForCausalLM"]}''
     ];
 
-    # Qwen4-35B-A3B, GGUF UD-Q5_K_M (2 shards) with its vision tower
-    # (mmproj-F16.gguf, found next to the shards), served through vllm-sm70's
-    # GGUF plugin. The HF dir holds the tokenizer and config.
+    # Qwen4-35B-A3B GGUF builds with their vision tower (an mmproj-*.gguf
+    # found next to the model file), served through vllm-sm70's GGUF plugin.
+    # The HF dir holds the tokenizer and config. `mtp` is a separate MTP
+    # draft file, for builds that ship it outside the model file.
     # Weights are placed by hand: docs/hosts/c4130-vllm.md#running-a-custom-model.
     # The module adds --dtype half, TP2, --enable-prefix-caching and
     # --enable-auto-tool-choice.
-    models."qwen4-35b-a3b" =
-      let
-        dir = "/var/lib/vllm/models";
-        hf = "${dir}/Qwen4-35B-A3B-hf";
-      in
-      {
-        path = "${dir}/Qwen4-35B-A3B-UD-Q5_K_M/Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf";
-        gguf = true;
-        # vLLM picks KV blocks of 2112 tokens for this model with the NVFP4
-        # KV cache (its startup log: "kv lcm block sizes"); the chunk must be
-        # a multiple of that.
-        lmcacheChunkSize = 2112;
-        asyncScheduling = true;
-        maxModelLen = 131072;
-        gpuMemoryUtilization = 0.87;
-        maxNumSeqs = 8;
-        maxNumBatchedTokens = 8192;
-        env = {
-          CUDA_DEVICE_ORDER = "PCI_BUS_ID";
-          VLLM_SKIP_P2P_CHECK = "0";
-          VLLM_PLUGINS = "sm70,gguf";
-        };
-        args = [
-          "--tokenizer"
-          hf
-          "--hf-config-path"
-          hf
-          # 4-bit KV cache, including the indexer's keys: about 3.7x the
-          # tokens of fp16 (vllm-sm70 docs/nix.md).
-          "--kv-cache-dtype"
-          "nvfp4"
-          "--attention-config"
-          ''{"indexer_kv_dtype":"nvfp4"}''
-          "--speculative-config"
-          ''{"method":"mtp","num_speculative_tokens":1}''
-          "--reasoning-parser"
-          "qwen3"
-          "--tool-call-parser"
-          "qwen3_coder"
-          "--limit-mm-per-prompt"
-          ''{"image":1,"video":0}''
-          "--mm-processor-kwargs"
-          ''{"max_pixels":1048576}''
-        ];
-      };
+    models."qwen4-35b-a3b" = qwen4 {
+      path = "${dir}/Qwen4-35B-A3B-UD-Q5_K_M/Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf";
+    };
+    # dealignai's uncensored Q4_K_M build.
+    models."qwen4-35b-a3b-uncensored" = qwen4 {
+      path = "${uncensored}/Qwen4-35B-A3B-Q4_K_M.gguf";
+      mtp = "${uncensored}/mtp-Qwen4-35B-A3B-Q8_0.gguf";
+    };
   };
 
   # Enabled by the active model's `lmcache` field.
