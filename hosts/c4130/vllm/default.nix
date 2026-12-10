@@ -61,9 +61,10 @@
       {
         path = "${dir}/Qwen4-35B-A3B-UD-Q5_K_M/Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf";
         gguf = true;
-        # vLLM picks KV blocks of 1088 tokens for this model (its startup log:
-        # "kv lcm block sizes"); the chunk must be a multiple of that.
-        lmcacheChunkSize = 1088;
+        # vLLM picks KV blocks of 2112 tokens for this model with the NVFP4
+        # KV cache (its startup log: "kv lcm block sizes"); the chunk must be
+        # a multiple of that.
+        lmcacheChunkSize = 2112;
         asyncScheduling = true;
         maxModelLen = 131072;
         gpuMemoryUtilization = 0.87;
@@ -79,6 +80,9 @@
           hf
           "--hf-config-path"
           hf
+          # 4-bit KV cache: about 3x the tokens of fp16 (vllm-sm70 docs/nix.md).
+          "--kv-cache-dtype"
+          "nvfp4"
           "--speculative-config"
           ''{"method":"mtp","num_speculative_tokens":1}''
           "--reasoning-parser"
