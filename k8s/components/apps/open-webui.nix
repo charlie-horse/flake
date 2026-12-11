@@ -4,6 +4,7 @@
 #     (apps/cloudflared) -> Service open-webui at the fixed
 #     ClusterIP cluster.openWebui.serviceIP -> pod :8080
 #   models: vLLM's OpenAI-compatible API (vllmUrl)
+#   document embeddings: bge-m3 on c4130 (embeddingUrl)
 #
 # One replica (SQLite), data in a node-local volume. Login: local form plus
 # OIDC via authentik's provider `open-webui` (group `local-ai`); roles are
@@ -27,6 +28,8 @@ let
 
   port = 8080;
   vllmUrl = "http://${cluster.nodes.c4130.lanIP}:8000/v1";
+  # hosts/c4130/llama-cpp.nix
+  embeddingUrl = "http://${cluster.nodes.c4130.lanIP}:8001/v1";
   issuer = "https://${cluster.authentik.host}/application/o/open-webui/";
 
   env = {
@@ -43,11 +46,17 @@ let
     OPENAI_API_BASE_URL = vllmUrl;
     OPENAI_API_KEY = "none";
 
-    # No local embedding/RAG models, nothing downloaded.
+    # No local embedding/RAG models, nothing downloaded. Embeddings come
+    # from bge-m3 on c4130. Once saved in the database, these settings
+    # ignore env changes: docs/k8s/apps.md#open-webui.
     OFFLINE_MODE = "True";
     HF_HUB_OFFLINE = "1";
-    BYPASS_EMBEDDING_AND_RETRIEVAL = "True";
+    BYPASS_EMBEDDING_AND_RETRIEVAL = "False";
     RAG_EMBEDDING_ENGINE = "openai";
+    RAG_EMBEDDING_MODEL = "bge-m3";
+    RAG_OPENAI_API_BASE_URL = embeddingUrl;
+    RAG_OPENAI_API_KEY = "none";
+    RAG_EMBEDDING_BATCH_SIZE = "16";
     RAG_EMBEDDING_MODEL_AUTO_UPDATE = "False";
     RAG_RERANKING_MODEL_AUTO_UPDATE = "False";
     WHISPER_MODEL_AUTO_UPDATE = "False";

@@ -150,12 +150,14 @@
       cri = "containerd";
       keepalivedPriority = 150;
       labels = { };
-      # vLLM uses both GPUs. Only pods that tolerate this taint run here
-      # (the NVIDIA device plugin and flannel do); opt a pod in with
+      # vLLM and llama-cpp use the GPUs. Only pods that tolerate this
+      # taint run here (the NVIDIA device plugin and flannel do); opt a pod
+      # in with
       #   tolerations: [{ key: nvidia.com/gpu, operator: Equal,
       #                   value: vllm, effect: NoSchedule }]
       # plus runtimeClassName: nvidia and a nvidia.com/gpu resource limit
-      # (only while vLLM is stopped: the GPUs are not shareable).
+      # (only while vLLM and llama-cpp are stopped: the GPUs are not
+      # shareable).
       taints.gpu = {
         key = "nvidia.com/gpu";
         value = "vllm";

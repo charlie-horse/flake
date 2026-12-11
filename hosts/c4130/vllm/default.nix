@@ -21,7 +21,8 @@ let
       lmcacheChunkSize = 2112;
       asyncScheduling = true;
       maxModelLen = 131072;
-      gpuMemoryUtilization = 0.87;
+      # Leaves room for bge-m3 on GPU 1 (../llama-cpp.nix).
+      gpuMemoryUtilization = 0.83;
       maxNumSeqs = 8;
       maxNumBatchedTokens = 8192;
       env = {

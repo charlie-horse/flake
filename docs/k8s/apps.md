@@ -268,6 +268,21 @@ The Secret `open-webui/open-webui-secrets`:
 `open-webui`). After a change:
 `kubectl -n open-webui rollout restart deploy/open-webui`.
 
+Document search uses bge-m3 embeddings from c4130
+([c4130-vllm.md](../hosts/c4130-vllm.md#bge-m3-embeddings)). Open WebUI
+reads its settings from env only for keys its database doesn't hold yet,
+so after the first start a changed env setting does nothing. To change
+one, as an admin: **Admin Panel → Settings → Documents**. For bge-m3:
+
+- Embedding Model Engine: **OpenAI**.
+- API Base URL: the `embeddingUrl` in `components/apps/open-webui.nix`.
+- API Key: `none`.
+- Embedding Model: `bge-m3`. Embedding Batch Size: `16`.
+- Turn off **Bypass Embedding and Retrieval**.
+
+Save. After a change of embedding model, press **Reindex Knowledge Base
+Vectors** on the same page.
+
 ## ATProto services
 
 Tranquil PDS, the Tangled knot and ATCR, in the namespace `atproto`
