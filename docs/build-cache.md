@@ -1,22 +1,40 @@
-# Remote builder and binary cache (r440)
+# Remote builds and binary cache
 
-r440 is a **remote builder** for c4130 (c4130's Nix sends builds to it
-over SSH: `hosts/r440/builder.nix`, `hosts/c4130/builder.nix`) and serves
-its Nix store as a **binary cache** (a server other machines download
-finished builds from: `hosts/r440/cache.nix`; clients: `custom.nixCache`;
-host name and port: `cluster/definition.nix` `binaryCache`). The secrets
-are listed in [secrets.md](secrets.md).
+- **Remote builds:** every cluster node is a Nix **remote builder** (a
+  host that runs builds for another) for the other nodes, over the
+  tailnet. Each node also builds locally. Code:
+  `modules/cluster/nix-builders.nix`; limits per node:
+  `cluster/definition.nix` `nodes.<name>.nixBuilder`.
+- **Binary cache:** r440 serves its Nix store as a binary cache (a server
+  other machines download finished builds from: `hosts/r440/cache.nix`;
+  clients: `custom.nixCache`; host name and port: `cluster/definition.nix`
+  `binaryCache`).
 
-## Remote builder
+The secrets are listed in [secrets.md](secrets.md).
 
-- Keep `builderMaxJobs` in `hosts/r440/builder.nix` equal to `maxJobs` in
-  `hosts/c4130/builder.nix`, and `max-jobs × cores` on r440 at 16: more
-  than 16 nvcc jobs in total exhaust r440's RAM. A build that hits
-  nix-daemon's memory cap fails with an OOM kill; retry it.
-- **r440 down:** build on c4130 with `--option max-jobs 4` and expect the
-  RAM use.
-- Check from c4130: `sudo nix store ping --store ssh-ng://nixremote@<r440>`,
-  with `<r440>` the address in `hosts/c4130/builder.nix`.
+## Remote builds
+
+Nix sends a build to another node when that node has a free slot
+(`maxJobs`) and builds for the derivation's system. Among free nodes it
+picks the highest `speedFactor`. When none is free, it builds locally.
+Any user that may use Nix on a node gets this, admin included; no sudo.
+
+- Keep `maxJobs × cores` of a node within its nix-daemon memory cap
+  (`hosts/r440/memory.nix`, `hosts/c4130/nix.nix`). A build that hits
+  the cap fails with an OOM kill; retry it.
+- The build user `nixremote` must stay in `trusted-users` on every node.
+- A node with its own `nix.settings.allowed-users` list adds `nixremote`
+  to it (`hosts/m2mini/nix.nix`).
+- **Build only on this node:** add `--option builders ''` to the build
+  command.
+- **Check a builder** from another node:
+  `sudo nix store info --store 'ssh-ng://nixremote@<tailnet IP>:<sshPort>?ssh-key=/run/secrets/nix-builder-ssh-key'`,
+  with `<tailnet IP>` from `cluster/definition.nix` and `<sshPort>` from
+  its `nixBuilders`.
+- **Rotate the key:** `ssh-keygen -t ed25519 -N '' -C nixremote`, put the
+  private key in `secrets/nix-builders.yaml` as `nix-builder-ssh-key`
+  (`sops`), the public key in `nixBuilders.publicKey`, PR, merge, switch
+  every node.
 
 ## Binary cache
 
@@ -25,6 +43,9 @@ are listed in [secrets.md](secrets.md).
   `custom.nixCache.priority`, never equal to it.
 - Every host that builds or runs CUDA code, r440 included, sets
   `custom.nixCache.cuda.enable`.
+- Cluster nodes set `custom.nixCache.viaTailnet`: they reach the cache at
+  its node's tailnet IP, and nginx lets the nodes' tailnet IPs in without
+  the netrc. Other clients go through the tunnel with their netrc.
 - Never add a Cloudflare "Cache Everything" page rule or a Cache Rule
   covering the cache host.
 - If requests get 403/503 challenge pages, turn off Browser Integrity Check

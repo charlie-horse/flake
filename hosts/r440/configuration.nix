@@ -16,6 +16,9 @@
     "nix-command"
     "flakes"
   ];
+  # CUDA redist packages (nvcc, cuBLAS, ...) from nixpkgs' CUDA cache, for
+  # builds here and for the other nodes (builders-use-substitutes).
+  custom.nixCache.cuda.enable = true;
 
   #system.copySystemConfiguration = true;
 

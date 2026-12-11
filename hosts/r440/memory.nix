@@ -1,6 +1,7 @@
 # Memory limits: zram swap, a hard memory cap on nix-daemon (every build,
-# c4130's included), and builds first in line for the OOM killer. Build
-# concurrency is in ./builder.nix.
+# the other nodes' included), and builds first in line for the OOM killer.
+# Build concurrency is cluster.nodes.r440.nixBuilder
+# (cluster/definition.nix).
 { ... }:
 {
   # --- zram swap -----------------------------------------------------------

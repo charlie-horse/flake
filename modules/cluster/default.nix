@@ -5,8 +5,9 @@
 #   cluster  = import ./cluster/definition.nix;   # pure data
 #   hostName = "<node name>";                     # key in cluster.nodes
 # What the node runs follows its roles (etcd.nix, control-plane.nix,
-# tailscale-service.nix, node.nix; keepalived.nix and firewall.nix on every
-# node), limited by clusterNode.stage (cluster.nodes.<n>.rollout.stage).
+# tailscale-service.nix, node.nix; keepalived.nix, firewall.nix and
+# nix-builders.nix on every node), limited by clusterNode.stage
+# (cluster.nodes.<n>.rollout.stage).
 #
 # Every key and cert is a STRING path under /run/secrets/pki (sops-nix,
 # ./pki-sops.nix), so nothing secret is ever copied into /nix/store.
@@ -30,6 +31,7 @@ in
     ./firewall.nix
     ./tailscale-service.nix
     ./pki-sops.nix
+    ./nix-builders.nix
   ];
 
   options.clusterNode = {

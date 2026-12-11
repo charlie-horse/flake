@@ -15,6 +15,6 @@
     ./hardware-configuration.nix
     ./vllm
     ./llama-cpp.nix
-    ./builder.nix
+    ./nix.nix
   ];
 }

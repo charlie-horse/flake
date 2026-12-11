@@ -21,8 +21,8 @@ Getting onto a host: [CLAUDE.md](../CLAUDE.md#access).
 
 Rules for `/etc/nixos` (no edits, no `nix flake update`, no git as root):
 [CLAUDE.md](../CLAUDE.md#access). If a root-run git left root-owned files
-there, a switch or reboot gives the tree back to admin. Builds run on the
-remote builder ([build-cache.md](build-cache.md)).
+there, a switch or reboot gives the tree back to admin. Builds are shared
+between the nodes ([build-cache.md](build-cache.md#remote-builds)).
 
 ### etcd health check (any member, in bash)
 

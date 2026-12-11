@@ -22,6 +22,11 @@ let
 
   # Same sources as the cluster ports (modules/cluster/firewall.nix).
   nodeSources = lib.unique (lib.mapAttrsToList (_: n: n.lanIP) cluster.nodes ++ [ cluster.vip ]);
+
+  # The cluster nodes' tailnet IPs get in without the password
+  # (custom.nixCache.viaTailnet). tailscale0 is trusted here, so the
+  # firewall already lets the whole tailnet reach the port.
+  tailnetNodes = lib.mapAttrsToList (_: n: n.tailnetIP) cluster.nodes;
 in
 {
   # --- secrets -------------------------------------------------------------
@@ -80,6 +85,9 @@ in
         # Off: Nix asks for thousands of .narinfo files and the root disk
         # is slow.
         access_log off;
+        # Either a cluster node's tailnet IP or the password.
+        satisfy any;
+        ${lib.concatMapStrings (ip: "allow ${ip};\n") tailnetNodes}deny all;
         auth_basic "nix cache";
         auth_basic_user_file ${config.sops.secrets.nix-cache-htpasswd.path};
         # Never in a shared cache (Cloudflare's edge included), even

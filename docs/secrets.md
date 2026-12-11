@@ -45,7 +45,7 @@ at it.
 | ACME account keys `cert-manager/letsencrypt-{staging,production}-account` | Kubernetes Secrets only, made by cert-manager | never; lost, cert-manager registers a new account |
 | Tangled spindle `tangled-spindle/tangled-spindle-secrets`: signing key `spindle-key` (EC P-256; its DID document) and the Garage key `LITESTREAM_ACCESS_KEY_ID`/`LITESTREAM_SECRET_ACCESS_KEY` | `k8s/secrets/tangled-spindle/tangled-spindle-secrets.sops.yaml` | `spindle-key`: never once it has served. Garage key: new key on the bucket, `sops` the file, PR, merge ([k8s/apps.md](k8s/apps.md#tangled-spindle)) |
 | Binary cache: signing key, htpasswd, client netrc | `secrets/r440.yaml` (`harmonia-signing-key`, `nix-cache-htpasswd`), `secrets/<host>.yaml` (`nix-cache-netrc`) | [build-cache.md](build-cache.md) |
-| Remote-build SSH key `nixremote` | `secrets/c4130.yaml`; public half in `hosts/r440/builder.nix` | `ssh-keygen`, `sops` the private half, update the public half, PR, merge, switch both |
+| Remote-build SSH key `nixremote` (shared by the cluster nodes) | `nix-builder-ssh-key` in `secrets/nix-builders.yaml`; public half `nixBuilders.publicKey` in `cluster/definition.nix` | [build-cache.md](build-cache.md#remote-builds) |
 | Tailscale auth key (reinstall only) | `/var/lib/tailscale/authkey` (root, 0600) on the new server; delete after enrolment | admin console: pre-approved, non-ephemeral, tagged `tag:node` ([cluster.md](cluster.md#tailscale)) |
 | Admin password | `admin-password` (plaintext) in `secrets/common.yaml` | `sops secrets/common.yaml`, switch every host ([auth.md](auth.md#sops-nix-on-the-hosts)) |
 | charlie's password (Famine only) | `charlie-password` in `secrets/famine.yaml` | `sops secrets/famine.yaml` |
