@@ -1,4 +1,4 @@
-# vLLM and LMCache on c4130
+# vLLM, LMCache and bge-m3 on c4130
 
 vLLM is the server that runs a language model on the GPUs and serves an
 OpenAI-style API. LMCache stores vLLM's KV cache (the per-request attention
@@ -40,6 +40,12 @@ sm_70 (CUDA compute capability 7.0). Deploying:
 - **vllm.service owns the GPUs.** Before any other GPU job
   (`~admin/vllm-hand`, kernel tests, benchmarks), check
   `systemctl is-active vllm` and stop it. Start it again when done.
+  `llama-cpp` ([bge-m3 embeddings](#bge-m3-embeddings)) shares a GPU
+  with vLLM; stop it too when a job needs all of its memory.
+- **bge-m3's GPU memory.** vLLM's `gpuMemoryUtilization` leaves room for
+  `llama-cpp`. Raising one of them, or `llama-cpp`'s context or batch
+  flags, needs a check that the other still fits (`nvidia-smi` after a
+  128K-token prompt).
 - **Clients and Flint reasoning.** Flint always reasons (`enable_thinking`
   does nothing). The reasoning is in `message.reasoning` (streaming:
   `delta.reasoning`); `reasoning_content` is empty. For Qwen entries send
@@ -76,6 +82,33 @@ sm_70 (CUDA compute capability 7.0). Deploying:
    `journalctl _SYSTEMD_INVOCATION_ID=$(systemctl show -p InvocationID --value vllm)`.
    It takes minutes; the first start of a model also compiles kernels.
    Wait for "Application startup complete" or a Traceback.
+
+## bge-m3 embeddings
+
+`llama-cpp` is nixpkgs' llama.cpp server (`llama-server`). It runs the
+bge-m3 embedding model on one GPU and serves an OpenAI-style
+`/v1/embeddings` API (model name `bge-m3`). An embedding is a list of
+numbers that stands for a text's meaning; Open WebUI uses them to search
+uploaded documents. Config: `hosts/c4130/llama-cpp.nix`.
+
+Placing or replacing the weights, as admin on c4130:
+
+```sh
+mkdir -p ~/bge-m3-staging
+nix shell nixpkgs#python3Packages.huggingface-hub nixpkgs#python3Packages.hf-xet \
+  -c hf download ggml-org/bge-m3-Q8_0-GGUF --revision <sha> \
+  --local-dir ~/bge-m3-staging/bge-m3-Q8_0-GGUF
+```
+
+Then, with sudo: `mv` the dir into `/var/lib/llama-cpp-models/`,
+`chown -R root:root` it, and `sudo systemctl restart llama-cpp`.
+
+Check it:
+
+```sh
+curl -s 127.0.0.1:8001/v1/embeddings -H 'Content-Type: application/json' \
+  -d '{"model":"bge-m3","input":"hello"}' | head -c 200
+```
 
 ## Bumping vllm-sm70
 
