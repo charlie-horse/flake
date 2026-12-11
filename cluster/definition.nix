@@ -82,6 +82,14 @@
     serviceIP = "10.96.0.25";
   };
 
+  # Tangled spindle (CI runner of the knot), namespace `tangled-spindle`
+  # (k8s/components/apps/tangled-spindle/). The hostname is the spindle's
+  # identity (did:web:<host>), and repositories name it: never change it.
+  tangledSpindle = {
+    host = "spindle.neuros.is";
+    serviceIP = "10.96.0.26";
+  };
+
   # ATCR AppView (OCI registry API and web UI).
   atcr = {
     host = "cr.neuros.is";
@@ -148,15 +156,19 @@
         "worker"
       ];
       gpu = true;
+      # /dev/kvm and vhost-vsock: the Tangled spindle may run here.
+      kvm = true;
       cri = "containerd";
       keepalivedPriority = 150;
       labels = { };
-      # vLLM uses both GPUs. Only pods that tolerate this taint run here
-      # (the NVIDIA device plugin and flannel do); opt a pod in with
+      # vLLM and llama-cpp use the GPUs. Only pods that tolerate this
+      # taint run here (the NVIDIA device plugin and flannel do); opt a pod
+      # in with
       #   tolerations: [{ key: nvidia.com/gpu, operator: Equal,
       #                   value: vllm, effect: NoSchedule }]
       # plus runtimeClassName: nvidia and a nvidia.com/gpu resource limit
-      # (only while vLLM is stopped: the GPUs are not shareable).
+      # (only while vLLM and llama-cpp are stopped: the GPUs are not
+      # shareable).
       taints.gpu = {
         key = "nvidia.com/gpu";
         value = "vllm";
@@ -209,6 +221,7 @@
         "worker"
       ];
       gpu = false;
+      kvm = true;
       cri = "containerd";
       keepalivedPriority = 100;
       labels = { };
@@ -242,6 +255,7 @@
         "worker"
       ];
       gpu = false;
+      kvm = false;
       cri = "containerd";
       keepalivedPriority = 50;
       labels = { };

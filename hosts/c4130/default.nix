@@ -1,4 +1,5 @@
-# c4130: the cluster's GPU node; it serves vLLM (an LLM inference server).
+# c4130: the cluster's GPU node; it serves vLLM (an LLM inference server)
+# and bge-m3 embeddings (llama-cpp.nix).
 # Docs: docs/hosts/c4130.md (deploy), docs/hosts/c4130-vllm.md (vLLM/LMCache).
 #
 # Built by lib.system.x86_64-linux.mkServer (parts/hosts.nix): only this
@@ -13,6 +14,7 @@
     ./configuration.nix
     ./hardware-configuration.nix
     ./vllm
+    ./llama-cpp.nix
     ./nix.nix
   ];
 }

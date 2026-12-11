@@ -33,8 +33,8 @@
 
     # vLLM for V100 GPUs (packages + nixosModules.vllm/lmcache).
     # Must not follow `nixpkgs`: vllm-sm70 builds with its own pinned nixpkgs.
-    # Tracks the gated branch `latest`. docs/hosts/c4130-vllm.md.
-    vllm-sm70.url = "github:charlie-horse/vllm-sm70/latest";
+    # Tracks the gated branch `latest` or a pinned rev. docs/hosts/c4130-vllm.md.
+    vllm-sm70.url = "github:charlie-horse/vllm-sm70/65101825d6586f127fb039a120c1c42e3e530ddf";
 
     # m2mini's Asahi (Apple Silicon) support, pinned to a rev.
     apple-silicon-m2mini.url = "github:nix-community/nixos-apple-silicon/57a14ae9be0eaf7bf66e95490ed2d7c6f4bd4c9e";
@@ -51,6 +51,12 @@
     # (modules/server/vps-disk.nix). docs/hosts/vps.md.
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
+
+    # The Tangled spindle (CI runner) image, pkgs/atproto-images/
+    # tangled-spindle.nix: the Tangled monorepo at a release tag. No
+    # nixpkgs.follows, so the spindle and its microVM image are upstream's
+    # tested set; move it with the tag.
+    tangled.url = "git+https://tangled.org/@tangled.org/core?ref=refs/tags/v1.20.1";
 
     # Kubernetes manifests in Nix (k8s/ renders every in-cluster resource).
     catenix.url = "github:charlie-horse/catenix";
