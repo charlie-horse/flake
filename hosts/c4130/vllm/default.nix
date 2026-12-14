@@ -20,7 +20,7 @@ let
       # a multiple of that.
       lmcacheChunkSize = 2112;
       asyncScheduling = true;
-      maxModelLen = 131072;
+      maxModelLen = 1048576;
       # Leaves room for bge-m3 on GPU 1 (../llama-cpp.nix).
       gpuMemoryUtilization = 0.83;
       maxNumSeqs = 8;

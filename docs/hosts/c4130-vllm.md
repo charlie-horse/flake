@@ -45,7 +45,7 @@ sm_70 (CUDA compute capability 7.0). Deploying:
 - **bge-m3's GPU memory.** vLLM's `gpuMemoryUtilization` leaves room for
   `llama-cpp`. Raising one of them, or `llama-cpp`'s context or batch
   flags, needs a check that the other still fits (`nvidia-smi` after a
-  128K-token prompt).
+  long prompt).
 - **Clients and Flint reasoning.** Flint always reasons (`enable_thinking`
   does nothing). The reasoning is in `message.reasoning` (streaming:
   `delta.reasoning`); `reasoning_content` is empty. For Qwen entries send
