@@ -21,12 +21,16 @@ let
   socket = "/run/harmonia-cache.sock";
 
   # Same sources as the cluster ports (modules/cluster/firewall.nix).
-  nodeSources = lib.unique (lib.mapAttrsToList (_: n: n.lanIP) cluster.nodes ++ [ cluster.vip ]);
+  nodeSources = lib.unique (lib.catAttrs "lanIP" (lib.attrValues cluster.nodes) ++ [ cluster.vip ]);
 
   # The cluster nodes' tailnet IPs get in without the password
   # (custom.nixCache.viaTailnet). tailscale0 is trusted here, so the
-  # firewall already lets the whole tailnet reach the port.
-  tailnetNodes = lib.mapAttrsToList (_: n: n.tailnetIP) cluster.nodes;
+  # firewall already lets the whole tailnet reach the port. Never the edge
+  # nodes: their Traefik forwards public cache.neuros.is requests here, so
+  # those must still pass the password.
+  tailnetNodes = lib.mapAttrsToList (_: n: n.tailnetIP) (
+    removeAttrs cluster.nodes (cluster.edge.nodes or [ ])
+  );
 in
 {
   # --- secrets -------------------------------------------------------------

@@ -1,6 +1,6 @@
-# cloudflared + nginx sidecar, one replica per node (required pod
-# anti-affinity, every node's taints tolerated), so the tunnel has a
-# connector on every node and keeps serving while any node is down;
+# cloudflared + nginx sidecar, one replica per node but the edge nodes
+# (required pod anti-affinity, those nodes' taints tolerated), so the
+# tunnel has a connector on each and keeps serving while any node is down;
 # Cloudflare balances between the connectors.
 #
 # Must use hostNetwork: the nginx sidecar's connections to the ClusterIPs
@@ -31,7 +31,7 @@ in
   resources.apps.v1.Deployment.${name} = {
     metadata = { inherit namespace labels; };
     spec = {
-      replicas = lib.length (lib.attrNames cluster.nodes);
+      replicas = lib.length (lib.attrNames k8sLib.workloadNodes);
       selector.matchLabels = labels;
       # hostNetwork + fixed loopback ports: never two on one node, so
       # replace one at a time, no surge.

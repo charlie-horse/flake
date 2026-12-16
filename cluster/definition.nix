@@ -4,6 +4,53 @@
 # (via the `cluster` specialArg from lib/system/mkServer.nix),
 # k8s/components/infra/cluster-pki/leaves.nix and k8s/. Keep the shape
 # stable: add fields, don't rename them.
+let
+  # Shared by the edge nodes below. Worker only; the taint keeps every pod
+  # off them but those that tolerate it (the edge and the per-node
+  # DaemonSets such as flannel).
+  edgeNode = {
+    system = "x86_64-linux";
+    roles = [ "worker" ];
+    gpu = false;
+    kvm = false;
+    cri = "containerd";
+    labels."neuros.is/edge" = "true";
+    taints.edge = {
+      key = "node-role.neuros.is/edge";
+      value = "true";
+      effect = "NoSchedule";
+    };
+    extraSANs = [ ];
+    # 1 vCPU and 2 GB of RAM: reserve room for the host and the kubelet,
+    # and evict pods before the host runs out of memory. List every
+    # eviction signal: a partial evictionHard zeroes the others. The host
+    # keeps its swap file; pods never use swap.
+    kubeletConfig = {
+      systemReserved = {
+        cpu = "100m";
+        memory = "256Mi";
+      };
+      kubeReserved = {
+        cpu = "100m";
+        memory = "384Mi";
+      };
+      evictionHard = {
+        "memory.available" = "200Mi";
+        "nodefs.available" = "5Gi";
+        "nodefs.inodesFree" = "5%";
+        "imagefs.available" = "5Gi";
+        "imagefs.inodesFree" = "5%";
+      };
+      failSwapOn = false;
+      memorySwap.swapBehavior = "NoSwap";
+      maxPods = 30;
+    };
+    # "none" until secrets/pki/<node>.yaml exists: the cluster issues the
+    # node's certificates, the host runs nothing of the cluster.
+    rollout.stage = "none";
+    # No nixBuilder: not a build machine (modules/cluster/nix-builders.nix).
+  };
+in
 {
   name = "neurosis";
   domain = "leaffish-monster.ts.net";
@@ -100,6 +147,22 @@
   atcrHold = {
     host = "hold.neuros.is";
     serviceIP = "10.96.0.28";
+  };
+
+  # Public edge: Traefik (k8s/components/apps/edge/) runs with hostNetwork
+  # on each node in `nodes` and owns that node's Gateway; public DNS points
+  # at those nodes' public IPs. `ports` are the public listeners.
+  edge = {
+    nodes = [
+      "nether"
+      "phoenix"
+    ];
+    ports = {
+      http = 80;
+      https = 443;
+      ssh = 22;
+      minecraft = 25565;
+    };
   };
 
   # Uptime Kuma (k8s/components/apps/uptime-kuma/), uptime monitor of
@@ -278,6 +341,19 @@
           "big-parallel"
         ];
       };
+    };
+
+    # The public edge nodes (`edge.nodes`): VPS hosts with no LAN, so no
+    # lanIP or lanInterface. They reach the other nodes over the tailnet
+    # only. Joining: docs/hosts/vps.md.
+    nether = edgeNode // {
+      tailnetIP = "100.67.31.4";
+      sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBPvM8S+yPxImdIkKXWah1UQhYwd7OXDkBDAtvOOf//q";
+    };
+
+    phoenix = edgeNode // {
+      tailnetIP = "100.112.133.106";
+      sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJYI03csqid9QzAt6LV4Qf+3cnr5yxqAll+GZHCRpkrw";
     };
   };
 }

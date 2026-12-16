@@ -2,7 +2,8 @@
 # flannel, VRRP) to the cluster nodes' LAN IPs and the VIP only, and tcp 443
 # to anyone. tailscale0 is trusted when trustTailscale is set; otherwise
 # only the cluster ports are opened on it. Pods may reach the local
-# apiserver and kubelet.
+# apiserver and kubelet. Edge nodes (cluster.edge.nodes) open the edge
+# ports to anyone; sshd must stay off there, as Traefik owns port 22.
 {
   config,
   lib,
@@ -33,7 +34,9 @@ let
   udpPorts = lib.optional (has "worker") 8472;
   podTcpPorts = lib.optional apiserverHere cluster.apiserverPort ++ lib.optional (has "worker") 10250;
 
-  nodeSources = lib.unique (lib.mapAttrsToList (_: n: n.lanIP) cluster.nodes ++ [ cluster.vip ]);
+  lanIPs = lib.catAttrs "lanIP" (lib.attrValues cluster.nodes);
+  nodeSources = lib.unique (lanIPs ++ [ cluster.vip ]);
+  isEdge = lib.elem cfg.name (cluster.edge.nodes or [ ]);
 
   ports = ps: concatStringsSep "," (map toString ps);
   accept =
@@ -56,9 +59,19 @@ in
   };
 
   config = mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = isEdge -> !config.services.openssh.enable;
+        message = ''
+          clusterNode: ${cfg.name} is an edge node; turn sshd off there
+          (Traefik listens on port 22; Tailscale SSH is the way in).
+        '';
+      }
+    ];
+
     networking.firewall = {
       enable = lib.mkDefault true;
-      allowedTCPPorts = [ 443 ];
+      allowedTCPPorts = [ 443 ] ++ lib.optionals isEdge (lib.attrValues cluster.edge.ports);
       trustedInterfaces = lib.optional node.trustTailscale "tailscale0";
       interfaces.tailscale0 = mkIf (!node.trustTailscale) {
         allowedTCPPorts = tcpPorts;
@@ -73,7 +86,7 @@ in
         ++ lib.optionals vipHolder (
           map (src: ''
             iptables -A nixos-fw -p vrrp -s ${src} -j nixos-fw-accept
-          '') (lib.remove node.lanIP (lib.mapAttrsToList (_: n: n.lanIP) cluster.nodes))
+          '') (lib.remove node.lanIP lanIPs)
         )
       );
     };

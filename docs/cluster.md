@@ -41,6 +41,59 @@ sudo journalctl -u etcd --since -5min | grep -iE 'x509|tls|handshake'   # empty
 
 `$E snapshot save <file>` works as is: it takes exactly one endpoint.
 
+## Adding a node
+
+A node's certificates must be in git before its host can join, and the
+cluster issues them only for nodes in `cluster/definition.nix`. So a node
+joins in two PRs:
+
+1. **Declare it.** Give the host a directory in `hosts/` and an output in
+   `parts/hosts.nix` (`mkServer`), and enroll it in sops
+   ([auth.md](auth.md#sops-nix-on-the-hosts)). Add it to `nodes` in
+   `cluster/definition.nix` with `rollout.stage = "none"` (the host runs
+   nothing of the cluster yet), its `tailnetIP` (`tailscale ip -4` on the
+   host) and `sshHostKey` (`/etc/ssh/ssh_host_ed25519_key.pub` on the
+   host). Add a `.sops.yaml` rule for `secrets/pki/<node>.yaml` (the
+   admins and the host), next to the others. PR, merge. cert-manager
+   issues the node's certificates.
+2. **Bring its certificates.** Run the export job
+   ([pki.md](pki.md#export-job)) and merge its PR, which adds
+   `secrets/pki/<node>.yaml`.
+3. **Join.** Set `rollout.stage` to the stage the node should run
+   (`"full"` for a worker). PR, merge, switch the host
+   ([Changing a host](#changing-a-host)).
+4. **Check:** `kubectl get node <node> -o wide` shows it Ready with its
+   INTERNAL-IP, and `kubectl -n kube-flannel get pods -o wide` a Running
+   flannel pod on it.
+
+Rules:
+
+- A node with no `lanIP` has no LAN: it can only be a worker (eval
+  fails otherwise), its INTERNAL-IP is its tailnet IP, and it reaches the
+  API by the Tailscale Service, never the VIP. It needs the pod network on
+  the tailnet ([below](#changing-the-pod-network-transport)) and the
+  tailnet policy in [Tailscale](#tailscale-service-for-the-api-svckube-api).
+- A node without `nixBuilder` takes no part in remote builds
+  ([build-cache.md](build-cache.md#remote-builds)).
+
+## Changing the pod network transport
+
+flannel (the pod network) carries traffic between pods on different nodes
+in VXLAN packets, over the LAN or the tailnet (`transport` in
+`k8s/components/infra/flannel.nix`). A change moves every node's flannel
+address and MTU (largest packet size); pods started before it keep the old
+MTU and lose large packets to other nodes. Before switching to the
+tailnet, the tailnet policy must let every node reach every other
+([Tailscale](#tailscale-service-for-the-api-svckube-api)).
+
+1. PR, merge. Flux rolls the flannel DaemonSet; wait for
+   `kubectl -n kube-flannel rollout status ds/kube-flannel-ds`.
+2. On each node, `ip -d link show flannel.1` shows the new `local`
+   address and MTU (1230 on the tailnet).
+3. One node at a time: `kubectl drain <node> --ignore-daemonsets
+   --delete-emptydir-data`, reboot the host, `kubectl uncordon <node>`,
+   then run the etcd check above. Every pod restarts with the new MTU.
+
 ## Changing something in the cluster
 
 1. Edit `k8s/` (or `cluster/definition.nix`) on a branch and open a PR. CI
@@ -108,8 +161,10 @@ nodes advertise it, unapproved, until this admin-console setup is done
 
 1. Services → Advertise → Define a Service: name `kube-api`, endpoint
    `tcp:6443`, description "neurosis Kubernetes API".
-2. Policy file: approve tag:node hosts automatically and let the admins
-   reach it (set `src` to who may use kubectl):
+2. Policy file: approve tag:node hosts automatically, let the admins
+   reach it (set `src` to who may use kubectl), and let the nodes reach
+   it and each other (the pod network, the kubelets and the API run over
+   the tailnet):
 
    ```jsonc
    "tagOwners": {
@@ -122,6 +177,8 @@ nodes advertise it, unapproved, until this admin-console setup is done
    },
    "grants": [
      { "src": ["autogroup:admin"], "dst": ["svc:kube-api"], "ip": ["tcp:6443"] },
+     { "src": ["tag:node"], "dst": ["svc:kube-api"], "ip": ["tcp:6443"] },
+     { "src": ["tag:node"], "dst": ["tag:node"], "ip": ["*"] },
    ],
    ```
 

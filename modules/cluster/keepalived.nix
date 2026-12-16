@@ -1,5 +1,5 @@
 # The apiserver VIP (virtual IP, cluster.vip), held by keepalived on every
-# node. Nodes talk VRRP (the failover protocol) over the LAN, unicast. The
+# node with a LAN (a lanIP). Nodes talk VRRP (the failover protocol) over the LAN, unicast. The
 # highest-priority node whose local apiserver answers /readyz holds the
 # VIP. /readyz needs no client cert.
 {
@@ -15,15 +15,15 @@ let
   node = cfg.node;
   port = toString cluster.apiserverPort;
   isControlPlane = lib.elem "controlPlane" cfg.activeRoles;
-  others = lib.filterAttrs (n: _: n != cfg.name) cluster.nodes;
+  others = lib.filterAttrs (n: v: n != cfg.name && v ? lanIP) cluster.nodes;
   controlPlanes = lib.filterAttrs (_: n: lib.elem "controlPlane" n.roles) cluster.nodes;
 in
 {
   options.clusterNode.keepalived.enable = mkOption {
     type = types.bool;
     # Not in the "etcd" stage: no apiserver runs there.
-    default = cfg.stage != "etcd";
-    defaultText = "clusterNode.stage != \"etcd\"";
+    default = cfg.stage != "etcd" && cfg.node ? lanIP;
+    defaultText = "clusterNode.stage != \"etcd\" and the node has a lanIP";
     description = "Run keepalived for the apiserver VIP on this node.";
   };
 

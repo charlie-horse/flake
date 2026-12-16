@@ -13,20 +13,17 @@
   # One NIC, IPv4 by DHCP from the provider.
   networking.useDHCP = true;
 
-  # Nothing is open on the public address. tailscaled's WireGuard port
-  # allows direct (non-relayed) tailnet connections.
+  # tailscaled's WireGuard port allows direct (non-relayed) tailnet
+  # connections. modules/cluster/firewall.nix opens the edge ports.
   networking.firewall = {
     enable = true;
     allowedUDPPorts = [ 41641 ];
   };
 
-  # sshd for the host key and ssh from the tailnet; port 22 stays closed on
-  # the public address. Tailscale SSH (modules/server/tailscale.nix) is the
-  # way in.
-  services.openssh = {
-    enable = true;
-    openFirewall = false;
-  };
+  # No sshd: Traefik owns port 22 here. Tailscale SSH
+  # (modules/server/tailscale.nix) is the way in; the host key (the sops
+  # identity) comes from modules/system/sops.nix.
+  services.openssh.enable = false;
 
   # admin (modules/system/admin.nix) is the only login.
   custom.server.legacyCharlie.enable = false;

@@ -49,6 +49,22 @@ in
     ];
   };
 
+  # In-cluster entry for the public edge (apps/edge, TCPRoute minecraft).
+  resources.core.v1.Service.mc-router = {
+    metadata = { inherit namespace labels; };
+    spec = {
+      selector = labels;
+      ports = [
+        {
+          name = "minecraft";
+          port = 25565;
+          targetPort = "minecraft";
+          protocol = "TCP";
+        }
+      ];
+    };
+  };
+
   resources.apps.v1.Deployment.${name} = {
     metadata = { inherit namespace labels; };
 

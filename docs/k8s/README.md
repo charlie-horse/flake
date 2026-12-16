@@ -114,4 +114,5 @@ Smoke test:
 
 - `flux get kustomizations` shows every Kustomization Ready.
 - `kubectl get clusterissuers` shows `cluster-ca` Ready.
-- `kubectl get pods -A -o wide` shows the per-node apps on every node.
+- `kubectl get pods -A -o wide` shows the per-node apps on every node but
+  the edge nodes (`edge.nodes` in `cluster/definition.nix`).

@@ -22,8 +22,8 @@ let
   # Scheduling, sizing and hardening shared by server and worker. The image
   # runs as `authentik` (uid 1000), so both meet `restricted`.
   common = {
-    # One per node (with the "hard" anti-affinity below).
-    replicas = lib.length (lib.attrNames cluster.nodes);
+    # One per node but the edge nodes (with the "hard" anti-affinity below).
+    replicas = lib.length (lib.attrNames k8sLib.workloadNodes);
     # One per node leaves no node for a surge pod, and the old pod would
     # never go: replace one at a time instead.
     deploymentStrategy = {
@@ -33,7 +33,7 @@ let
         maxUnavailable = 1;
       };
     };
-    # Every node's taints, so one lands on each node.
+    # Those nodes' taints, so one lands on each of them.
     tolerations = k8sLib.nodeTolerations;
     securityContext = {
       runAsNonRoot = true;
@@ -52,21 +52,20 @@ let
     };
   };
 
-  # Honour X-Forwarded-For/-Proto only from the tunnel's proxies:
-  # cloudflared + nginx (apps/cloudflared) use hostNetwork, so they reach
-  # the ClusterIP from their node's cni0 (.1) or flannel.1 (.0) address in
-  # each node's pod CIDR, or from a LAN IP; loopback is for healthchecks.
-  # Ordinary pods get .2 and up, so they cannot forge client IPs. Must list
-  # one /31 per node pod CIDR. -Proto must stay trusted from the proxies,
-  # or the issuer becomes http://.
-  trustedProxies = [
-    "10.244.0.0/31"
-    "10.244.1.0/31"
-    "10.244.2.0/31"
-    "127.0.0.1/32"
-    "::1/128"
-  ]
-  ++ map (n: "${n.lanIP}/32") (lib.attrValues cluster.nodes);
+  # Honour X-Forwarded-For/-Proto only from the public proxies: cloudflared
+  # + nginx (apps/cloudflared) and Traefik (apps/edge) use hostNetwork, so
+  # they reach the pods and ClusterIPs from their node's cni0 (.1) or
+  # flannel.1 (.0) address in that node's pod CIDR (any node subnet, as the
+  # controller picks them), or from a LAN IP; loopback is for healthchecks.
+  # Ordinary pods get .2 and up, so they cannot forge client IPs. -Proto
+  # must stay trusted from the proxies, or the issuer becomes http://.
+  trustedProxies =
+    k8sLib.nodePodNetworkAddresses
+    ++ [
+      "127.0.0.1/32"
+      "::1/128"
+    ]
+    ++ map (ip: "${ip}/32") (lib.catAttrs "lanIP" (lib.attrValues cluster.nodes));
 in
 {
   imports = [

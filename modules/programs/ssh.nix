@@ -79,10 +79,7 @@ in
     ];
 
     programs.ssh.knownHosts = mapAttrs (name: node: {
-      hostNames = nodeNames name ++ [
-        node.lanIP
-        node.tailnetIP
-      ];
+      hostNames = nodeNames name ++ lib.optional (node ? lanIP) node.lanIP ++ [ node.tailnetIP ];
       publicKey = node.sshHostKey;
     }) cluster.nodes;
 

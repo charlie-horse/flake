@@ -1,8 +1,9 @@
 # Remote builds and binary cache
 
-- **Remote builds:** every cluster node is a Nix **remote builder** (a
-  host that runs builds for another) for the other nodes, over the
-  tailnet. Each node also builds locally. Code:
+- **Remote builds:** every cluster node with a `nixBuilder` entry is a
+  Nix **remote builder** (a host that runs builds for another) for the
+  other such nodes, over the tailnet. Each node also builds locally; a
+  node without `nixBuilder` only builds locally. Code:
   `modules/cluster/nix-builders.nix`; limits per node:
   `cluster/definition.nix` `nodes.<name>.nixBuilder`.
 - **Binary cache:** r440 serves its Nix store as a binary cache (a server

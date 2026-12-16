@@ -87,7 +87,7 @@ in
   atproto-edge = port "cluster" "ATProto TLS edge (r440:443)" r440 443;
 }
 // lib.mapAttrs' (
-  n: v: lib.nameValuePair "kubelet-${n}" (port "hosts" "${n} kubelet" v.lanIP 10250)
+  n: v: lib.nameValuePair "kubelet-${n}" (port "hosts" "${n} kubelet" (v.lanIP or v.tailnetIP) 10250)
 ) cluster.nodes
 // {
   vllm = http "hosts" "c4130 vLLM API" "http://${c4130}:8000/health";

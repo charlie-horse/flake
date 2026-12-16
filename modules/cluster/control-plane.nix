@@ -159,7 +159,9 @@ in
 
     services.kubernetes.apiserver = {
       enable = true;
-      advertiseAddress = node.lanIP;
+      # The `kubernetes` Service's endpoints: the tailnet IP, so that pods
+      # on every node, those with no LAN too, reach the API.
+      advertiseAddress = node.tailnetIP;
       bindAddress = "0.0.0.0";
       # The flannel and NVIDIA device-plugin DaemonSets run privileged.
       allowPrivileged = true;
@@ -169,8 +171,9 @@ in
         "Node"
         "RBAC"
       ];
-      # The kubelets' InternalIP is their LAN IP (--node-ip), which their
-      # serving certs carry as a SAN; hostname (MagicDNS) as fallback.
+      # The kubelets' InternalIP is their LAN IP, or tailnet IP on a node
+      # with no LAN (--node-ip, ./node.nix), which their serving certs carry
+      # as a SAN; hostname (MagicDNS) as fallback.
       preferredAddressTypes = "InternalIP,Hostname,InternalDNS,ExternalDNS";
       runtimeConfig = "api/all=true";
 
