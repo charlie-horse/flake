@@ -1,6 +1,5 @@
 {
   lib,
-  cluster,
   k8sLib,
   ...
 }:
@@ -86,8 +85,6 @@ in
               {
                 name = "minecraft";
                 containerPort = 25565;
-                hostPort = 25565;
-                hostIP = cluster.nodes.r440.lanIP;
               }
             ];
             resources.requests = {

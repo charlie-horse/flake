@@ -1,7 +1,7 @@
 # ATCR hold (blob service with its own embedded PDS, did:web:<atcrHold.host>).
 #
-#   https://<cluster.atcrHold.host> -> cloudflared + nginx
-#     (apps/cloudflared) -> Service atcr-hold at the fixed ClusterIP
+#   https://<cluster.atcrHold.host> -> the edge
+#     (apps/edge) -> Service atcr-hold at the fixed ClusterIP
 #     cluster.atcrHold.serviceIP -> nginx sidecar :8081
 #       /atcr-blobs/...  -> Garage :3900 (S3, presigned URLs)
 #       everything else  -> hold :8080

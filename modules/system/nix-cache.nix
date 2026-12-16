@@ -64,7 +64,7 @@ in
       default = false;
       description = ''
         Reach the cache over the tailnet, straight to its node, instead of
-        through the public tunnel. Only for cluster nodes: the cache lets
+        through the public edge. Only for cluster nodes: the cache lets
         their tailnet IPs in without a password.
       '';
     };

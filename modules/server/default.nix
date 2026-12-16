@@ -35,9 +35,6 @@
   environment.systemPackages = [
     # /etc/nixos is a checkout of this flake on the servers.
     pkgs.git
-    # Tunnel management (`cloudflared tunnel ...`); hosts enable the tunnel
-    # service themselves.
-    pkgs.cloudflared
   ];
 
   # Re-owns all of /etc/nixos (the git checkout of this flake) to

@@ -36,8 +36,8 @@
           }
         ];
       };
-      # The webhook receiver is reached through the tunnel at a fixed IP
-      # (cluster.fluxWebhook, apps/cloudflared).
+      # The webhook receiver is reached through the edge at a fixed IP
+      # (cluster.fluxWebhook, apps/edge).
       patch = k8sLib.fixedServiceIP {
         service = "webhook-receiver";
         ip = cluster.fluxWebhook.serviceIP;

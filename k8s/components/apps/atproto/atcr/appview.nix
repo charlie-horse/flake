@@ -1,7 +1,7 @@
 # ATCR AppView: OCI distribution API and web UI, did:web:<atcr.host>.
 #
-#   https://<cluster.atcr.host> -> cloudflared + nginx
-#     (apps/cloudflared) -> Service atcr-appview at the fixed ClusterIP
+#   https://<cluster.atcr.host> -> the edge
+#     (apps/edge) -> Service atcr-appview at the fixed ClusterIP
 #     cluster.atcr.serviceIP -> pod :5000
 #
 # Manifests go to each user's own PDS; blobs to the default hold

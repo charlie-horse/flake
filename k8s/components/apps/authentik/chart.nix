@@ -52,20 +52,17 @@ let
     };
   };
 
-  # Honour X-Forwarded-For/-Proto only from the public proxies: cloudflared
-  # + nginx (apps/cloudflared) and Traefik (apps/edge) use hostNetwork, so
-  # they reach the pods and ClusterIPs from their node's cni0 (.1) or
-  # flannel.1 (.0) address in that node's pod CIDR (any node subnet, as the
-  # controller picks them), or from a LAN IP; loopback is for healthchecks.
-  # Ordinary pods get .2 and up, so they cannot forge client IPs. -Proto
-  # must stay trusted from the proxies, or the issuer becomes http://.
-  trustedProxies =
-    k8sLib.nodePodNetworkAddresses
-    ++ [
-      "127.0.0.1/32"
-      "::1/128"
-    ]
-    ++ map (ip: "${ip}/32") (lib.catAttrs "lanIP" (lib.attrValues cluster.nodes));
+  # Honour X-Forwarded-For/-Proto only from the public edge: Traefik
+  # (apps/edge) uses hostNetwork, so it reaches the pods and ClusterIPs
+  # from its node's cni0 (.1) or flannel.1 (.0) address in that node's pod
+  # CIDR (any node subnet, as the controller picks them); loopback is for
+  # healthchecks. Ordinary pods get .2 and up, so they cannot forge client
+  # IPs. -Proto must stay trusted from the edge, or the issuer becomes
+  # http://.
+  trustedProxies = k8sLib.nodePodNetworkAddresses ++ [
+    "127.0.0.1/32"
+    "::1/128"
+  ];
 in
 {
   imports = [
