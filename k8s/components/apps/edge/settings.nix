@@ -1,0 +1,41 @@
+# Names shared by the edge's files (default.nix, certificate.nix).
+# A plain function.
+{ cluster }:
+rec {
+  namespace = "edge";
+  release = {
+    name = "traefik";
+    inherit namespace;
+  };
+  gatewayClass = "traefik";
+  # One Gateway per edge node; the node's Traefik serves only its own.
+  gatewayName = node: "edge-${node}";
+  gateways = map gatewayName cluster.edge.nodes;
+  # Secret of the Let's Encrypt certificate every HTTPS listener serves.
+  tlsSecret = "edge-tls";
+  # Gateway listener names (sectionName in the routes).
+  listeners = {
+    http = "web";
+    https = "websecure";
+    ssh = "ssh";
+    minecraft = "minecraft";
+  };
+  # Node label and taint of the edge nodes.
+  nodeLabel = {
+    "neuros.is/edge" = "true";
+  };
+  taint = {
+    key = "node-role.neuros.is/edge";
+    value = "true";
+    effect = "NoSchedule";
+  };
+  # Every parentRef of a route: each Gateway's listener `section`.
+  parentRefs =
+    section:
+    map (name: {
+      group = "gateway.networking.k8s.io";
+      kind = "Gateway";
+      inherit name namespace;
+      sectionName = listeners.${section};
+    }) gateways;
+}

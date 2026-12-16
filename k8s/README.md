@@ -11,4 +11,4 @@ Docs (canonical, in `docs/k8s/`):
 - [secrets.md](../docs/k8s/secrets.md): the sops-encrypted Secrets in
   `secrets/` (rotation, adding one, the bootstrap key)
 - [apps.md](../docs/k8s/apps.md): operating the apps (certificates, OIDC
-  login, app Secrets, tunnel routes)
+  login, app Secrets, public edge, tunnel routes)

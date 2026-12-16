@@ -69,4 +69,12 @@ in
     version = "0.46.0";
     hash = "sha256-Jw7KWHrHKnRnMXub2CGeEIYty9yZdwf+WbjDOZurtUM=";
   };
+
+  # Traefik, the public edge proxy (components/apps/edge/).
+  traefik = fetch {
+    repo = "https://traefik.github.io/charts";
+    name = "traefik";
+    version = "43.3.0";
+    hash = "sha256-kEc7p/mgZ9PrZYOrM20s+3TAlYg7Lmxn5akWqrKYzmg=";
+  };
 }

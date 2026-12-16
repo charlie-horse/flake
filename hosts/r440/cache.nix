@@ -25,8 +25,12 @@ let
 
   # The cluster nodes' tailnet IPs get in without the password
   # (custom.nixCache.viaTailnet). tailscale0 is trusted here, so the
-  # firewall already lets the whole tailnet reach the port.
-  tailnetNodes = lib.mapAttrsToList (_: n: n.tailnetIP) cluster.nodes;
+  # firewall already lets the whole tailnet reach the port. Never the edge
+  # nodes: their Traefik forwards public cache.neuros.is requests here, so
+  # those must still pass the password.
+  tailnetNodes = lib.mapAttrsToList (_: n: n.tailnetIP) (
+    removeAttrs cluster.nodes (cluster.edge.nodes or [ ])
+  );
 in
 {
   # --- secrets -------------------------------------------------------------

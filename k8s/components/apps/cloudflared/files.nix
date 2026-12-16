@@ -3,33 +3,24 @@
 # tunnel's ingress rules) and the nginx sidecar's (nginx.conf template).
 # A plain function, used by configmap.nix and deployment.nix.
 { lib, cluster }:
+let
+  table = import ../public-routes.nix { inherit cluster; };
+in
 rec {
   proxyPort = 9190;
   metricsPort = 20250;
 
-  # Public hostname -> upstream (fixed ClusterIPs). Add a service here (and
-  # its DNS route, docs/k8s/apps.md#cloudflare-tunnel) to publish it.
+  # Public hostname -> upstream (fixed ClusterIPs), from the shared route
+  # table (../public-routes.nix).
   routes =
-    lib.listToAttrs (
-      map (s: lib.nameValuePair cluster.${s}.host "${cluster.${s}.serviceIP}:80") [
-        "authentik"
-        "headlamp"
-        "openWebui"
-        "fluxWebhook"
-        "tranquilPds"
-        "tangledKnot"
-        "tangledSpindle"
-        "atcr"
-        "atcrHold"
-      ]
-    )
+    lib.mapAttrs' (_: s: lib.nameValuePair s.host "${s.serviceIP}:${toString s.port}") table.services
     # The Nix binary cache: not in the cluster, but nginx (basic auth) on
-    # the LAN address of cluster.binaryCache.node. The host firewall must
-    # admit the nodes' LAN IPs (this pod uses hostNetwork).
+    # the LAN address of its node. The host firewall must admit the nodes'
+    # LAN IPs (this pod uses hostNetwork).
     // {
-      ${cluster.binaryCache.host} = "${
-        cluster.nodes.${cluster.binaryCache.node}.lanIP
-      }:${toString cluster.binaryCache.port}";
+      ${table.binaryCache.host} = "${
+        cluster.nodes.${table.binaryCache.node}.lanIP
+      }:${toString table.binaryCache.port}";
     };
 
   # cloudflared sends every hostname to the nginx sidecar. JSON is YAML.

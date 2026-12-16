@@ -71,6 +71,31 @@ in
     ) (lib.attrValues workloadNodes)
   );
 
+  # The first two addresses (.0 and .1) of every node's pod CIDR, as /31s:
+  # one per possible node subnet of cluster.podCidr (the controller picks
+  # each node's subnet). A hostNetwork pod reaches pods and ClusterIPs from
+  # its node's flannel.1 (.0) or cni0 (.1) address; ordinary pods get .2
+  # and up. For apps that trust X-Forwarded-* from the public proxies.
+  nodePodNetworkAddresses =
+    let
+      pow2 = n: lib.foldl' (acc: _: acc * 2) 1 (lib.range 1 n);
+      parts = lib.splitString "/" cluster.podCidr;
+      octets = map lib.toInt (lib.splitString "." (lib.head parts));
+      base = lib.foldl' (acc: o: acc * 256 + o) 0 octets;
+      prefix = lib.toInt (lib.last parts);
+      subnetSize = pow2 (32 - cluster.nodeCidrMaskSize);
+      count = pow2 (cluster.nodeCidrMaskSize - prefix);
+      toIP =
+        n:
+        lib.concatMapStringsSep "." (shift: toString (lib.mod (n / pow2 shift) 256)) [
+          24
+          16
+          8
+          0
+        ];
+    in
+    lib.genList (i: "${toIP (base + i * subnetSize)}/31") count;
+
   # A chart `patch` (catenix.importChart) that pins the Service `service` to
   # a fixed ClusterIP. It also sets Flux's force annotation, so Flux
   # recreates the Service when the IP changes (ClusterIP is immutable).

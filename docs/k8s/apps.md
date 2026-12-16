@@ -206,16 +206,69 @@ merge, then `kubectl -n headlamp rollout restart deploy/headlamp`.
 Without the tunnel: `kubectl -n headlamp port-forward svc/headlamp 4466:80`
 (the OIDC callback still points at the public host, so log in there).
 
+## Public edge
+
+The edge nodes (`cluster.edge.nodes` in `cluster/definition.nix`) carry
+public traffic into the cluster: `components/apps/edge/` runs Traefik (a
+reverse proxy) on each of them with the node's own network, on the ports in
+`cluster.edge.ports`. Terms:
+
+- **Gateway API**: Kubernetes' standard objects for public traffic. A
+  **Gateway** is a set of listening ports (**listeners**); an
+  **HTTPRoute** or **TCPRoute** sends a listener's traffic to a Service.
+  A **ReferenceGrant** in a Service's namespace lets routes from another
+  namespace use it.
+- Each edge node has its own Gateway, `edge-<node name>`; the Traefik pod
+  on a node serves only that node's Gateway. Every route attaches to every
+  edge Gateway.
+
+The HTTP routes come from one table,
+`components/apps/public-routes.nix`, which the Cloudflare tunnel reads too.
+The certificate `edge/edge-tls` (Let's Encrypt) covers every hostname in
+it.
+
+- **New hostname.** Add it to `public-routes.nix` (with its
+  `host`/`serviceIP` in `cluster/definition.nix`), merge, then add its DNS
+  records.
+- **DNS records.** One A record per edge node, to that node's public IPv4,
+  DNS only (not proxied); it replaces the name's tunnel CNAME
+  ([Cloudflare tunnel](#cloudflare-tunnel)). For PDS handles, the same for `*.at.neuros.is`.
+  For Minecraft, the same for `mc.neuros.is` and `*.mc.neuros.is`.
+- **New edge node.** Add it to `cluster.edge.nodes`; its Gateway follows.
+
+Rules:
+
+- The edge nodes' firewalls open the ports in `cluster.edge.ports` on the
+  public address, and nothing else on the host listens on them (sshd
+  included: Traefik takes port 22 for git over SSH).
+- The Nix cache must ask the edge nodes for its password: never list an
+  edge node's tailnet IP among the cache's password-free clients
+  (`hosts/r440/cache.nix`). Traefik reaches the cache from that address.
+- Apps that trust `X-Forwarded-*` trust only the nodes' own pod-network
+  addresses (`k8sLib.nodePodNetworkAddresses`), loopback and LAN IPs.
+  Traefik replaces the headers a client sends.
+
+Status:
+
+- `kubectl -n edge get gateway` (each `PROGRAMMED True`),
+  `kubectl -n edge get httproute,tcproute`,
+  `kubectl -n edge get certificate edge-tls` (Ready True).
+- Logs: `kubectl -n edge logs ds/traefik` (one pod per edge node:
+  `kubectl -n edge get pods -o wide`).
+- Smoke test of one node, from outside:
+  `curl --resolve auth.neuros.is:443:<node public IP> https://auth.neuros.is/`.
+
 ## Cloudflare tunnel
 
 Every public hostname goes through one Cloudflare tunnel (an outbound
 connection from the cluster to Cloudflare that carries the traffic):
 `cluster.tunnel` in `cluster/definition.nix`, run by
-`components/apps/cloudflared/`, routes in `files.nix`.
+`components/apps/cloudflared/`, routes from the shared table
+`components/apps/public-routes.nix` ([Public edge](#public-edge)).
 
-- **New hostname.** Add it to `routes` in
-  `components/apps/cloudflared/files.nix` (with its `host`/`serviceIP` in
-  `cluster/definition.nix`), merge, then add its DNS route.
+- **New hostname.** Add it to `public-routes.nix` (with its
+  `host`/`serviceIP` in `cluster/definition.nix`), merge, then add its DNS
+  route.
 - **DNS route.** A proxied CNAME to `<tunnel id>.cfargotunnel.com`, made
   with the Cloudflare account cert ([../secrets.md](../secrets.md)), as
   admin on c4130:
@@ -241,8 +294,9 @@ connection from the cluster to Cloudflare that carries the traffic):
 namespace `cert-manager`. It points the DNS-only (unproxied) A records in
 its `records` at the network's public IPv4, with the token in
 `cert-manager/cloudflare-api-token` ([above](#the-cloudflare-api-token)).
-Public port 443 reaches the cluster only through the router's port forward
-([TLS edge](#atproto-tls-edge)).
+Public port 443 reaches the cluster through the router's port forward
+([TLS edge](#atproto-tls-edge)) and the edge nodes
+([Public edge](#public-edge)).
 
 Rules:
 
