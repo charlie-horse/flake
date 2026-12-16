@@ -18,6 +18,8 @@ let
   secret = cfg.secret;
   leaf = cfg.leaf;
 
+  # Any node with certs = "bootstrap" turns on bootstrap tokens.
+  bootstrapNodes = lib.any (v: (v.certs or "export") == "bootstrap") (lib.attrValues cluster.nodes);
   etcdNodes = lib.filter (n: lib.elem "etcd" cluster.nodes.${n}.roles) (lib.attrNames cluster.nodes);
   # Local member first, then the others.
   etcdServers = map (n: "https://${n}:2379") (
@@ -210,6 +212,9 @@ in
           "--endpoint-reconciler-type=lease"
         ]
         ++ lib.optional oidc.enable "--authentication-config=${authenticationConfig}"
+        # Bootstrap tokens (Secrets in kube-system) sign in nodes with
+        # certs = "bootstrap" for their first certificate.
+        ++ lib.optional bootstrapNodes "--enable-bootstrap-token-auth=true"
       );
     };
 
@@ -228,15 +233,19 @@ in
         certFile = (leaf "controller-manager").cert;
         keyFile = (leaf "controller-manager").key;
       };
-      extraOpts = lib.concatStringsSep " " [
-        "--service-cluster-ip-range=${cluster.serviceCidr}"
-        "--node-cidr-mask-size=${toString cluster.nodeCidrMaskSize}"
-        "--cluster-name=${cluster.name}"
-        "--authentication-kubeconfig=${controllerManagerKubeconfig}"
-        "--authorization-kubeconfig=${controllerManagerKubeconfig}"
-        # No --cluster-signing-*: the CA key is not on the nodes, so the
-        # CSR signer is off and kubelet certs are static.
-      ];
+      extraOpts = lib.concatStringsSep " " (
+        [
+          "--service-cluster-ip-range=${cluster.serviceCidr}"
+          "--node-cidr-mask-size=${toString cluster.nodeCidrMaskSize}"
+          "--cluster-name=${cluster.name}"
+          "--authentication-kubeconfig=${controllerManagerKubeconfig}"
+          "--authorization-kubeconfig=${controllerManagerKubeconfig}"
+          # No --cluster-signing-*: the CA key is not on the nodes, so the
+          # CSR signer is off (docs/pki.md#kubelet-bootstrap).
+        ]
+        # tokencleaner deletes expired bootstrap tokens.
+        ++ lib.optional bootstrapNodes "--controllers=*,tokencleaner"
+      );
     };
 
     services.kubernetes.scheduler = {

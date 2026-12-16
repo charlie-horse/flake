@@ -50,6 +50,7 @@ in
     ./firewall.nix
     ./tailscale-service.nix
     ./pki-sops.nix
+    ./kubelet-cert.nix
     ./nix-builders.nix
   ];
 
@@ -130,6 +131,7 @@ in
           kubeletConfig = { };
           rollout = { };
           roles = [ ];
+          certs = "export";
         }
         // (cluster.nodes.${cfg.name} or { });
         activeRoles = lib.filter (
@@ -152,10 +154,26 @@ in
           )
         ) cfg.node.roles;
         secret = n: "/run/secrets/pki/${n}";
-        leaf = component: {
-          cert = cfg.secret "${component}-${cfg.name}.pem";
-          key = cfg.secret "${component}-${cfg.name}-key.pem";
-        };
+        # certs = "bootstrap": the node requests these leaves itself
+        # (./kubelet-cert.nix); every other leaf comes from sops.
+        leaf =
+          component:
+          if
+            cfg.node.certs == "bootstrap"
+            && lib.elem component [
+              "kubelet"
+              "kube-proxy"
+            ]
+          then
+            {
+              cert = "/var/lib/kubelet-cert/${component}.pem";
+              key = "/var/lib/kubelet-cert/${component}-key.pem";
+            }
+          else
+            {
+              cert = cfg.secret "${component}-${cfg.name}.pem";
+              key = cfg.secret "${component}-${cfg.name}-key.pem";
+            };
       };
     }
 

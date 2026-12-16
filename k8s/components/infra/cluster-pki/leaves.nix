@@ -1,6 +1,13 @@
-# Every node's cluster leaves, by role: issued by cert-manager, exported to
-# secrets/pki/<node>.yaml and installed by modules/cluster/pki-sops.nix.
-{ lib, cluster }:
+# Every node's cluster leaves, by role. By default: the leaves cert-manager
+# issues as Certificates, exported to secrets/pki/<node>.yaml and installed
+# by modules/cluster/pki-sops.nix. With `bootstrapped = true`: the worker
+# leaves of nodes with `certs = "bootstrap"`, which the node requests
+# itself (bootstrap.nix, modules/cluster/kubelet-cert.nix; docs/pki.md#kubelet-bootstrap).
+{
+  lib,
+  cluster,
+  bootstrapped ? false,
+}:
 let
   columns = [
     "component"
@@ -112,12 +119,37 @@ let
       usages = usages.${profile};
     };
 
+  isBootstrap = n: (cluster.nodes.${n}.certs or "export") == "bootstrap";
+
+  # A bootstrap node requests only its kubelet and kube-proxy leaves; the
+  # flannel leaf has no user on the host.
+  bootstrapComponents = [
+    "kubelet"
+    "kube-proxy"
+  ];
+
+  keep =
+    n: spec:
+    if !(isBootstrap n) then
+      !bootstrapped
+    else if bootstrapped then
+      lib.elem spec.component bootstrapComponents
+    else
+      spec.role != "worker";
+
   nodeLeaves =
     n:
     map (spec: leaf n (removeAttrs spec [ "role" ])) (
-      lib.filter (spec: lib.elem spec.role (cluster.nodes.${n}.roles or [ ])) specs
+      lib.filter (spec: lib.elem spec.role (cluster.nodes.${n}.roles or [ ]) && keep n spec) specs
     );
 in
+# Bootstrap covers worker leaves only: other roles' leaves stay exported.
+assert lib.all (
+  n:
+  lib.assertMsg (
+    !(isBootstrap n) || cluster.nodes.${n}.roles == [ "worker" ]
+  ) "cluster-pki leaves: cluster.nodes.${n}.certs = \"bootstrap\" needs roles = [ \"worker\" ]"
+) (lib.attrNames cluster.nodes);
 # A node with no LAN is reached at its tailnet IP, which its kubelet cert
 # must carry; null is a placeholder (cluster/definition.nix).
 assert lib.all (

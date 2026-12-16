@@ -33,6 +33,7 @@ at it.
 | Secret | Where | How to change |
 | --- | --- | --- |
 | Host certs and keys (etcd, apiserver, kubelet, admin, …) | `secrets/pki/<node>.yaml` (keys sops-encrypted) | automatic: cert-manager renews, the CronJob `cluster-pki/pki-export` opens a PR; merge and switch ([pki.md](pki.md#where-certs-come-from)) |
+| Bootstrap tokens (`kube-system/bootstrap-token-*`, one per node with `certs = "bootstrap"`) | in the cluster and on the node, never in git; they expire after an hour | `kubelet-bootstrap-token <node>` ([pki.md](pki.md#kubelet-bootstrap)) |
 | Workload intermediate CA `cert-manager/cluster-ca` | `k8s/secrets/cert-manager/cluster-ca.sops.yaml` | every 2 y, at a ceremony: key made in tmpfs, signed by the YubiKey root, encrypted straight from tmpfs with `sops` into that path, PR, merge, tmpfs shredded |
 | Bootstrap intermediate CAs `cluster-pki/{k8s,etcd,front-proxy}-ca` (cluster-admin equivalent) | `k8s/secrets/cluster-pki/*-ca.sops.yaml`; also the only offline copy ([pki.md](pki.md#offline-signing-when-the-cluster-is-down)) | at a ceremony ([pki.md](pki.md#ca-rotation)) |
 | Service-account keypair `sa.key` / `sa.pub` | `secrets/cluster-sa.yaml` | a new keypair invalidates every ServiceAccount token |
