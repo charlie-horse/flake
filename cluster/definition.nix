@@ -102,6 +102,13 @@
     serviceIP = "10.96.0.28";
   };
 
+  # Uptime Kuma (k8s/components/apps/uptime-kuma/), uptime monitor of
+  # every service; logins are its own.
+  uptimeKuma = {
+    host = "status.neuros.is";
+    serviceIP = "10.96.0.29";
+  };
+
   # Minecraft
   minecraft = {
     cobblemon.host = "cobblemon.mc.neuros.is";

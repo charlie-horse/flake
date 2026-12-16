@@ -48,6 +48,7 @@ let
     "apps/lldap" = ./components/apps/lldap;
     "apps/atproto-edge" = ./components/apps/atproto-edge;
     "apps/minecraft" = ./components/apps/minecraft;
+    "apps/uptime-kuma" = ./components/apps/uptime-kuma;
   };
 
   # Deferred components: rendered under <dir>/<component>/ and applied by a
