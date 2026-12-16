@@ -113,11 +113,11 @@ in
       };
 
       # On a node with no LAN the node IP is on tailscale0: the kubelet
-      # fails until tailscaled has it up, and systemd keeps restarting it.
+      # fails until tailscaled has it up. The NixOS kubelet module already
+      # turns off systemd's start limit, so it keeps restarting.
       systemd.services.kubelet = mkIf (!(node ? lanIP)) {
         after = [ "tailscaled.service" ];
         wants = [ "tailscaled.service" ];
-        startLimitIntervalSec = 0;
         serviceConfig.RestartSec = mkForce "5s";
       };
 

@@ -9,6 +9,10 @@
       inherit (pkgs) lib;
       fs = lib.fileset;
       root = ../.;
+      # This system's hosts (nixosConfigurations), by name.
+      hosts = lib.filterAttrs (
+        _: h: h.pkgs.stdenv.hostPlatform.system == system
+      ) inputs.self.nixosConfigurations;
     in
     {
       checks = {
@@ -51,6 +55,16 @@
         # pki-export-image.yml pushes from main.
         pki-tools = self'.packages.pki-export;
         pki-export-image = self'.packages.pki-export-image;
+
+        # Every host of this system evaluates: the store paths of their
+        # systems, without building them.
+        hosts = pkgs.writeText "check-hosts" (
+          lib.concatStrings (
+            lib.mapAttrsToList (
+              n: h: "${n} ${builtins.unsafeDiscardStringContext h.config.system.build.toplevel.drvPath}\n"
+            ) hosts
+          )
+        );
 
         # The k8s render with this system's nixpkgs: on x86_64-linux the same
         # derivation as `.#k8s.manifests` (parts/k8s.nix).
