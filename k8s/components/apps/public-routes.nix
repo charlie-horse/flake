@@ -16,6 +16,7 @@ let
     inherit namespace name;
     port = 80;
     pathPrefix = null;
+    forwardAuth = false;
   };
 in
 {
@@ -31,7 +32,11 @@ in
     tangledSpindle = service "tangledSpindle" "tangled-spindle" "tangled-spindle";
     atcr = service "atcr" "atproto" "atcr-appview";
     atcrHold = service "atcrHold" "atproto" "atcr-hold";
-    uptimeKuma = service "uptimeKuma" "uptime-kuma" "uptime-kuma";
+    # Behind authentik's login (forward auth), which only the tunnel's
+    # nginx does: the edge leaves it out.
+    uptimeKuma = service "uptimeKuma" "uptime-kuma" "uptime-kuma" // {
+      forwardAuth = true;
+    };
   };
 
   binaryCache = {
