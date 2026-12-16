@@ -19,7 +19,7 @@
   ...
 }:
 let
-  transport = "tailscale";
+  transport = "lan";
   namespace = "kube-flannel";
   healthzPort = 8475;
 
