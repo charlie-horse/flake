@@ -4,6 +4,8 @@
 #   services     hostname (cluster.<key>.host) -> Service <namespace>/<name>
 #                port 80 at the fixed ClusterIP cluster.<key>.serviceIP;
 #                pathPrefix: only paths under it are served
+#                forwardAuth: only authentik logins get through (the
+#                host's provider: apps/authentik/blueprints)
 #   binaryCache  the Nix cache: nginx on cluster.binaryCache.node, not a
 #                Service; each reader picks the node address it can reach
 #
@@ -32,8 +34,6 @@ in
     tangledSpindle = service "tangledSpindle" "tangled-spindle" "tangled-spindle";
     atcr = service "atcr" "atproto" "atcr-appview";
     atcrHold = service "atcrHold" "atproto" "atcr-hold";
-    # Behind authentik's login (forward auth), which only the tunnel's
-    # nginx does: the edge leaves it out.
     uptimeKuma = service "uptimeKuma" "uptime-kuma" "uptime-kuma" // {
       forwardAuth = true;
     };

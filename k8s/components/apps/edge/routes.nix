@@ -8,6 +8,8 @@
 #   TCPRoute              ssh -> the Tangled knot, minecraft -> mc-router
 #   ReferenceGrant        in each backend namespace: lets these routes
 #                         reach its Services
+#   Middleware authentik  ForwardAuth: asks authentik's embedded outpost
+#                         about each request to a host with forwardAuth
 #
 # Every route attaches to every edge Gateway (settings.parentRefs).
 { lib, cluster, ... }:
@@ -56,26 +58,60 @@ let
     };
   };
 
+  pathPrefix = value: {
+    matches = [
+      {
+        path = {
+          type = "PathPrefix";
+          inherit value;
+        };
+      }
+    ];
+  };
+
+  # Forward auth (s.forwardAuth): authentik's outpost paths go to authentik
+  # unchecked; every other request first passes the Middleware, which sends
+  # a client without a session to authentik's login.
+  outpostPath = "/outpost.goauthentik.io";
+  forwardAuth = "authentik";
+  authRules = s: [
+    (
+      pathPrefix outpostPath
+      // {
+        backendRefs = [ (backend table.services.authentik) ];
+      }
+    )
+    {
+      filters = [
+        {
+          type = "ExtensionRef";
+          extensionRef = {
+            group = "traefik.io";
+            kind = "Middleware";
+            name = forwardAuth;
+          };
+        }
+      ];
+      backendRefs = [ (backend s) ];
+    }
+  ];
+
   serviceRoute =
     s:
     lib.nameValuePair (routeName s.host) (
-      httpRoute s.host [
-        (
-          {
-            backendRefs = [ (backend s) ];
-          }
-          // lib.optionalAttrs (s.pathPrefix != null) {
-            matches = [
+      httpRoute s.host (
+        if s.forwardAuth then
+          authRules s
+        else
+          [
+            (
               {
-                path = {
-                  type = "PathPrefix";
-                  value = s.pathPrefix;
-                };
+                backendRefs = [ (backend s) ];
               }
-            ];
-          }
-        )
-      ]
+              // lib.optionalAttrs (s.pathPrefix != null) (pathPrefix s.pathPrefix)
+            )
+          ]
+      )
     );
 
   pds = table.services.tranquilPds;
@@ -97,8 +133,7 @@ let
     }
   ];
 
-  # The services the edge routes: not those behind forward auth.
-  services = lib.filter (s: !s.forwardAuth) (lib.attrValues table.services);
+  services = lib.attrValues table.services;
 
   # Backend namespace -> Service names the routes use there.
   remoteServices = lib.mapAttrs (_: ss: lib.unique (map (s: s.name) ss)) (
@@ -202,6 +237,20 @@ in
       };
     }
   ) remoteServices;
+
+  resources."traefik.io".v1alpha1.Middleware.${forwardAuth} = {
+    metadata = { inherit namespace; };
+    spec.forwardAuth = {
+      address = "http://${cluster.authentik.serviceIP}${outpostPath}/auth/traefik";
+      # Traefik's entrypoints replace the X-Forwarded-* headers a client
+      # sends, so the ones here are Traefik's own.
+      trustForwardHeader = true;
+      # authentik's user headers reach the backend; a client's own are
+      # removed first.
+      authResponseHeadersRegex = "(?i)^x-authentik-";
+      maxResponseBodySize = 1048576;
+    };
+  };
 
   resources.core.v1.Service.${cache.name} = {
     metadata = { inherit namespace; };

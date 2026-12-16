@@ -1,8 +1,10 @@
 # Traefik from its Helm chart (charts.traefik): a DaemonSet on the edge
 # nodes only (label + toleration of their taint), with hostNetwork, so the
 # entrypoints listen on the node's own ports (cluster.edge.ports) and see
-# the client's real IP. Only the Gateway API provider is on; the chart's
-# Service, IngressClass, dashboard, metrics and traefik.io CRDs are off.
+# the client's real IP. The Gateway API provider serves the routes; the
+# CRD provider reads only namespace `edge`, for the Middlewares the routes
+# name (ForwardAuth). The chart's traefik.io CRDs are kept, its
+# hub.traefik.io CRDs, Service, IngressClass, dashboard and metrics are off.
 #
 # Each pod serves only its own node's Gateway (edge-<node name>):
 # `$(NODE_NAME)` in the args is expanded by the kubelet from the env var.
@@ -34,7 +36,12 @@ in
     (catenix.importChart {
       inherit pkgs kubeVersion release;
       chart = charts.traefik;
-      includeCrds = false;
+      patch =
+        m:
+        if m.kind or null == "CustomResourceDefinition" && m.spec.group == "hub.traefik.io" then
+          null
+        else
+          m;
       values = {
         deployment = {
           kind = "DaemonSet";
@@ -59,7 +66,13 @@ in
         global.checkNewVersion = false;
 
         providers = {
-          kubernetesCRD.enabled = false;
+          kubernetesCRD = {
+            enabled = true;
+            namespaces = [ namespace ];
+            allowCrossNamespace = false;
+            # No reference to another provider's objects.
+            crossProviderNamespaces = [ "" ];
+          };
           kubernetesIngress.enabled = false;
           kubernetesGateway = {
             enabled = true;
