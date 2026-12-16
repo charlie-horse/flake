@@ -48,6 +48,7 @@ let
     "apps/lldap" = ./components/apps/lldap;
     "apps/atproto-edge" = ./components/apps/atproto-edge;
     "apps/minecraft" = ./components/apps/minecraft;
+    "apps/edge" = ./components/apps/edge;
   };
 
   # Deferred components: rendered under <dir>/<component>/ and applied by a
@@ -64,6 +65,7 @@ let
       "infra/cert-manager-acme" = ./components/infra/cert-manager/acme.nix;
       "infra/cluster-pki-issuers" = ./components/infra/cluster-pki/issuers.nix;
       "apps/atproto-edge-certs" = ./components/apps/atproto-edge/certificate.nix;
+      "apps/edge-certs" = ./components/apps/edge/certificate.nix;
     };
     # sops-encrypted Secrets: every ./secrets/<namespace>/<name>.sops.yaml
     # is copied verbatim (never parse or re-serialise it: that breaks the

@@ -131,13 +131,20 @@ let
   '';
 
   # Lower-case plural of a kind, as kubectl names resources: Deployment ->
-  # deployments, NetworkPolicy -> networkpolicies, Ingress -> ingresses.
+  # deployments, NetworkPolicy -> networkpolicies, Gateway -> gateways,
+  # Ingress -> ingresses.
   plural =
     kind:
     let
       k = lib.toLower kind;
+      vowelY = lib.any (v: lib.hasSuffix "${v}y" k) [
+        "a"
+        "e"
+        "o"
+        "u"
+      ];
     in
-    if lib.hasSuffix "y" k then
+    if lib.hasSuffix "y" k && !vowelY then
       lib.removeSuffix "y" k + "ies"
     else if lib.hasSuffix "s" k then
       k + "es"

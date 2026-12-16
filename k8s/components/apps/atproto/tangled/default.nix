@@ -42,7 +42,8 @@ let
     KNOT_CONTACT_EMAIL = contactEmail;
     # Fixed per repo at creation; must stay sha1 to interoperate with GitHub.
     KNOT_GIT_OBJECT_FORMAT = "sha1";
-    # Client IP from nginx (apps/cloudflared, hostNetwork on every node).
+    # Client IP from nginx (apps/cloudflared) and Traefik (apps/edge), both
+    # hostNetwork: their node addresses are in cluster.podCidr.
     KNOT_XRPC_TRUSTED_PROXY_HEADER = "x-forwarded-for";
     KNOT_XRPC_TRUSTED_PROXIES = lib.concatStringsSep "," (
       [ cluster.podCidr ] ++ map (n: n.lanIP) (lib.attrValues cluster.nodes)
