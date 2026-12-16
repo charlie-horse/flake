@@ -348,6 +348,8 @@ in
     phoenix = edgeNode // {
       tailnetIP = "100.112.133.106";
       sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJYI03csqid9QzAt6LV4Qf+3cnr5yxqAll+GZHCRpkrw";
+      # Requests its own kubelet and kube-proxy certs (docs/pki.md#kubelet-bootstrap).
+      certs = "bootstrap";
     };
   };
 }
