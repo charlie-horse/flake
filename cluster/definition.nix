@@ -102,6 +102,22 @@
     serviceIP = "10.96.0.28";
   };
 
+  # Public edge: Traefik (k8s/components/apps/edge/) runs with hostNetwork
+  # on each node in `nodes` and owns that node's Gateway; public DNS points
+  # at those nodes' public IPs. `ports` are the public listeners.
+  edge = {
+    nodes = [
+      "nether"
+      "phoenix"
+    ];
+    ports = {
+      http = 80;
+      https = 443;
+      ssh = 22;
+      minecraft = 25565;
+    };
+  };
+
   # Minecraft
   minecraft = {
     cobblemon.host = "cobblemon.mc.neuros.is";
