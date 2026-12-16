@@ -1,5 +1,6 @@
-# nether: a KVM VPS (virtual private server) at Bluehost. Not a node of the
-# cluster (not in cluster/definition.nix). Tailscale SSH is the only way in.
+# nether: a KVM VPS (virtual private server) at Bluehost, and a worker-only
+# edge node of the cluster (cluster/definition.nix) with no LAN: it reaches
+# the other nodes over the tailnet. Tailscale SSH is the only way in.
 # Built with lib mkServer (parts/hosts.nix), never mkHost.
 # Install: docs/hosts/vps.md.
 { ... }:

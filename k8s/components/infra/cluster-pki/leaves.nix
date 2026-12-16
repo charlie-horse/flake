@@ -118,6 +118,17 @@ let
       lib.filter (spec: lib.elem spec.role (cluster.nodes.${n}.roles or [ ])) specs
     );
 in
+# A node with no LAN is reached at its tailnet IP, which its kubelet cert
+# must carry; null is a placeholder (cluster/definition.nix).
+assert lib.all (
+  n:
+  let
+    x = cluster.nodes.${n};
+  in
+  lib.assertMsg (lib.isString (
+    x.tailnetIP or (if x ? lanIP then "" else null)
+  )) "cluster-pki leaves: set cluster.nodes.${n}.tailnetIP"
+) (lib.attrNames cluster.nodes);
 assert lib.assertMsg (lib.allUnique (
   map (l: l.name) (lib.concatMap nodeLeaves (lib.attrNames cluster.nodes))
 )) "cluster-pki leaves: two leaves share a file name";

@@ -1,7 +1,13 @@
 # Helpers shared by the catenix components (k8s/components/*), passed to
 # every component as the `k8sLib` module argument by k8s/render.nix.
 { lib, cluster }:
+let
+  # Every node but the edge nodes (cluster.edge.nodes).
+  workloadNodes = removeAttrs cluster.nodes (cluster.edge.nodes or [ ]);
+in
 {
+  inherit workloadNodes;
+
   # A node-local volume: a hostPath PersistentVolume pinned to `node` and
   # pre-bound (claimRef) to the claim of the same name in `namespace`, plus
   # that claim. StorageClass `local` (components/infra/local-storage.nix), reclaim
@@ -52,9 +58,9 @@
       };
     };
 
-  # Tolerations for every taint any node carries (cluster/definition.nix,
-  # nodes.<n>.taints), for workloads that must run on every node (one
-  # replica per node).
+  # Tolerations for every taint of the workloadNodes (cluster/definition.nix,
+  # nodes.<n>.taints), for workloads that must run on each of them (one
+  # replica per node). The edge nodes' taint is not among them.
   nodeTolerations = lib.unique (
     lib.concatMap (
       n:
@@ -62,7 +68,7 @@
         inherit (t) key value effect;
         operator = "Equal";
       }) (n.taints or { })
-    ) (lib.attrValues cluster.nodes)
+    ) (lib.attrValues workloadNodes)
   );
 
   # A chart `patch` (catenix.importChart) that pins the Service `service` to

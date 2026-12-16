@@ -1,7 +1,11 @@
 # VPS hosts (nether, phoenix)
 
-nether and phoenix are small virtual servers (VPS) at Bluehost, outside the
-cluster (`hosts/nether/`, `hosts/phoenix/`). Each is installed once with
+nether and phoenix are small virtual servers (VPS) at Bluehost
+(`hosts/nether/`, `hosts/phoenix/`). They are the cluster's **edge
+nodes** (`edge.nodes` in `cluster/definition.nix`): worker-only nodes with
+a public address and no LAN, which reach the other nodes over the tailnet
+only. A taint keeps every pod off them but the edge and the per-node
+DaemonSets. Each is installed once with
 **nixos-anywhere**, a tool that logs in to a running Linux over SSH as
 root, boots a NixOS installer in memory (kexec), partitions the disk with
 **disko** (`modules/server/vps-disk.nix`) and installs this flake's host.
@@ -46,3 +50,19 @@ VPS's public address on port 22 as root. `<host>` is `nether` or
 5. **Check and clean up.** `tailscale status` lists `<host>`. Then
    `ssh admin@<host>`, run `sudo rm /var/lib/tailscale/authkey`, and delete
    the local folder: `rm -rf "$X"`.
+
+## Joining the cluster
+
+1. Once per cluster, before the first edge node joins: the tailnet policy
+   and the pod network on the tailnet
+   ([cluster.md](../cluster.md#changing-the-pod-network-transport)).
+2. Follow [Adding a node](../cluster.md#adding-a-node), reading
+   `tailnetIP` and `sshHostKey` on the VPS over Tailscale SSH. Its entry
+   uses the shared edge settings in `cluster/definition.nix`.
+
+Rules:
+
+- sshd stays off on an edge node (eval fails otherwise): Traefik owns
+  public port 22. Tailscale SSH is the way in.
+- A reinstall makes a new host key: update `sshHostKey` and the
+  `.sops.yaml` anchor ([auth.md](../auth.md#sops-nix-on-the-hosts)).

@@ -4,10 +4,11 @@
 # runs flanneld.
 #
 # `transport` picks what VXLAN runs over:
-#   "lan"        (default) --public-ip = the node's InternalIP (lanIP), so
+#   "lan"        --public-ip = the node's InternalIP (lanIP), so
 #                flanneld never picks another address of the node
 #   "tailscale"  --iface=tailscale0, MTU 1280 - 50; for nodes that don't
 #                share a LAN
+# Changing it: docs/cluster.md#changing-the-pod-network-transport.
 {
   lib,
   pkgs,
@@ -18,7 +19,7 @@
   ...
 }:
 let
-  transport = "lan";
+  transport = "tailscale";
   namespace = "kube-flannel";
   healthzPort = 8475;
 

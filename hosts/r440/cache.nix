@@ -21,7 +21,7 @@ let
   socket = "/run/harmonia-cache.sock";
 
   # Same sources as the cluster ports (modules/cluster/firewall.nix).
-  nodeSources = lib.unique (lib.mapAttrsToList (_: n: n.lanIP) cluster.nodes ++ [ cluster.vip ]);
+  nodeSources = lib.unique (lib.catAttrs "lanIP" (lib.attrValues cluster.nodes) ++ [ cluster.vip ]);
 
   # The cluster nodes' tailnet IPs get in without the password
   # (custom.nixCache.viaTailnet). tailscale0 is trusted here, so the

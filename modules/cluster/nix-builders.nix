@@ -1,5 +1,6 @@
-# Nix remote builds between the cluster nodes: every node builds for every
-# other node over the tailnet, and builds locally too. Shared settings are
+# Nix remote builds between the cluster nodes that have a nixBuilder entry:
+# each builds for every other over the tailnet, and builds locally too. A
+# node without nixBuilder takes no part. Shared settings are
 # cluster.nixBuilders, per-node limits cluster.nodes.<name>.nixBuilder
 # (cluster/definition.nix). Operating it: docs/build-cache.md#remote-builds.
 #
@@ -23,11 +24,11 @@ let
   b = cluster.nixBuilders;
   self = cfg.node.nixBuilder;
 
-  # The other nodes, as Nix build machines.
-  peers = filterAttrs (name: _: name != cfg.name) cluster.nodes;
+  # The other building nodes, as Nix build machines.
+  peers = filterAttrs (name: node: name != cfg.name && node ? nixBuilder) cluster.nodes;
 in
 {
-  config = mkIf cfg.enable {
+  config = mkIf (cfg.enable && cfg.node ? nixBuilder) {
     # --- this node as a builder ---------------------------------------------
     users.users.${b.user} = {
       isSystemUser = true;

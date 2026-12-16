@@ -5,9 +5,10 @@
 #   cluster  = import ./cluster/definition.nix;   # pure data
 #   hostName = "<node name>";                     # key in cluster.nodes
 # What the node runs follows its roles (etcd.nix, control-plane.nix,
-# tailscale-service.nix, node.nix; keepalived.nix, firewall.nix and
-# nix-builders.nix on every node), limited by clusterNode.stage
-# (cluster.nodes.<n>.rollout.stage).
+# tailscale-service.nix, node.nix; keepalived.nix on every node with a LAN;
+# firewall.nix and nix-builders.nix on every node), limited by
+# clusterNode.stage (cluster.nodes.<n>.rollout.stage). A node with no
+# lanIP reaches the other nodes and the API over the tailnet only.
 #
 # Every key and cert is a STRING path under /run/secrets/pki (sops-nix,
 # ./pki-sops.nix), so nothing secret is ever copied into /nix/store.
@@ -21,6 +22,24 @@
 let
   inherit (lib) mkOption types;
   cfg = config.clusterNode;
+
+  # A node without lanIP has no LAN: it reaches the API by its Tailscale
+  # Service name, never the VIP.
+  apiserverHost =
+    if cfg.node ? lanIP then cluster.vip else "${cluster.apiserverTailscaleService}.${cluster.domain}";
+
+  # Values every node must set (null placeholders fail here).
+  missing = lib.concatLists (
+    lib.mapAttrsToList (
+      n: v:
+      map (f: "cluster.nodes.${n}.${f}") (
+        lib.filter (f: !(lib.isString (v.${f} or null))) [
+          "tailnetIP"
+          "sshHostKey"
+        ]
+      )
+    ) cluster.nodes
+  );
 in
 {
   imports = [
@@ -37,8 +56,9 @@ in
   options.clusterNode = {
     enable = mkOption {
       type = types.bool;
-      default = cluster.nodes ? ${hostName};
-      defaultText = "whether hostName is a key of cluster.nodes";
+      default =
+        cluster.nodes ? ${hostName} && (cluster.nodes.${hostName}.rollout.stage or "full") != "none";
+      defaultText = "whether hostName is a key of cluster.nodes whose rollout.stage is not \"none\"";
       description = "Configure this host as a node of the cluster.";
     };
 
@@ -52,6 +72,7 @@ in
 
     stage = mkOption {
       type = types.enum [
+        "none"
         "etcd"
         "controlPlane"
         "full"
@@ -60,8 +81,10 @@ in
       defaultText = "cluster.nodes.<name>.rollout.stage or \"full\"";
       description = ''
         Rollout stage: which of the node's roles
-        actually run. "etcd": etcd only; "controlPlane": + apiserver,
-        controller-manager, scheduler and keepalived; "full": every role.
+        actually run. "none": nothing of the cluster runs on the host (the
+        cluster still issues its certificates); "etcd": etcd only;
+        "controlPlane": + apiserver, controller-manager, scheduler and
+        keepalived; "full": every role.
       '';
     };
 
@@ -113,6 +136,7 @@ in
           r:
           lib.elem r (
             {
+              none = [ ];
               etcd = [ "etcd" ];
               controlPlane = [
                 "etcd"
@@ -133,6 +157,20 @@ in
           key = cfg.secret "${component}-${cfg.name}-key.pem";
         };
       };
+    }
+
+    {
+      # On every server, cluster node or not: each one reads every node.
+      assertions = [
+        {
+          assertion = missing == [ ];
+          message = "cluster/definition.nix: set ${lib.concatStringsSep ", " missing} (null is a placeholder).";
+        }
+      ]
+      ++ lib.mapAttrsToList (n: v: {
+        assertion = v ? lanIP || !(lib.elem "etcd" v.roles || lib.elem "controlPlane" v.roles);
+        message = "cluster/definition.nix: ${n} has no lanIP, so it can only be a worker (keepalived and etcd peer over the LAN).";
+      }) cluster.nodes;
     }
 
     (lib.mkIf cfg.enable {
@@ -183,9 +221,9 @@ in
         addons.dns.enable = false;
         caFile = cfg.secret "ca.pem";
         # The VIP (virtual IP, ./keepalived.nix) is the stable apiserver
-        # address.
-        masterAddress = cluster.vip;
-        apiserverAddress = "https://${cluster.vip}:${toString cluster.apiserverPort}";
+        # address on the LAN; apiserverHost above.
+        masterAddress = apiserverHost;
+        apiserverAddress = "https://${apiserverHost}:${toString cluster.apiserverPort}";
         clusterCidr = cluster.podCidr;
       };
 

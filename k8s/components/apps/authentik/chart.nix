@@ -22,8 +22,8 @@ let
   # Scheduling, sizing and hardening shared by server and worker. The image
   # runs as `authentik` (uid 1000), so both meet `restricted`.
   common = {
-    # One per node (with the "hard" anti-affinity below).
-    replicas = lib.length (lib.attrNames cluster.nodes);
+    # One per node but the edge nodes (with the "hard" anti-affinity below).
+    replicas = lib.length (lib.attrNames k8sLib.workloadNodes);
     # One per node leaves no node for a surge pod, and the old pod would
     # never go: replace one at a time instead.
     deploymentStrategy = {
@@ -33,7 +33,7 @@ let
         maxUnavailable = 1;
       };
     };
-    # Every node's taints, so one lands on each node.
+    # Those nodes' taints, so one lands on each of them.
     tolerations = k8sLib.nodeTolerations;
     securityContext = {
       runAsNonRoot = true;
@@ -66,7 +66,7 @@ let
     "127.0.0.1/32"
     "::1/128"
   ]
-  ++ map (n: "${n.lanIP}/32") (lib.attrValues cluster.nodes);
+  ++ map (ip: "${ip}/32") (lib.catAttrs "lanIP" (lib.attrValues cluster.nodes));
 in
 {
   imports = [

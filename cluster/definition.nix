@@ -4,6 +4,53 @@
 # (via the `cluster` specialArg from lib/system/mkServer.nix),
 # k8s/components/infra/cluster-pki/leaves.nix and k8s/. Keep the shape
 # stable: add fields, don't rename them.
+let
+  # Shared by the edge nodes below. Worker only; the taint keeps every pod
+  # off them but those that tolerate it (the edge and the per-node
+  # DaemonSets such as flannel).
+  edgeNode = {
+    system = "x86_64-linux";
+    roles = [ "worker" ];
+    gpu = false;
+    kvm = false;
+    cri = "containerd";
+    labels."neuros.is/edge" = "true";
+    taints.edge = {
+      key = "node-role.neuros.is/edge";
+      value = "true";
+      effect = "NoSchedule";
+    };
+    extraSANs = [ ];
+    # 1 vCPU and 2 GB of RAM: reserve room for the host and the kubelet,
+    # and evict pods before the host runs out of memory. List every
+    # eviction signal: a partial evictionHard zeroes the others. The host
+    # keeps its swap file; pods never use swap.
+    kubeletConfig = {
+      systemReserved = {
+        cpu = "100m";
+        memory = "256Mi";
+      };
+      kubeReserved = {
+        cpu = "100m";
+        memory = "384Mi";
+      };
+      evictionHard = {
+        "memory.available" = "200Mi";
+        "nodefs.available" = "5Gi";
+        "nodefs.inodesFree" = "5%";
+        "imagefs.available" = "5Gi";
+        "imagefs.inodesFree" = "5%";
+      };
+      failSwapOn = false;
+      memorySwap.swapBehavior = "NoSwap";
+      maxPods = 30;
+    };
+    # "none" until secrets/pki/<node>.yaml exists: the cluster issues the
+    # node's certificates, the host runs nothing of the cluster.
+    rollout.stage = "none";
+    # No nixBuilder: not a build machine (modules/cluster/nix-builders.nix).
+  };
+in
 {
   name = "neurosis";
   domain = "leaffish-monster.ts.net";
@@ -287,6 +334,20 @@
           "big-parallel"
         ];
       };
+    };
+
+    # The public edge nodes (`edge.nodes`): VPS hosts with no LAN, so no
+    # lanIP or lanInterface. They reach the other nodes over the tailnet
+    # only. A null tailnetIP or sshHostKey is a placeholder: eval fails on
+    # it (modules/cluster/default.nix). Joining: docs/hosts/vps.md.
+    nether = edgeNode // {
+      tailnetIP = null;
+      sshHostKey = null;
+    };
+
+    phoenix = edgeNode // {
+      tailnetIP = null;
+      sshHostKey = null;
     };
   };
 }

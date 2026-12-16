@@ -75,7 +75,9 @@ in
       services.kubernetes.kubelet = {
         enable = true;
         hostname = cfg.name;
-        nodeIp = node.lanIP;
+        # The node's InternalIP: the LAN IP, or the tailnet IP on a node
+        # with no LAN. Both are SANs of the kubelet's serving cert.
+        nodeIp = node.lanIP or node.tailnetIP;
         clusterDns = [ cluster.dnsServiceIP ];
         clusterDomain = cluster.clusterDomain;
         clientCaFile = secret "ca.pem";
@@ -108,6 +110,15 @@ in
           certFile = kubeProxy.cert;
           keyFile = kubeProxy.key;
         };
+      };
+
+      # On a node with no LAN the node IP is on tailscale0: the kubelet
+      # fails until tailscaled has it up, and systemd keeps restarting it.
+      systemd.services.kubelet = mkIf (!(node ? lanIP)) {
+        after = [ "tailscaled.service" ];
+        wants = [ "tailscaled.service" ];
+        startLimitIntervalSec = 0;
+        serviceConfig.RestartSec = mkForce "5s";
       };
 
       # The NixOS kubelet module also loads br_netfilter + overlay and sets

@@ -45,7 +45,7 @@ let
     # Client IP from nginx (apps/cloudflared, hostNetwork on every node).
     KNOT_XRPC_TRUSTED_PROXY_HEADER = "x-forwarded-for";
     KNOT_XRPC_TRUSTED_PROXIES = lib.concatStringsSep "," (
-      [ cluster.podCidr ] ++ map (n: n.lanIP) (lib.attrValues cluster.nodes)
+      [ cluster.podCidr ] ++ lib.catAttrs "lanIP" (lib.attrValues cluster.nodes)
     );
     KNOT_PLC_DIRECTORY = "https://plc.directory";
     KNOT_SCAN_PATH = "/data/repos";
