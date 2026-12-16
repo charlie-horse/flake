@@ -9,7 +9,7 @@
 #
 # Secret headlamp-oidc (sops, key OIDC_CLIENT_SECRET, copied from authentik),
 # read at start. The namespace enforces `restricted`. Public at
-# cluster.headlamp.host through apps/cloudflared to the fixed ClusterIP
+# cluster.headlamp.host through apps/edge to the fixed ClusterIP
 # cluster.headlamp.serviceIP. Docs: docs/k8s/apps.md#headlamp
 {
   pkgs,

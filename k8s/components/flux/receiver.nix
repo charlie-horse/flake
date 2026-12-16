@@ -1,7 +1,7 @@
 # Push trigger: render.yml POSTs here (HMAC-signed with the token) right
 # after pushing a new artifact, so Flux fetches it at once instead of at the
-# next poll. Reached through the tunnel at https://<cluster.fluxWebhook.host>
-# /hook/<path> (apps/cloudflared lets only /hook/ through for that host).
+# next poll. Reached through the edge at https://<cluster.fluxWebhook.host>
+# /hook/<path> (apps/edge routes only /hook/ for that host).
 #
 # The token: Secret flux-system/webhook-token, key `token`, no trailing
 # newline (it is the HMAC key verbatim, and the webhook path is derived from

@@ -3,8 +3,8 @@
 # nodes with `kvm = true` (cluster/definition.nix), preferring nodes
 # without a GPU; it tolerates the GPU taint so it can fail over there.
 #
-#   https://<cluster.tangledSpindle.host> -> cloudflared + nginx
-#     (apps/cloudflared) -> Service tangled-spindle at the fixed ClusterIP
+#   https://<cluster.tangledSpindle.host> -> the edge
+#     (apps/edge) -> Service tangled-spindle at the fixed ClusterIP
 #     cluster.tangledSpindle.serviceIP :80 -> pod :6555
 #
 # State: the SQLite database (secrets, allow-list, quotas, runs) lives in

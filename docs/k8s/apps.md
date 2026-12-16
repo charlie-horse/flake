@@ -53,7 +53,7 @@ Rules:
   ([README.md](README.md#deferred-components)).
 - Keep durations under the intermediate's remaining life.
 - Use `cluster-ca` for in-cluster TLS only. Public hostnames go through the
-  [Cloudflare tunnel](#cloudflare-tunnel) or, served without it, get a
+  [public edge](#public-edge), which serves a
   [Let's Encrypt](#public-certificates-lets-encrypt) certificate. Clients
   trust `ca.crt` from any issued Secret, or `cluster/pki/root-ca.pem`.
 - Anyone who may create a Certificate may get any non-CA name signed by
@@ -86,9 +86,8 @@ then `kubectl -n <ns> get challenges` while a DNS-01 challenge is pending.
 #### The Cloudflare API token
 
 The Secret `cert-manager/cloudflare-api-token` (key `api-token`), read by
-the issuers and by the [Dynamic DNS](#dynamic-dns) Job. Without it the
-issuers are Ready (account registration needs no token) but every challenge
-fails, and the `ddns` Jobs fail. To create or replace it:
+the issuers. Without it the issuers are Ready (account registration needs
+no token) but every challenge fails. To create or replace it:
 
 1. Cloudflare dashboard, My Profile → API Tokens → Create Token → Custom
    token. Permissions: Zone / DNS / Edit and Zone / Zone / Read. Zone
@@ -107,8 +106,7 @@ fails, and the `ddns` Jobs fail. To create or replace it:
    ```
 
    The same lines replace it.
-3. PR, merge. cert-manager and each `ddns` Job read the Secret when they
-   use it; no restart. Revoke the old token in Cloudflare after a
+3. PR, merge. cert-manager reads the Secret when it uses it; no restart. Revoke the old token in Cloudflare after a
    replacement is applied.
 
 ### Renewing the intermediate
@@ -131,7 +129,7 @@ fail; the break-glass is
 backup volume declared in `components/apps/authentik/backup.nix`.
 
 Rule: give `akadmin` a strong password plus MFA (the admin UI is public),
-and add real users rather than sharing it. Without the tunnel:
+and add real users rather than sharing it. Without the edge:
 
 ```sh
 kubectl -n authentik port-forward svc/authentik-server 9000:80
@@ -203,7 +201,7 @@ nothing here). If authentik's secret changes, paste the new one into
 ([secrets.md](secrets.md#changing-a-value-rotation), the `read -rs` line),
 merge, then `kubectl -n headlamp rollout restart deploy/headlamp`.
 
-Without the tunnel: `kubectl -n headlamp port-forward svc/headlamp 4466:80`
+Without the edge: `kubectl -n headlamp port-forward svc/headlamp 4466:80`
 (the OIDC callback still points at the public host, so log in there).
 
 ## Public edge
@@ -223,16 +221,14 @@ reverse proxy) on each of them with the node's own network, on the ports in
   edge Gateway.
 
 The HTTP routes come from one table,
-`components/apps/public-routes.nix`, which the Cloudflare tunnel reads too.
-The certificate `edge/edge-tls` (Let's Encrypt) covers every hostname in
+`components/apps/public-routes.nix`. The certificate `edge/edge-tls` (Let's Encrypt) covers every hostname in
 it.
 
 - **New hostname.** Add it to `public-routes.nix` (with its
   `host`/`serviceIP` in `cluster/definition.nix`), merge, then add its DNS
   records.
 - **DNS records.** One A record per edge node, to that node's public IPv4,
-  DNS only (not proxied); it replaces the name's tunnel CNAME
-  ([Cloudflare tunnel](#cloudflare-tunnel)). For PDS handles, the same for `*.at.neuros.is`.
+  DNS only (not proxied). For PDS handles, the same for `*.at.neuros.is`.
   For Minecraft, the same for `mc.neuros.is` and `*.mc.neuros.is`.
 - **New edge node.** Add it to `cluster.edge.nodes`; its Gateway follows.
 - **Login wall** (authentik forward auth: the proxy asks authentik's
@@ -240,14 +236,11 @@ it.
   session to authentik's login). Set `forwardAuth = true` on the service in
   `public-routes.nix` and give it a proxy provider in
   `components/apps/authentik/blueprints/` (as `uptime-kuma.yaml`; the
-  embedded outpost serves exactly the providers listed there). Both the
-  edge and the tunnel then put the host behind the login:
-  - On the edge, the host's HTTPRoute sends `/outpost.goauthentik.io` to
-    authentik and everything else through the Traefik **Middleware**
-    `edge/authentik` (a Traefik object that changes or checks a request;
-    this one is a ForwardAuth). Traefik reads Middlewares only from the
-    namespace `edge`.
-  - In the tunnel, nginx does the same with `auth_request`.
+  embedded outpost serves exactly the providers listed there). The host's
+  HTTPRoute then sends `/outpost.goauthentik.io` to authentik and
+  everything else through the Traefik **Middleware** `edge/authentik` (a
+  Traefik object that changes or checks a request; this one is a
+  ForwardAuth). Traefik reads Middlewares only from the namespace `edge`.
 
 Rules:
 
@@ -258,7 +251,7 @@ Rules:
   edge node's tailnet IP among the cache's password-free clients
   (`hosts/r440/cache.nix`). Traefik reaches the cache from that address.
 - Apps that trust `X-Forwarded-*` trust only the nodes' own pod-network
-  addresses (`k8sLib.nodePodNetworkAddresses`), loopback and LAN IPs.
+  addresses (`k8sLib.nodePodNetworkAddresses`) and loopback.
   Traefik replaces the headers a client sends.
 
 Status:
@@ -270,59 +263,8 @@ Status:
   `kubectl -n edge get pods -o wide`).
 - Smoke test of one node, from outside:
   `curl --resolve auth.neuros.is:443:<node public IP> https://auth.neuros.is/`.
-
-## Cloudflare tunnel
-
-Every public hostname goes through one Cloudflare tunnel (an outbound
-connection from the cluster to Cloudflare that carries the traffic):
-`cluster.tunnel` in `cluster/definition.nix`, run by
-`components/apps/cloudflared/`, routes from the shared table
-`components/apps/public-routes.nix` ([Public edge](#public-edge)).
-
-- **New hostname.** Add it to `public-routes.nix` (with its
-  `host`/`serviceIP` in `cluster/definition.nix`), merge, then add its DNS
-  route.
-- **DNS route.** A proxied CNAME to `<tunnel id>.cfargotunnel.com`, made
-  with the Cloudflare account cert ([../secrets.md](../secrets.md)), as
-  admin on c4130:
-  `cloudflared tunnel route dns --overwrite-dns <tunnel id> <hostname>`.
-- **Credential** (Secret `cloudflared/tunnel-credentials`, key
-  `credentials.json`, the JSON `cloudflared tunnel create` wrote). To
-  replace it, on a machine with the JSON:
-
-  ```sh
-  base64 -w0 < <path to the JSON> | jq -R . \
-    | sops set --value-stdin k8s/secrets/cloudflared/tunnel-credentials.sops.yaml '["data"]["credentials.json"]'
-  ```
-
-  then PR, merge, `kubectl -n cloudflared rollout restart deploy/cloudflared`
-  (a new tunnel id also goes in `cluster.tunnel`).
-- **Login wall**: see [Public edge](#public-edge).
-- Rule: keep nginx replacing `X-Forwarded-For` with `Cf-Connecting-Ip`,
-  and keep authentik's trusted proxy CIDRs limited to the nodes' own
-  addresses. Otherwise clients can forge their IP.
-
-## Dynamic DNS
-
-`components/apps/ddns/` runs a CronJob (a Job on a schedule) in the
-namespace `cert-manager`. It points the DNS-only (unproxied) A records in
-its `records` at the network's public IPv4, with the token in
-`cert-manager/cloudflare-api-token` ([above](#the-cloudflare-api-token)).
-Public port 443 reaches the cluster through the router's port forward
-([TLS edge](#atproto-tls-edge)) and the edge nodes
-([Public edge](#public-edge)).
-
-Rules:
-
-- A name in `records` must not also be a tunnel route or a proxied record
-  in Cloudflare: the Job fails while a name has more than one A record, and
-  does not touch CNAMEs.
-- Removing a name from `records` leaves its record in Cloudflare; delete it
-  in the dashboard.
-
-Status: `kubectl -n cert-manager get jobs`,
-`kubectl -n cert-manager logs job/<job>`. To run it now:
-`kubectl -n cert-manager create job --from=cronjob/ddns ddns-now`.
+- PDS handles: `curl https://charlie.at.neuros.is/.well-known/atproto-did`
+  returns the DID; any other path returns 404.
 
 ## Open WebUI
 
@@ -354,9 +296,9 @@ Vectors** on the same page.
 ## ATProto services
 
 Tranquil PDS, the Tangled knot and ATCR, in the namespace `atproto`
-(`components/apps/atproto/`). Each host in `cluster/definition.nix` needs
-its DNS route ([Cloudflare tunnel](#cloudflare-tunnel)); PDS handles go
-through the [TLS edge](#atproto-tls-edge) instead.
+(`components/apps/atproto/`). Each host in `cluster/definition.nix`, and
+`*.at.neuros.is` for PDS handles, needs its DNS records
+([Public edge](#public-edge)).
 
 Images: Tranquil PDS, the knot and ATCR's AppView and hold are built from
 `pkgs/atproto-images/` and pushed to `ghcr.io/charlie-horse/flake/<image>`
@@ -375,9 +317,8 @@ and the first account is admin (it mints further invites in the UI).
 Choose did:web at signup for a DID of `did:web:<handle>`, which the PDS
 serves; the owner of the knot and the hold is `adminDid` in
 `cluster/definition.nix`.
-Handles are `<name>.at.neuros.is`. Rule: serve them through the
-[TLS edge](#atproto-tls-edge), never the tunnel; Cloudflare's Universal SSL
-covers one level (`*.neuros.is`) only.
+Handles are `<name>.at.neuros.is`. Rule: keep their record DNS only (not
+proxied); Cloudflare's Universal SSL covers one level (`*.neuros.is`) only.
 
 - **OIDC client secret.** Two sops Secrets hold the same value, key
   `CLIENT_SECRET`: `atproto/tranquil-pds-oidc` (read by the PDS) and
@@ -401,30 +342,9 @@ covers one level (`*.neuros.is`) only.
   signing keys: never change it), `POSTGRES_PASSWORD` (change it in the
   database first, as for authentik). After a change:
   `kubectl -n atproto rollout restart deploy/tranquil-pds`.
-- Without the tunnel: `kubectl -n atproto port-forward svc/tranquil-pds 3000:80`.
+- Without the edge: `kubectl -n atproto port-forward svc/tranquil-pds 3000:80`.
 - Back up the database (`pg_dump -Fc` in `tranquil-pds-postgresql-0`) and
   `/var/lib/tranquil-pds` on the node its volume is pinned to.
-
-### ATProto TLS edge
-
-Public HTTPS for PDS handles (`https://<name>.at.neuros.is`): handle
-resolution and did:web documents only, served by nginx in
-`components/apps/atproto-edge/` with the Let's Encrypt certificate
-`atproto-edge/at-wildcard-tls`.
-
-- Router: forward TCP 443 to the `lanIP` of the node the edge runs on
-  (`components/apps/atproto-edge/default.nix`). While that node is down,
-  handles don't resolve.
-- Cloudflare DNS: `*.at.neuros.is` A record, DNS only (not proxied), to the
-  public address.
-- Certificate and renewal:
-  `kubectl -n atproto-edge get certificate at-wildcard-tls` (Ready True;
-  `kubectl describe` shows Not After and Renewal Time). nginx picks up a
-  renewed certificate on its next reload check; check with
-  `openssl s_client -connect <edge node lanIP>:443 -servername charlie.at.neuros.is </dev/null 2>/dev/null | openssl x509 -noout -dates`.
-- Smoke test from outside:
-  `curl https://charlie.at.neuros.is/.well-known/atproto-did` returns the
-  DID; any other path returns 404.
 
 ### Tangled knot
 
@@ -434,8 +354,8 @@ resolution and did:web documents only, served by nginx in
   in as the owner DID set in `components/apps/atproto/tangled/`. If no relay
   has picked the knot up:
   `curl -X POST https://index.tangled.network/xrpc/com.atproto.sync.requestCrawl -H 'Content-Type: application/json' -d '{"hostname":"knot.neuros.is"}'`.
-- Git over HTTPS (clone, fetch) works through the tunnel; SSH does not
-  reach the knot through `knot.neuros.is`.
+- Git over HTTPS and over SSH (port 22 of the edge nodes) reach the knot
+  at `knot.neuros.is`.
 - `atproto/tangled-knot-secrets`, key `KNOT_MASTER_KEY`: unseals
   `/var/lib/tangled-knot/sealed-keys`. Never change it: a new key cannot
   open the existing sealed keys.
@@ -519,7 +439,7 @@ Rules:
 
 3. Pin the image `digest` in the component (as for the ATProto images),
    in the same PR as the Secret. Merge.
-4. DNS route for `spindle.neuros.is` ([Cloudflare tunnel](#cloudflare-tunnel)).
+4. DNS records for `spindle.neuros.is` ([Public edge](#public-edge)).
 5. `curl https://spindle.neuros.is/_health`.
 6. On tangled.org, signed in as the owner: a repository's Settings →
    Pipelines → select `spindle.neuros.is`. Push a

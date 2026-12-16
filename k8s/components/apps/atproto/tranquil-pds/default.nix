@@ -1,9 +1,9 @@
 # Tranquil PDS (ATProto Personal Data Server), namespace `atproto`.
 #
-#   https://<cluster.tranquilPds.host> -> cloudflared + nginx
-#     (apps/cloudflared) -> Service tranquil-pds at the fixed ClusterIP
+#   https://<cluster.tranquilPds.host> -> the edge
+#     (apps/edge) -> Service tranquil-pds at the fixed ClusterIP
 #     cluster.tranquilPds.serviceIP -> pod :3000
-#   https://*.<handleDomain> (handle resolution) -> apps/atproto-edge
+#   https://*.<handleDomain> (handle resolution) -> apps/edge
 #     -> the same Service
 #
 # One replica; repos in PostgreSQL (./postgres.nix), blobs in a node-local

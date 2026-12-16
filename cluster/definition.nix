@@ -75,15 +75,7 @@ in
   # name must be here, or kubectl fails TLS verification.
   apiserverExtraSANs = [ "kube-api.leaffish-monster.ts.net" ];
 
-  # The single Cloudflare tunnel (locally managed: the ingress rules live in
-  # k8s/components/apps/cloudflared/). Its credential is the Secret
-  # cloudflared/tunnel-credentials, sops-encrypted in k8s/secrets/ (docs/secrets.md).
-  tunnel = {
-    name = "cluster";
-    id = "59a275ca-be31-4f8d-99ce-c536eaf490f8";
-  };
-
-  # Public services: cloudflared -> its nginx sidecar -> http://<serviceIP>:80.
+  # Public services: the edge (k8s/components/apps/edge/) -> http://<serviceIP>:80.
   # authentik (k8s/components/apps/authentik/).
   authentik = {
     host = "auth.neuros.is";
@@ -176,7 +168,7 @@ in
   };
 
   # The Nix binary cache on `node` (hosts/r440/cache.nix). Not a
-  # Kubernetes Service: the tunnel forwards to the node's lanIP:port.
+  # Kubernetes Service: the edge forwards to the node's tailnetIP:port.
   # publicKey is the public half of the cache's signing key.
   binaryCache = {
     host = "cache.neuros.is";

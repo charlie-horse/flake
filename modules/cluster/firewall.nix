@@ -1,6 +1,6 @@
 # Firewall: opens each role's cluster ports (etcd, apiserver, kubelet,
-# flannel, VRRP) to the cluster nodes' LAN IPs and the VIP only, and tcp 443
-# to anyone. tailscale0 is trusted when trustTailscale is set; otherwise
+# flannel, VRRP) to the cluster nodes' LAN IPs and the VIP only.
+# tailscale0 is trusted when trustTailscale is set; otherwise
 # only the cluster ports are opened on it. Pods may reach the local
 # apiserver and kubelet. Edge nodes (cluster.edge.nodes) open the edge
 # ports to anyone; sshd must stay off there, as Traefik owns port 22.
@@ -71,7 +71,7 @@ in
 
     networking.firewall = {
       enable = lib.mkDefault true;
-      allowedTCPPorts = [ 443 ] ++ lib.optionals isEdge (lib.attrValues cluster.edge.ports);
+      allowedTCPPorts = lib.optionals isEdge (lib.attrValues cluster.edge.ports);
       trustedInterfaces = lib.optional node.trustTailscale "tailscale0";
       interfaces.tailscale0 = mkIf (!node.trustTailscale) {
         allowedTCPPorts = tcpPorts;

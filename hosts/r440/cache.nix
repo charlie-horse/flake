@@ -1,7 +1,7 @@
 # Nix binary cache (a server other hosts download built store paths
 # from). harmonia serves this host's /nix/store on a unix socket; nginx in
-# front adds HTTP basic auth and passes only GET/HEAD. The cluster's
-# Cloudflare tunnel publishes it (cluster.binaryCache in
+# front adds HTTP basic auth and passes only GET/HEAD. The public edge
+# (k8s/components/apps/edge/) publishes it (cluster.binaryCache in
 # cluster/definition.nix). Clients: custom.nixCache
 # (modules/system/nix-cache.nix).
 # Secrets (sops, secrets/r440.yaml): harmonia-signing-key,
@@ -19,9 +19,6 @@ let
   # harmonia -> nginx. In /run itself: /run/harmonia is the service's
   # RuntimeDirectory and is removed when it stops.
   socket = "/run/harmonia-cache.sock";
-
-  # Same sources as the cluster ports (modules/cluster/firewall.nix).
-  nodeSources = lib.unique (lib.catAttrs "lanIP" (lib.attrValues cluster.nodes) ++ [ cluster.vip ]);
 
   # The cluster nodes' tailnet IPs get in without the password
   # (custom.nixCache.viaTailnet). tailscale0 is trusted here, so the
@@ -62,7 +59,7 @@ in
     # (modules/system/nix-cache.nix).
     settings.priority = 30;
     # The only listener (the module turns it into the socket unit's
-    # ListenStream). No TCP listener: every client goes through the tunnel.
+    # ListenStream). No TCP listener: every client goes through nginx.
     settings.bind = "unix:${socket}";
   };
   systemd.sockets.harmonia.socketConfig = {
@@ -78,7 +75,7 @@ in
     virtualHosts.nix-cache = {
       serverName = cache.host;
       default = true;
-      # Every address; the firewall below decides who gets to it.
+      # Every address; only tailscale0 (trusted) lets clients in.
       listen = [
         {
           addr = "0.0.0.0";
@@ -94,8 +91,8 @@ in
         ${lib.concatMapStrings (ip: "allow ${ip};\n") tailnetNodes}deny all;
         auth_basic "nix cache";
         auth_basic_user_file ${config.sops.secrets.nix-cache-htpasswd.path};
-        # Never in a shared cache (Cloudflare's edge included), even
-        # though every response needs the password.
+        # Never in a shared cache, even though every response needs the
+        # password.
         add_header Cache-Control "private, no-store" always;
         # Compresses NARs (Nix archives), which harmonia sends
         # uncompressed. Nix decompresses transparently.
@@ -120,8 +117,4 @@ in
       };
     };
   };
-  # --- firewall ------------------------------------------------------------
-  networking.firewall.extraCommands = lib.concatMapStrings (src: ''
-    iptables -A nixos-fw -p tcp -s ${src} --dport ${toString cache.port} -j nixos-fw-accept
-  '') nodeSources;
 }

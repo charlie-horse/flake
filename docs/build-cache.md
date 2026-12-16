@@ -46,11 +46,8 @@ Any user that may use Nix on a node gets this, admin included; no sudo.
   `custom.nixCache.cuda.enable`.
 - Cluster nodes set `custom.nixCache.viaTailnet`: they reach the cache at
   its node's tailnet IP, and nginx lets the nodes' tailnet IPs in without
-  the netrc. Other clients go through the tunnel with their netrc.
-- Never add a Cloudflare "Cache Everything" page rule or a Cache Rule
-  covering the cache host.
-- If requests get 403/503 challenge pages, turn off Browser Integrity Check
-  and Bot Fight Mode for the cache host.
+  the netrc. Other clients go through the
+  [public edge](k8s/apps.md#public-edge) with their netrc.
 - r440's root disk also holds etcd's WAL: watch etcd latency during large
   pulls ([cluster.md](cluster.md#etcd-health-check-any-member-in-bash)).
 - A missing or wrong netrc costs only a warning: Nix disables the cache for
@@ -87,7 +84,7 @@ To set up the cache from scratch, in this order; switch one host at a time and r
 after each server.
 
 1. Merge the config that enables the cache. Flux (the in-cluster
-   deployer) rolls the cloudflared pods. No host uses the
+   deployer) applies the edge's route to it. No host uses the
    cache until it is switched.
 2. **r440:** `git pull`, switch, `systemctl --failed`, the etcd check.
    nginx answers 500 until the htpasswd exists (step 3).
@@ -111,13 +108,12 @@ after each server.
    rm lan-check.netrc
    ```
 
-4. **DNS** (admin on c4130, account cert `~admin/.cloudflared/cert.pem`):
-   `cloudflared tunnel route dns --overwrite-dns "$(nix eval --raw -f /etc/nixos/cluster/definition.nix tunnel.id)" cache.neuros.is`.
+4. **DNS**: the edge's records for `cache.neuros.is`
+   ([public edge](k8s/apps.md#public-edge)).
    Check: `curl -sI https://cache.neuros.is/nix-cache-info` → 401,
-   `cache-control: private, no-store`, no `cf-cache-status: HIT`;
+   `cache-control: private, no-store`;
    `curl -s --netrc-file nix-cache-ci.netrc https://cache.neuros.is/nix-cache-info`
-   → `StoreDir: /nix/store`. Optional, in the dashboard: a Cache Rule
-   "Bypass cache" for hostname `cache.neuros.is`.
+   → `StoreDir: /nix/store`.
 5. **GitHub secret** `NIX_CACHE_NETRC` = the content of
    `nix-cache-ci.netrc` (Settings → Secrets and variables → Actions, or
    `gh secret set NIX_CACHE_NETRC --repo charlie-horse/flake < nix-cache-ci.netrc`).

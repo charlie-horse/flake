@@ -1,10 +1,10 @@
 # Tangled knot (git server of the Tangled forge, Rust `knot-server`),
 # namespace `atproto`. The web UI is the hosted appview tangled.org.
 #
-#   https://<cluster.tangledKnot.host> -> cloudflared + nginx
-#     (apps/cloudflared) -> Service tangled-knot at the fixed ClusterIP
-#     cluster.tangledKnot.serviceIP :80 -> pod :5555 (XRPC, smart HTTP, LFS)
-#   git over SSH: the same Service :22 -> pod :2222 (not public)
+#   https://<cluster.tangledKnot.host> -> the edge (apps/edge) -> Service
+#     tangled-knot at the fixed ClusterIP cluster.tangledKnot.serviceIP :80
+#     -> pod :5555 (XRPC, smart HTTP, LFS)
+#   git over SSH: the edge's port 22 -> the same Service :22 -> pod :2222
 #
 # One replica, state in a node-local volume (/data): repos/, lfs/,
 # sealed-keys, ssh_host_key. Secret atproto/tangled-knot-secrets (sops:
@@ -42,12 +42,10 @@ let
     KNOT_CONTACT_EMAIL = contactEmail;
     # Fixed per repo at creation; must stay sha1 to interoperate with GitHub.
     KNOT_GIT_OBJECT_FORMAT = "sha1";
-    # Client IP from nginx (apps/cloudflared) and Traefik (apps/edge), both
-    # hostNetwork: their node addresses are in cluster.podCidr.
+    # Client IP from Traefik (apps/edge), on hostNetwork: it connects from
+    # its node's own pod-network addresses.
     KNOT_XRPC_TRUSTED_PROXY_HEADER = "x-forwarded-for";
-    KNOT_XRPC_TRUSTED_PROXIES = lib.concatStringsSep "," (
-      [ cluster.podCidr ] ++ lib.catAttrs "lanIP" (lib.attrValues cluster.nodes)
-    );
+    KNOT_XRPC_TRUSTED_PROXIES = lib.concatStringsSep "," k8sLib.nodePodNetworkAddresses;
     KNOT_PLC_DIRECTORY = "https://plc.directory";
     KNOT_SCAN_PATH = "/data/repos";
     KNOT_LFS_STORE_PATH = "/data/lfs";

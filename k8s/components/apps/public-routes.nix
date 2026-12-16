@@ -1,5 +1,5 @@
-# The public HTTP route table, read by apps/cloudflared (files.nix) and
-# apps/edge (routes.nix). A plain function, not a component.
+# The public HTTP route table, read by apps/edge (routes.nix) and
+# apps/uptime-kuma (monitors.nix). A plain function, not a component.
 #
 #   services     hostname (cluster.<key>.host) -> Service <namespace>/<name>
 #                port 80 at the fixed ClusterIP cluster.<key>.serviceIP;

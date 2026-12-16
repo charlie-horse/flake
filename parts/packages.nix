@@ -32,7 +32,6 @@
           kubectl
           kubelogin-oidc
           fluxcd
-          cloudflared
           # checks and inspection
           nixfmt
           actionlint

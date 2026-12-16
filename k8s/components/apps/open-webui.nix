@@ -1,7 +1,7 @@
 # Open WebUI (chat front-end for vLLM), namespace `open-webui`.
 #
-#   https://<cluster.openWebui.host> -> cloudflared + nginx
-#     (apps/cloudflared) -> Service open-webui at the fixed
+#   https://<cluster.openWebui.host> -> the edge
+#     (apps/edge) -> Service open-webui at the fixed
 #     ClusterIP cluster.openWebui.serviceIP -> pod :8080
 #   models: vLLM's OpenAI-compatible API (vllmUrl)
 #   document embeddings: bge-m3 on c4130 (embeddingUrl)

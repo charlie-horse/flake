@@ -5,12 +5,15 @@
 # Fields: AutoKuma's ENTITY_TYPES.md. A plain function, used by default.nix.
 { lib, cluster }:
 let
-  routes = (import ../cloudflared/files.nix { inherit lib cluster; }).routes;
+  table = import ../public-routes.nix { inherit cluster; };
+  # Every public hostname of the route table, the Nix cache included.
+  publicHosts = map (s: s.host) (lib.attrValues table.services) ++ [ table.binaryCache.host ];
+  # The admin's handle, served by the edge's *.<handleDomain> route.
+  adminHandle = lib.removePrefix "did:web:" cluster.tranquilPds.adminDid;
   atcr = import ../atproto/atcr/settings.nix;
   authentik = import ../authentik/settings.nix;
   pds = import ../atproto/tranquil-pds/settings.nix;
   c4130 = cluster.nodes.c4130.lanIP;
-  r440 = cluster.nodes.r440.lanIP;
 
   # Up = answered with any status below 500: a login wall (401/403) or a
   # path the proxy doesn't serve (404) still shows the service is there.
@@ -49,13 +52,13 @@ let
   svc = name: namespace: "${name}.${namespace}.svc.${cluster.clusterDomain}";
 in
 {
-  public = group "Public (Cloudflare tunnel)";
+  public = group "Public (edge)";
   cluster = group "Cluster";
   hosts = group "Hosts";
 }
-// lib.mapAttrs' (
-  host: _: lib.nameValuePair "public-${host}" (http "public" host "https://${host}/")
-) routes
+// lib.listToAttrs (
+  map (host: lib.nameValuePair "public-${host}" (http "public" host "https://${host}/")) publicHosts
+)
 // lib.mapAttrs' (
   n: v: lib.nameValuePair "svc-${n}" (http "cluster" "${n} (${v.serviceIP})" "http://${v.serviceIP}/")
 ) fixedServices
@@ -83,8 +86,12 @@ in
     port "cluster" "ATCR Garage (S3)" (svc atcr.garage.name atcr.namespace)
       atcr.garage.s3Port;
   cobblemon = port "cluster" "Minecraft cobblemon" (svc "cobblemon" "minecraft") 25565;
-  minecraft-router = port "cluster" "Minecraft router (r440:25565)" r440 25565;
-  atproto-edge = port "cluster" "ATProto TLS edge (r440:443)" r440 443;
+  minecraft-router =
+    port "cluster" "Minecraft router (mc-router)" (svc "mc-router" "minecraft-router")
+      25565;
+  public-handle =
+    http "public" "${adminHandle} (handle)"
+      "https://${adminHandle}/.well-known/atproto-did";
 }
 // lib.mapAttrs' (
   n: v: lib.nameValuePair "kubelet-${n}" (port "hosts" "${n} kubelet" (v.lanIP or v.tailnetIP) 10250)

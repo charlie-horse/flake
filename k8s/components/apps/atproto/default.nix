@@ -4,7 +4,7 @@
 #   tangled/       Tangled knot
 #   atcr/          ATCR AppView and hold (OCI registry)
 #
-# Public through apps/cloudflared (hosts in cluster/definition.nix).
+# Public through apps/edge (hosts in cluster/definition.nix).
 # Docs: docs/k8s/apps.md#atproto-services
 { ... }:
 let

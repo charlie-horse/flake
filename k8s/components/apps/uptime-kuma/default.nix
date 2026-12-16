@@ -1,7 +1,7 @@
 # Uptime Kuma (uptime monitor and status pages), namespace `uptime-kuma`.
 #
-#   https://<cluster.uptimeKuma.host> -> cloudflared + nginx (apps/cloudflared,
-#     authentik forward auth) -> Service uptime-kuma at the fixed ClusterIP
+#   https://<cluster.uptimeKuma.host> -> the edge (apps/edge)
+#     -> Service uptime-kuma at the fixed ClusterIP
 #     cluster.uptimeKuma.serviceIP -> pod :3001
 #
 # One pod: Uptime Kuma (SQLite) plus setup.js in the same container (admin
