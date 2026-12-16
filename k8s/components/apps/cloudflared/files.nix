@@ -23,9 +23,9 @@ rec {
       }:${toString table.binaryCache.port}";
     };
 
-  # Services whose public host requires an authentik login (forward auth;
-  # the provider is in apps/authentik/blueprints).
-  forwardAuth = [ "uptimeKuma" ];
+  # Services whose public host requires an authentik login (forwardAuth in
+  # the route table).
+  forwardAuth = lib.attrNames (lib.filterAttrs (_: s: s.forwardAuth) table.services);
 
   forwardAuthServer = s: ''
     server {

@@ -235,6 +235,19 @@ it.
   ([Cloudflare tunnel](#cloudflare-tunnel)). For PDS handles, the same for `*.at.neuros.is`.
   For Minecraft, the same for `mc.neuros.is` and `*.mc.neuros.is`.
 - **New edge node.** Add it to `cluster.edge.nodes`; its Gateway follows.
+- **Login wall** (authentik forward auth: the proxy asks authentik's
+  embedded outpost about each request and sends a client without a
+  session to authentik's login). Set `forwardAuth = true` on the service in
+  `public-routes.nix` and give it a proxy provider in
+  `components/apps/authentik/blueprints/` (as `uptime-kuma.yaml`; the
+  embedded outpost serves exactly the providers listed there). Both the
+  edge and the tunnel then put the host behind the login:
+  - On the edge, the host's HTTPRoute sends `/outpost.goauthentik.io` to
+    authentik and everything else through the Traefik **Middleware**
+    `edge/authentik` (a Traefik object that changes or checks a request;
+    this one is a ForwardAuth). Traefik reads Middlewares only from the
+    namespace `edge`.
+  - In the tunnel, nginx does the same with `auth_request`.
 
 Rules:
 
@@ -251,7 +264,7 @@ Rules:
 Status:
 
 - `kubectl -n edge get gateway` (each `PROGRAMMED True`),
-  `kubectl -n edge get httproute,tcproute`,
+  `kubectl -n edge get httproute,tcproute,middleware`,
   `kubectl -n edge get certificate edge-tls` (Ready True).
 - Logs: `kubectl -n edge logs ds/traefik` (one pod per edge node:
   `kubectl -n edge get pods -o wide`).
@@ -284,11 +297,7 @@ connection from the cluster to Cloudflare that carries the traffic):
 
   then PR, merge, `kubectl -n cloudflared rollout restart deploy/cloudflared`
   (a new tunnel id also goes in `cluster.tunnel`).
-- **Login wall** (authentik forward auth: nginx asks authentik before
-  each request). Add the service to `forwardAuth` in
-  `components/apps/cloudflared/files.nix` and give it a proxy provider in
-  `components/apps/authentik/blueprints/` (as `uptime-kuma.yaml`; the
-  embedded outpost serves exactly the providers listed there).
+- **Login wall**: see [Public edge](#public-edge).
 - Rule: keep nginx replacing `X-Forwarded-For` with `Cf-Connecting-Ip`,
   and keep authentik's trusted proxy CIDRs limited to the nodes' own
   addresses. Otherwise clients can forge their IP.

@@ -1,8 +1,8 @@
-# Uptime Kuma (k8s/components/apps/uptime-kuma/): forward auth. The nginx
-# in front of it (apps/cloudflared) asks authentik's embedded outpost about
-# every request; only members of `cluster-admins` get through. The embedded
-# outpost serves exactly the providers listed here, and its config is
-# replaced by the one here. @..._HOST@ is filled in by blueprints.nix.
+# Uptime Kuma (k8s/components/apps/uptime-kuma/): forward auth. The
+# proxies in front of it (apps/cloudflared's nginx, apps/edge's Traefik) ask
+# authentik's embedded outpost about every request; only members of
+# `cluster-admins` get through. The embedded outpost serves exactly the
+# providers listed here, and its config is replaced by the one here. @..._HOST@ is filled in by blueprints.nix.
 version: 1
 metadata:
   name: neurosis - uptime-kuma forward auth
