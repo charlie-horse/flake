@@ -16,9 +16,11 @@ let
   inherit (import ./settings.nix) namespace blueprintsConfigMap;
 
   placeholders = {
+    "@AUTHENTIK_HOST@" = cluster.authentik.host;
     "@HEADLAMP_HOST@" = cluster.headlamp.host;
     "@OPEN_WEBUI_HOST@" = cluster.openWebui.host;
     "@TRANQUIL_PDS_HOST@" = cluster.tranquilPds.host;
+    "@UPTIME_KUMA_HOST@" = cluster.uptimeKuma.host;
   };
 
   fill =

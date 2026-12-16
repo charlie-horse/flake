@@ -1,0 +1,57 @@
+# Uptime Kuma (k8s/components/apps/uptime-kuma/): forward auth. The nginx
+# in front of it (apps/cloudflared) asks authentik's embedded outpost about
+# every request; only members of `cluster-admins` get through. The embedded
+# outpost serves exactly the providers listed here, and its config is
+# replaced by the one here. @..._HOST@ is filled in by blueprints.nix.
+version: 1
+metadata:
+  name: neurosis - uptime-kuma forward auth
+  labels:
+    blueprints.goauthentik.io/description: Uptime Kuma forward auth (k8s/components/apps/authentik)
+entries:
+  # Also declared by kubernetes-oidc.yaml and headlamp.yaml (same group).
+  - model: authentik_core.group
+    id: cluster-admins
+    identifiers:
+      name: cluster-admins
+    attrs:
+      name: cluster-admins
+
+  - model: authentik_providers_proxy.proxyprovider
+    id: provider
+    identifiers:
+      name: uptime-kuma
+    attrs:
+      name: uptime-kuma
+      mode: forward_single
+      external_host: https://@UPTIME_KUMA_HOST@
+      authorization_flow: !Find [authentik_flows.flow, [slug, authz-implicit]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, app-logout]]
+      access_token_validity: hours=24
+
+  - model: authentik_core.application
+    id: application
+    identifiers:
+      slug: uptime-kuma
+    attrs:
+      name: Uptime Kuma
+      provider: !KeyOf provider
+      meta_launch_url: https://@UPTIME_KUMA_HOST@/
+      policy_engine_mode: any
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf application
+      group: !KeyOf cluster-admins
+    attrs:
+      order: 0
+
+  - model: authentik_outposts.outpost
+    identifiers:
+      managed: goauthentik.io/outposts/embedded
+    attrs:
+      providers:
+        - !KeyOf provider
+      config:
+        authentik_host: https://@AUTHENTIK_HOST@
+        log_level: info
