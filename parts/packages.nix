@@ -50,6 +50,8 @@
         ca-ceremony-tools = pkgs.callPackage ../pkgs/ca-ceremony-tools { };
         pki-export = pkiTools;
         pki-export-image = pkiTools.image;
+        # kubelet-cert and kubelet-bootstrap-token (docs/pki.md#kubelet-bootstrap).
+        kubelet-cert = pkgs.callPackage ../pkgs/kubelet-cert { };
       }
       # <name>-image: the ATProto service images (pkgs/atproto-images).
       // pkgs.lib.mapAttrs' (n: v: pkgs.lib.nameValuePair "${n}-image" v) (

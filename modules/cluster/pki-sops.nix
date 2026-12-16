@@ -175,7 +175,8 @@ in
   config = lib.mkIf cfg.enable {
     assertions = [
       {
-        assertion = pkiSopsExists;
+        # A node with certs = "bootstrap" and no other role has no file.
+        assertion = leaves == [ ] || pkiSopsExists;
         message = ''
           clusterNode: secrets/pki/${name}.yaml does not exist (the export
           job's PR must be merged first).

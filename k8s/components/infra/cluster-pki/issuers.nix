@@ -14,8 +14,6 @@ let
     keySize
     duration
     renewBefore
-    labelNode
-    labelCA
     ;
   certManager = import ../cert-manager/settings.nix;
 
@@ -30,27 +28,11 @@ let
 
   leaves = import ./leaves.nix { inherit lib cluster; };
 
-  labels = l: {
-    ${labelNode} = l.node;
-    ${labelCA} = l.ca;
-  };
-
-  issuerRef = l: {
-    group = "cert-manager.io";
-    kind = "Issuer";
-    name = issuers.${l.ca};
-  };
+  inherit (import ./policy.nix { inherit lib; }) labels issuerRef;
+  policy = (import ./policy.nix { inherit lib; }).policy namespace duration;
 
   policyName = l: "cluster-pki-${l.name}";
   policyRole = "cert-manager-policy:${namespace}";
-
-  # approver-policy denies any field the policy leaves out.
-  exactly =
-    values:
-    lib.optionalAttrs (values != [ ]) {
-      inherit values;
-      required = true;
-    };
 
   certificate = l: {
     metadata = {
@@ -75,37 +57,6 @@ let
     // lib.optionalAttrs (l.ipAddresses != [ ]) { inherit (l) ipAddresses; };
   };
 
-  # One per leaf: a policy allows CN and O independently, so a per-Issuer
-  # policy could not tie system:masters to cluster-admin.
-  policy = l: {
-    metadata.labels = labels l;
-    spec = {
-      selector = {
-        issuerRef = issuerRef l;
-        namespace.matchNames = [ namespace ];
-      };
-      allowed = {
-        commonName = {
-          value = l.commonName;
-          required = true;
-        };
-        isCA = false;
-        inherit (l) usages;
-      }
-      // lib.optionalAttrs (l.organizations != [ ]) { subject.organizations = exactly l.organizations; }
-      // lib.optionalAttrs (l.dnsNames != [ ]) { dnsNames = exactly l.dnsNames; }
-      // lib.optionalAttrs (l.ipAddresses != [ ]) { ipAddresses = exactly l.ipAddresses; };
-      constraints = {
-        maxDuration = duration;
-        privateKey = {
-          algorithm = "RSA";
-          minSize = keySize;
-          maxSize = keySize;
-        };
-      };
-    };
-  };
-
   byName = f: lib.listToAttrs (map (l: lib.nameValuePair l.name (f l)) leaves);
 in
 # approver-policy matches values with "*" as a wildcard: no leaf value may
@@ -116,7 +67,10 @@ assert lib.assertMsg (
   ) leaves
 ) "cluster-pki: a leaf value contains '*' (a wildcard in CertificateRequestPolicy)";
 {
-  imports = [ (catenix.crdModule (crds.certManager ++ crds.approverPolicy)) ];
+  imports = [
+    (catenix.crdModule (crds.certManager ++ crds.approverPolicy))
+    ./bootstrap.nix
+  ];
 
   validation.strict = true;
 

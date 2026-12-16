@@ -211,6 +211,10 @@ in
     ];
   };
 
+  # nodes.<n>.certs: "export" (default) or "bootstrap". With "bootstrap"
+  # (worker-only nodes) the node requests its kubelet and kube-proxy
+  # certificates itself instead of reading them from secrets/pki/
+  # (docs/pki.md#kubelet-bootstrap).
   nodes = {
     c4130 = {
       system = "x86_64-linux";

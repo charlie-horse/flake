@@ -17,7 +17,7 @@ tool these procedures use, except the root-CA tools in `ca-ceremony-tools`
 | [build-cache.md](build-cache.md) | Remote builds between the nodes, binary cache: setup, adding and revoking a client |
 | [ci.md](ci.md) | `nix flake check` as the gate, the pre-commit hook, CI rules |
 | [auth.md](auth.md) | sops-nix on the hosts, `custom.auth` (registering keys, enabling the factor, lockout recovery), desktop YubiKey |
-| [pki.md](pki.md) | Cluster PKI: renewal, break-glass, offline signing, CA rotation, export job |
+| [pki.md](pki.md) | Cluster PKI: renewal, break-glass, offline signing, CA rotation, export job, kubelet bootstrap |
 | [hosts/c4130.md](hosts/c4130.md) | Deploying c4130 |
 | [hosts/c4130-vllm.md](hosts/c4130-vllm.md) | vLLM rules, running a custom model, bge-m3 embeddings, bumping vllm-sm70, kill switches |
 | [hosts/m2mini.md](hosts/m2mini.md) | Deploying m2mini, vendor firmware |

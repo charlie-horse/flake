@@ -62,6 +62,9 @@ joins in two PRs:
 3. **Join.** Set `rollout.stage` to the stage the node should run
    (`"full"` for a worker). PR, merge, switch the host
    ([Changing a host](#changing-a-host)).
+   A worker-only node with `certs = "bootstrap"` skips the `.sops.yaml`
+   rule and step 2, and joins as in
+   [pki.md, Kubelet bootstrap](pki.md#kubelet-bootstrap).
 4. **Check:** `kubectl get node <node> -o wide` shows it Ready with its
    INTERNAL-IP, and `kubectl -n kube-flannel get pods -o wide` a Running
    flannel pod on it.

@@ -1,8 +1,9 @@
 # Cluster PKI
 
 How to operate the cluster PKI: the YubiKey root CA, the bootstrap and
-workload intermediates, and the per-node leaves that cert-manager issues
-and the export job brings to the hosts as sops files. What exists is
+workload intermediates, the per-node leaves that cert-manager issues
+and the export job brings to the hosts as sops files, and the leaves that
+worker-only nodes request themselves. What exists is
 declared in `cluster/definition.nix`, `cluster/pki/`,
 `k8s/components/infra/cluster-pki/` and `modules/cluster/pki-sops.nix`. The
 inventory of every secret is [secrets.md](secrets.md); how hosts decrypt
@@ -20,6 +21,7 @@ the issued leaves into git for the hosts.
 - [Offline signing when the cluster is down](#offline-signing-when-the-cluster-is-down)
 - [CA rotation](#ca-rotation)
 - [In-cluster issuance](#in-cluster-issuance)
+- [Kubelet bootstrap](#kubelet-bootstrap)
 
 ## Bootstrap PKI and workload PKI
 
@@ -226,3 +228,62 @@ most a year after creation; needs the YubiKey):
    `sops` opens `$EDITOR`.
 3. Update its row in [secrets.md](secrets.md).
 4. PR, merge. The Flux Kustomization `secrets` applies it.
+
+## Kubelet bootstrap
+
+A worker-only node with `certs = "bootstrap"` in `cluster/definition.nix`
+makes its own kubelet and kube-proxy keys and asks cert-manager to sign
+them. Nothing of it is in git. Terms: a **bootstrap token** is a
+short-lived password the API server accepts (a Secret in `kube-system`);
+a **CertificateRequest** is cert-manager's signing request.
+
+- The unit `kubelet-cert` runs before the kubelet and daily after. It
+  sends a CertificateRequest to the `k8s-ca` Issuer in `cluster-pki`,
+  signed in with the node's own kubelet cert, or with the bootstrap token
+  when the node has no valid cert. It renews a leaf when a third of its
+  life is left; the kubelet and kube-proxy reload the files by themselves.
+- approver-policy approves a request only when the node's own policy
+  (`node-bootstrap-<leaf>`, `k8s/components/infra/cluster-pki/bootstrap.nix`)
+  allows it: a node's token or cert gets only that node's leaves.
+
+Rules:
+
+- Only nodes whose roles are just `[ "worker" ]` (eval fails otherwise).
+- A bootstrap token is for one node, lives at most an hour, and never goes
+  in git, a log or a command line. The node deletes it after use.
+- A node off for longer than its leaf's life (`bootstrapDuration` in
+  `k8s/components/infra/cluster-pki/settings.nix`) needs a new token.
+
+### Join or move a node
+
+1. Set `certs = "bootstrap"` on the node in `cluster/definition.nix`.
+   PR, merge. The first such node turns on bootstrap tokens: switch each
+   control-plane host, one at a time
+   ([cluster.md, Changing a host](cluster.md#changing-a-host)).
+2. On a control-plane host, make the token and put it on the node
+   (within the hour):
+
+   ```sh
+   p=$(nix build --no-link --print-out-paths /etc/nixos#kubelet-cert)   # as admin
+   t=$(sudo KUBECONFIG=/etc/kubernetes/admin.kubeconfig "$p/bin/kubelet-bootstrap-token" <node>)
+   printf %s "$t" | ssh <node> 'sudo install -d /var/lib/kubelet-cert &&
+     sudo sh -c "umask 077; cat > /var/lib/kubelet-cert/bootstrap-token"'
+   unset t
+   ```
+
+3. Switch the node. Check: `systemctl status kubelet-cert` on it is
+   successful, `kubectl get node <node>` is Ready, and
+   `kubectl -n cluster-pki get certificaterequests -l pki.neurosis/node=<node>`
+   shows its requests Approved and Ready.
+4. A node that had exported certs: delete its old Secrets with
+   `kubectl -n cluster-pki delete secret -l pki.neurosis/node=<node>`,
+   then remove `secrets/pki/<node>.yaml` and its `.sops.yaml` rule in a PR.
+   Until then the export job keeps checking that file's expiry.
+
+### When a request fails
+
+- `journalctl -u kubelet-cert` names the request.
+  `kubectl -n cluster-pki describe certificaterequest <name>` gives
+  approver-policy's reason when it is denied.
+- No valid cert and no token: make a token (step 2), then
+  `sudo systemctl restart kubelet-cert` on the node.

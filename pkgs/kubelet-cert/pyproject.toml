@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kubelet-cert"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["cryptography"]
+
+[project.scripts]
+kubelet-cert = "kubelet_cert.cli:main"
+kubelet-bootstrap-token = "kubelet_cert.token:main"
+
+[tool.setuptools]
+packages = ["kubelet_cert"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

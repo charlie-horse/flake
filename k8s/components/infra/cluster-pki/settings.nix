@@ -12,6 +12,11 @@ rec {
   duration = "8760h";
   renewBefore = "720h";
 
+  # Leaves a node requests itself (certs = "bootstrap", bootstrap.nix): their
+  # life, and the group its bootstrap token adds (<prefix>:<node>).
+  bootstrapDuration = "720h";
+  bootstrapGroupPrefix = "system:bootstrappers:neurosis";
+
   labelNode = "pki.neurosis/node";
   labelCA = "pki.neurosis/ca";
 }

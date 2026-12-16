@@ -55,6 +55,8 @@
         # pki-export-image.yml pushes from main.
         pki-tools = self'.packages.pki-export;
         pki-export-image = self'.packages.pki-export-image;
+        # kubelet-cert (pytest runs in its checkPhase).
+        kubelet-cert = self'.packages.kubelet-cert;
 
         # Every host of this system evaluates: the store paths of their
         # systems, without building them.
