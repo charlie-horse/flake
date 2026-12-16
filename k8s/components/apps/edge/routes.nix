@@ -97,9 +97,12 @@ let
     }
   ];
 
+  # The services the edge routes: not those behind forward auth.
+  services = lib.filter (s: !s.forwardAuth) (lib.attrValues table.services);
+
   # Backend namespace -> Service names the routes use there.
   remoteServices = lib.mapAttrs (_: ss: lib.unique (map (s: s.name) ss)) (
-    lib.groupBy (s: s.namespace) (lib.attrValues table.services ++ lib.attrValues tcpRoutes)
+    lib.groupBy (s: s.namespace) (services ++ lib.attrValues tcpRoutes)
   );
 in
 {
@@ -140,7 +143,7 @@ in
       };
     });
 
-    HTTPRoute = lib.listToAttrs (map serviceRoute (lib.attrValues table.services)) // {
+    HTTPRoute = lib.listToAttrs (map serviceRoute services) // {
       at-handles = handleRoute;
       ${routeName table.binaryCache.host} = httpRoute table.binaryCache.host [
         { backendRefs = [ (backend cache) ]; }
