@@ -31,6 +31,7 @@ in
     tangledSpindle = service "tangledSpindle" "tangled-spindle" "tangled-spindle";
     atcr = service "atcr" "atproto" "atcr-appview";
     atcrHold = service "atcrHold" "atproto" "atcr-hold";
+    uptimeKuma = service "uptimeKuma" "uptime-kuma" "uptime-kuma";
   };
 
   binaryCache = {

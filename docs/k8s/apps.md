@@ -549,3 +549,32 @@ The Secret `lldap/lldap-secrets`:
 New values: `openssl rand -base64 48 | tr -d "\n"`. After a change:
 `kubectl -n lldap rollout restart deploy/lldap`. Removing the component
 leaves `/var/lib/lldap/data` on its node; delete it by hand.
+
+## Uptime Kuma
+
+Uptime Kuma checks every service in the cluster and on the hosts once a
+minute and shows which are up. Web UI: `https://` + `cluster.uptimeKuma.host`
+in `cluster/definition.nix`, user and password from the Secret
+`uptime-kuma/uptime-kuma-admin`:
+
+```sh
+sops decrypt --extract '["data"]["PASSWORD"]' k8s/secrets/uptime-kuma/uptime-kuma-admin.sops.yaml | base64 -d
+```
+
+The first start creates that user. After that the Secret's values are
+only AutoKuma's login (AutoKuma: the sidecar that writes the monitors
+into Uptime Kuma). To change the password, change it in the UI first,
+then in the Secret, then
+`kubectl -n uptime-kuma rollout restart deploy/uptime-kuma`.
+
+- **Monitors.** `components/apps/uptime-kuma/monitors.nix` holds them all.
+  A new public host or fixed-IP service in `cluster/definition.nix` gets
+  its monitors on its own; anything else gets a line there. Merge, and
+  AutoKuma applies the change within a minute.
+- Rule: change monitors only in `monitors.nix`. AutoKuma overwrites edits
+  to its monitors in the UI and deletes monitors removed from the file.
+  Monitors made in the UI (not tagged `AutoKuma`) are left alone.
+- Notifications and status pages are set up in the UI; they live in the
+  database on the node-local volume, not in git.
+- Removing the component leaves `/var/lib/uptime-kuma` on its node; delete
+  it by hand.
