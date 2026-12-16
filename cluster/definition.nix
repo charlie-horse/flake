@@ -45,9 +45,7 @@ let
       memorySwap.swapBehavior = "NoSwap";
       maxPods = 30;
     };
-    # "none" until secrets/pki/<node>.yaml exists: the cluster issues the
-    # node's certificates, the host runs nothing of the cluster.
-    rollout.stage = "none";
+    rollout.stage = "full";
     # No nixBuilder: not a build machine (modules/cluster/nix-builders.nix).
   };
 in
