@@ -21,6 +21,7 @@ rec {
         "tangledSpindle"
         "atcr"
         "atcrHold"
+        "uptimeKuma"
       ]
     )
     # The Nix binary cache: not in the cluster, but nginx (basic auth) on
