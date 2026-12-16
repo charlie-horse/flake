@@ -338,16 +338,15 @@ in
 
     # The public edge nodes (`edge.nodes`): VPS hosts with no LAN, so no
     # lanIP or lanInterface. They reach the other nodes over the tailnet
-    # only. A null tailnetIP or sshHostKey is a placeholder: eval fails on
-    # it (modules/cluster/default.nix). Joining: docs/hosts/vps.md.
+    # only. Joining: docs/hosts/vps.md.
     nether = edgeNode // {
-      tailnetIP = null;
-      sshHostKey = null;
+      tailnetIP = "100.67.31.4";
+      sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBPvM8S+yPxImdIkKXWah1UQhYwd7OXDkBDAtvOOf//q";
     };
 
     phoenix = edgeNode // {
-      tailnetIP = null;
-      sshHostKey = null;
+      tailnetIP = "100.112.133.106";
+      sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJYI03csqid9QzAt6LV4Qf+3cnr5yxqAll+GZHCRpkrw";
     };
   };
 }
