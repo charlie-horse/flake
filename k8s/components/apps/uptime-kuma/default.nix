@@ -1,14 +1,14 @@
 # Uptime Kuma (uptime monitor and status pages), namespace `uptime-kuma`.
 #
-#   https://<cluster.uptimeKuma.host> -> cloudflared + nginx (apps/cloudflared,
-#     authentik forward auth) -> Service uptime-kuma at the fixed ClusterIP
-#     cluster.uptimeKuma.serviceIP -> pod :3001
+#   https://<cluster.uptimeKuma.host> -> cloudflared + nginx (apps/cloudflared)
+#     -> Service uptime-kuma at the fixed ClusterIP cluster.uptimeKuma.serviceIP
+#     -> pod :3001
 #
-# One pod: Uptime Kuma (SQLite) plus setup.js in the same container (admin
-# user, own login off), and AutoKuma, a sidecar that keeps Uptime Kuma's
-# monitors equal to monitors.nix (creates, changes and deletes them). Data
-# in a node-local volume. Secret uptime-kuma/uptime-kuma-admin (sops:
-# USERNAME, PASSWORD), read at start. Docs: docs/k8s/apps.md#uptime-kuma
+# One pod: Uptime Kuma (SQLite) with its first-start admin setup
+# (setup.js, same container), and AutoKuma, a sidecar that keeps Uptime
+# Kuma's monitors equal to monitors.nix (creates, changes and deletes
+# them). Data in a node-local volume. Secret uptime-kuma/uptime-kuma-admin
+# (sops: USERNAME, PASSWORD), read at start. Docs: docs/k8s/apps.md#uptime-kuma
 {
   lib,
   cluster,

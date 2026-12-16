@@ -284,11 +284,6 @@ connection from the cluster to Cloudflare that carries the traffic):
 
   then PR, merge, `kubectl -n cloudflared rollout restart deploy/cloudflared`
   (a new tunnel id also goes in `cluster.tunnel`).
-- **Login wall** (authentik forward auth: nginx asks authentik before
-  each request). Add the service to `forwardAuth` in
-  `components/apps/cloudflared/files.nix` and give it a proxy provider in
-  `components/apps/authentik/blueprints/` (as `uptime-kuma.yaml`; the
-  embedded outpost serves exactly the providers listed there).
 - Rule: keep nginx replacing `X-Forwarded-For` with `Cf-Connecting-Ip`,
   and keep authentik's trusted proxy CIDRs limited to the nodes' own
   addresses. Otherwise clients can forge their IP.
@@ -559,21 +554,18 @@ leaves `/var/lib/lldap/data` on its node; delete it by hand.
 
 Uptime Kuma checks every service in the cluster and on the hosts once a
 minute and shows which are up. Web UI: `https://` + `cluster.uptimeKuma.host`
-in `cluster/definition.nix`. Log in with authentik; only members of the
-authentik group `cluster-admins` get in (provider and application
-`uptime-kuma`, `components/apps/authentik/blueprints/uptime-kuma.yaml`).
-Uptime Kuma's own login is off: `setup.js` turns it off at every start.
-
-The Secret `uptime-kuma/uptime-kuma-admin` holds the Uptime Kuma user that
-the first start creates. AutoKuma (the sidecar that writes the monitors
-into Uptime Kuma) logs in with it. Read the password with:
+in `cluster/definition.nix`, user and password from the Secret
+`uptime-kuma/uptime-kuma-admin`:
 
 ```sh
 sops decrypt --extract '["data"]["PASSWORD"]' k8s/secrets/uptime-kuma/uptime-kuma-admin.sops.yaml | base64 -d
 ```
 
-Rule: never give the Service a route that skips authentik. Anyone who
-reaches the Service directly is an admin.
+The first start creates that user. After that the Secret's values are
+only AutoKuma's login (AutoKuma: the sidecar that writes the monitors
+into Uptime Kuma). To change the password, change it in the UI first,
+then in the Secret, then
+`kubectl -n uptime-kuma rollout restart deploy/uptime-kuma`.
 
 - **Monitors.** `components/apps/uptime-kuma/monitors.nix` holds them all.
   A new public host or fixed-IP service in `cluster/definition.nix` gets

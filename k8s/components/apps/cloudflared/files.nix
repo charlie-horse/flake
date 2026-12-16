@@ -23,51 +23,6 @@ rec {
       }:${toString table.binaryCache.port}";
     };
 
-  # Services whose public host requires an authentik login (forward auth;
-  # the provider is in apps/authentik/blueprints).
-  forwardAuth = [ "uptimeKuma" ];
-
-  forwardAuthServer = s: ''
-    server {
-      listen 127.0.0.1:${toString proxyPort};
-      server_name ${cluster.${s}.host};
-      location /outpost.goauthentik.io {
-        proxy_pass http://${cluster.authentik.serviceIP}/outpost.goauthentik.io;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $client_ip;
-        proxy_set_header X-Forwarded-Proto $forwarded_proto;
-        proxy_set_header X-Original-URL $forwarded_proto://$host$request_uri;
-        proxy_pass_request_body off;
-        proxy_set_header Content-Length "";
-        auth_request_set $auth_cookie $upstream_http_set_cookie;
-        add_header Set-Cookie $auth_cookie;
-      }
-      location @authentik_signin {
-        internal;
-        add_header Set-Cookie $auth_cookie;
-        return 302 /outpost.goauthentik.io/start?rd=$forwarded_proto://$host$request_uri;
-      }
-      location / {
-        auth_request /outpost.goauthentik.io/auth/nginx;
-        error_page 401 = @authentik_signin;
-        auth_request_set $auth_cookie $upstream_http_set_cookie;
-        add_header Set-Cookie $auth_cookie;
-        proxy_pass http://${cluster.${s}.serviceIP}:80;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection $connection_upgrade;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $client_ip;
-        proxy_set_header X-Real-IP $client_ip;
-        proxy_set_header X-Forwarded-Proto $forwarded_proto;
-        proxy_set_header X-Forwarded-Host $host;
-        proxy_read_timeout 3600s;
-        proxy_send_timeout 3600s;
-        proxy_buffering off;
-      }
-    }
-  '';
-
   # cloudflared sends every hostname to the nginx sidecar. JSON is YAML.
   cloudflared = builtins.toJSON {
     tunnel = cluster.tunnel.id;
@@ -88,13 +43,11 @@ rec {
         "@ROUTES@"
         "@HOOK_HOST_REGEX@"
         "@PROXY_PORT@"
-        "@FORWARD_AUTH_SERVERS@"
       ]
       [
         (lib.concatStringsSep "\n" (lib.mapAttrsToList (h: u: "    ${h} ${u};") routes))
         (lib.escapeRegex cluster.fluxWebhook.host)
         (toString proxyPort)
-        (lib.concatMapStrings forwardAuthServer forwardAuth)
       ]
       (builtins.readFile ./nginx.conf);
 }
