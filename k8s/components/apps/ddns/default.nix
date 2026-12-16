@@ -16,10 +16,7 @@ let
     ;
   name = "ddns";
   zone = acmeZone;
-  records = [
-    "*.at.neuros.is"
-    "*.mc.neuros.is"
-  ];
+  records = [ ];
   labels."app.kubernetes.io/name" = name;
 in
 {
