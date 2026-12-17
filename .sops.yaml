@@ -46,7 +46,7 @@ creation_rules:
   # Service-account keypair, the same on every control plane.
   - path_regex: ^secrets/cluster-sa\.yaml$
     key_groups:
-      - age: [*admin_yubikey, *admin_backup, *c4130, *r440, *m2mini, *ash]
+      - age: [*admin_yubikey, *admin_backup, *r440, *m2mini, *ash]
   # Every host.
   - path_regex: ^secrets/common\.yaml$
     key_groups:

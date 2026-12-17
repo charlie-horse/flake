@@ -16,7 +16,8 @@ let
   port = toString cluster.apiserverPort;
   isControlPlane = lib.elem "controlPlane" cfg.activeRoles;
   others = lib.filterAttrs (n: v: n != cfg.name && v ? lanIP) cluster.nodes;
-  controlPlanes = lib.filterAttrs (_: n: lib.elem "controlPlane" n.roles) cluster.nodes;
+  # Control planes on the LAN: the VIP's backends.
+  controlPlanes = lib.filterAttrs (_: n: lib.elem "controlPlane" n.roles && n ? lanIP) cluster.nodes;
 in
 {
   options.clusterNode.keepalived.enable = mkOption {
