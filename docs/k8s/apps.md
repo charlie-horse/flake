@@ -446,18 +446,15 @@ g="kubectl -n atproto exec deploy/atcr-garage -- /garage"
    ```
 
 2. Write the mill's Secret ([secrets.md](secrets.md#adding-one)) with the
-   mill key, the contact address the spindle shows the public, and a new
-   signing key (an EC P-256 PEM), without plaintext on disk:
+   mill key and a new signing key (an EC P-256 PEM), without plaintext on disk:
 
    ```sh
    read -rp 'Key ID: ' id; read -rsp 'Secret key: ' sk; echo
-   read -rp 'Contact email: ' mail
    f=k8s/secrets/tangled-spindle/tangled-spindle-secrets.sops.yaml
    kubectl create secret generic tangled-spindle-secrets -n tangled-spindle \
        --dry-run=client -o yaml \
        --from-literal=S3_ACCESS_KEY_ID="$id" \
        --from-file=S3_SECRET_ACCESS_KEY=<(printf %s "$sk") \
-       --from-literal=contact-email="$mail" \
        --from-file=spindle-key=<(openssl ecparam -name prime256v1 -genkey -noout) \
      | yq '.metadata |= {"name": .name, "namespace": .namespace} | sort_keys(..)' \
      | sops encrypt --filename-override "$f" --input-type yaml --output-type yaml /dev/stdin > "$f.tmp" \

@@ -33,13 +33,11 @@ let
 
   # Knot admins; the first is the knot's owner.
   ownerDid = cluster.tranquilPds.adminDid;
-  # Served publicly by describeKnot.
-  contactEmail = "charliesyvertsen06@icloud.com";
 
   env = {
     KNOT_HOSTNAME = cluster.tangledKnot.host;
     KNOT_ADMINS = ownerDid;
-    KNOT_CONTACT_EMAIL = contactEmail;
+    KNOT_CONTACT_EMAIL = cluster.tangledContactEmail;
     # Fixed per repo at creation; must stay sha1 to interoperate with GitHub.
     KNOT_GIT_OBJECT_FORMAT = "sha1";
     # Client IP from Traefik (apps/edge), on hostNetwork: it connects from

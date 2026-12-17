@@ -66,6 +66,7 @@ let
     SPINDLE_SERVER_OWNER = cluster.tranquilPds.adminDid;
     # Only the owner and the allow-list (`spindle allowlist add`) get CI.
     SPINDLE_SERVER_ADMISSION = "closed";
+    SPINDLE_CONTACT_EMAIL = cluster.tangledContactEmail;
     SPINDLE_SERVER_KEY_PATH = "/run/secrets/spindle-key";
     SPINDLE_SERVER_DB_PATH = "${millDir}/spindle.db";
     SPINDLE_SERVER_REPO_DIR = "${millDir}/repos";
@@ -178,8 +179,6 @@ let
                     LITESTREAM_SECRET_ACCESS_KEY = "S3_SECRET_ACCESS_KEY";
                     AWS_ACCESS_KEY_ID = "S3_ACCESS_KEY_ID";
                     AWS_SECRET_ACCESS_KEY = "S3_SECRET_ACCESS_KEY";
-                    # Served publicly by describeSpindle.
-                    SPINDLE_CONTACT_EMAIL = "contact-email";
                   };
                 ports = [
                   {
