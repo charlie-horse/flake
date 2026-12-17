@@ -13,7 +13,8 @@
 #                         about each request to a host with forwardAuth
 #   Middleware nix-cache-auth  BasicAuth, users in edge/nix-cache-htpasswd
 #
-# Every route attaches to every edge Gateway (settings.parentRefs).
+# Every route attaches to every edge Gateway (settings.parentRefs), the
+# Nix cache's only to those of cluster.binaryCache.edgeNodes.
 { lib, cluster, ... }:
 let
   settings = import ./settings.nix { inherit cluster; };
@@ -186,7 +187,10 @@ in
 
     HTTPRoute = lib.listToAttrs (map serviceRoute services) // {
       at-handles = handleRoute;
-      ${routeName cache.host} = httpRoute cache.host (map rule cache.rules);
+      # Only on the edge nodes in cluster.binaryCache.edgeNodes.
+      ${routeName cache.host} = lib.recursiveUpdate (httpRoute cache.host (map rule cache.rules)) {
+        spec.parentRefs = settings.parentRefsOn cache.edgeNodes "https";
+      };
       # Port 80: every request is redirected to https://, same host and path.
       https-redirect = {
         metadata = { inherit namespace; };

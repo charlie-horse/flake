@@ -56,7 +56,9 @@ bucket, addresses and public key: `cluster/definition.nix` `nixCache` and
 - **Read, other clients** (Famine, CI): `https://cache.neuros.is`, with a
   netrc line (`machine cache.neuros.is login <user> password <pw>`). The
   edge checks the password and sends the request to `garage/garage-web`
-  on the edge node; the bucket has the alias `cache.neuros.is`.
+  on the edge node; the bucket has the alias `cache.neuros.is`. Only the
+  edge nodes in `binaryCache.edgeNodes` (`cluster/definition.nix`) serve
+  this host.
 - **Upload:** a pusher asks niks3 (`https://cache.neuros.is/api/`, or
   niks3's ClusterIP inside the cluster) which paths are missing, uploads
   them to `https://cache.neuros.is/nix-cache/` (Garage's S3 API) with
@@ -114,19 +116,22 @@ After the merge, in this order:
    kubectl -n nix-cache rollout restart deploy/niks3
    ```
 
-2. **CI's netrc:**
+2. **DNS:** `cache.neuros.is` has one A record per node in
+   `binaryCache.edgeNodes`, and no others
+   ([public edge](k8s/apps.md#public-edge)).
+3. **CI's netrc:**
    `secret ci-netrc | gh secret set NIX_CACHE_NETRC --repo charlie-horse/flake`.
-3. **Famine's netrc:** `sops secrets/famine.yaml`, key `nix-cache-netrc`,
+4. **Famine's netrc:** `sops secrets/famine.yaml`, key `nix-cache-netrc`,
    value the output of `secret famine-netrc` (pasted in the editor, never
    on a command line). PR, merge, switch Famine.
-4. **Cluster nodes:** switch r440, c4130 (GC first,
+5. **Cluster nodes:** switch r440, c4130 (GC first,
    [c4130.md](hosts/c4130.md#deploying-c4130)) and m2mini (with its
    `--override-input`, [m2mini.md](hosts/m2mini.md#deploy)), one at a
    time. After each: `systemctl --failed` and the
    [etcd health check](cluster.md#etcd-health-check-any-member-in-bash).
    r440's next `flake-checks` run pushes the checks of `main`
    ([Flake checks from main](#flake-checks-from-main)).
-5. **Check.** On a cluster node:
+6. **Check.** On a cluster node:
    `curl -s http://nix-cache.web.garage/nix-cache-info | head -1`
    → `StoreDir: /nix/store`. From anywhere, with `umask 077`:
    `secret probe-netrc > probe.netrc`;

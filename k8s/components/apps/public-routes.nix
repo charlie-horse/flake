@@ -54,7 +54,7 @@ in
   };
 
   binaryCache = {
-    inherit (cluster.binaryCache) host;
+    inherit (cluster.binaryCache) host edgeNodes;
     basicAuth = cacheAuth;
     rules = [
       # niks3's API (it checks its own bearer token).

@@ -207,10 +207,12 @@ in
     cobblemon.host = "cobblemon.mc.neuros.is";
   };
 
-  # The Nix binary cache's public host name; the cache itself is
+  # The Nix binary cache's public host name, served only by the edge
+  # nodes in `edgeNodes` (their DNS A records alone); the cache itself is
   # `nixCache`.
   binaryCache = {
     host = "cache.neuros.is";
+    edgeNodes = [ "ash" ];
   };
 
   # The Nix cache on Garage (k8s/components/apps/nix-cache/), bucket
@@ -221,7 +223,7 @@ in
   # trusts it.
   nixCache = {
     bucket = "nix-cache";
-    serviceIP = "10.96.0.34";
+    serviceIP = "10.96.0.36";
     webServiceIP = "10.96.0.35";
     publicKey = "cache.neuros.is-niks3-1:pYeWUJCT8KDT9qiOOgoOZwgibdbVf8QkGFovMJXoCCc=";
   };
