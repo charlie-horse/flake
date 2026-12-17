@@ -49,6 +49,14 @@ jobs:
         uses: ./.github/actions/nix-cache
         with:
           netrc: ${{ secrets.NIX_CACHE_NETRC }}
+      # Nix's git clones of the flake inputs (~/.cache/nix), for this job
+      # and for checks.yml, which can read caches saved on main.
+      - id: git-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/nix
+          key: nix-git-${{ hashFiles('flake.lock') }}
+          restore-keys: nix-git-
       - uses: cachix/install-nix-action@448cde739abec1eaf0646249e3d25bb8d9bc7702 # v31.11.2
         with:
           install_url: https://releases.nixos.org/nix/nix-2.35.6/install
@@ -61,6 +69,16 @@ jobs:
           nix build -L --out-link result .#k8s.manifests
           mkdir -p manifests
           cp -r --no-preserve=mode result/. manifests/
+
+      # A new flake.lock: fetch every input into ~/.cache/nix and save it.
+      - name: Fetch every flake input
+        if: steps.git-cache.outputs.cache-hit != 'true'
+        run: nix flake archive --json > /dev/null
+      - if: steps.git-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/nix
+          key: nix-git-${{ hashFiles('flake.lock') }}
 
       - name: List the render
         run: |
