@@ -1,14 +1,15 @@
-# Flake input updates, pushed straight to main (hands-free).
+# Flake input updates, merged through a pull request (hands-free).
 #
-# `nix flake update` (every input, vllm-sm70 included), then the gate a
-# human change gets: `nix flake check` (host evals and the k8s render
-# included). Only if it passes is flake.lock committed and pushed to main;
-# on failure nothing is pushed and the failed run is the signal.
+# `nix flake update` (every input, vllm-sm70 included). If flake.lock
+# changed, the job force-pushes it to the update/flake-lock branch, opens
+# (or reuses) a pull request to main, dispatches checks.yml on that branch
+# and waits for it. When `nix flake check` passes it squash-merges the pull
+# request, deletes the branch and dispatches render.yml on main. On failure
+# the pull request stays open and the failed run is the signal.
 #
-# GITHUB_TOKEN pushes trigger no workflows, so the job then dispatches
-# render.yml on main. A vllm-sm70 bump is flagged in the
-# commit message and run summary. Needs main to allow pushes by
-# github-actions[bot]. Details: docs/ci.md#updateyml
+# GITHUB_TOKEN events trigger no workflows; dispatch is the exception. A
+# vllm-sm70 bump is flagged in the commit message and run summary.
+# Details: docs/ci.md#updateyml
 name: update
 
 on:
@@ -17,8 +18,12 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # push to main
-  actions: write # dispatch render.yml after the push
+  contents: write # push the branch, merge, delete the branch
+  pull-requests: write # open the pull request
+  actions: write # dispatch checks.yml and render.yml
+
+env:
+  BRANCH: update/flake-lock
 
 concurrency:
   group: update
@@ -57,10 +62,6 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: nix flake check
-        if: steps.update.outputs.changed == 'true'
-        run: nix flake check --keep-going -L
-
       - name: Describe the changes
         if: steps.update.outputs.changed == 'true'
         id: describe
@@ -88,7 +89,6 @@ jobs:
             fi
             echo "$rows"
             echo
-            echo "Passed before push: nix flake check."
             echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           } > "$RUNNER_TEMP/msg.txt"
           {
@@ -100,34 +100,70 @@ jobs:
             echo "::warning::vllm-sm70 moved; c4130's next switch changes production vLLM"
           fi
 
-      # Fast-forward only. If main moved during the run and the new commits
-      # touch flake.nix or flake.lock, give up (the next run retries);
-      # otherwise rebase the lock commit onto the new main.
-      - name: Commit and push to main
+      - name: Push the update branch
         if: steps.update.outputs.changed == 'true'
+        id: push
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898733+github-actions[bot]@users.noreply.github.com"
-          base=$(git rev-parse HEAD)
           git commit -q -a -F "$RUNNER_TEMP/msg.txt"
-          for _ in 1 2 3; do
-            if git push origin HEAD:main; then
-              echo "Pushed $(git rev-parse --short HEAD) to main" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            git fetch -q origin main
-            if ! git diff --quiet "$base" FETCH_HEAD -- flake.nix flake.lock; then
-              echo "::error::main changed flake.nix/flake.lock during this run; not pushing (next run retries)"
-              exit 1
-            fi
-            git rebase -q FETCH_HEAD
-            base=$(git rev-parse FETCH_HEAD)
-          done
-          echo "::error::push to main failed 3 times"
-          exit 1
+          git push -f origin "HEAD:refs/heads/$BRANCH"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      # GITHUB_TOKEN pushes trigger no workflows; dispatch is the exception.
+      - name: Open the pull request
+        if: steps.update.outputs.changed == 'true'
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          owner=${GITHUB_REPOSITORY%%/*}
+          n=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&head=$owner:$BRANCH" --jq '.[0].number // empty')
+          if [ -z "$n" ]; then
+            n=$(gh api "repos/$GITHUB_REPOSITORY/pulls" -f base=main -f head="$BRANCH" \
+              -f title="$(head -n1 "$RUNNER_TEMP/msg.txt")" \
+              -f body="$(tail -n +3 "$RUNNER_TEMP/msg.txt")" --jq .number)
+          fi
+          echo "number=$n" >> "$GITHUB_OUTPUT"
+          echo "Pull request: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/pull/$n" >> "$GITHUB_STEP_SUMMARY"
+
+      # The run's `nix flake check` job is the check the pull request needs.
+      - name: Run checks.yml on the branch and wait
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.push.outputs.sha }}
+        run: |
+          set -euo pipefail
+          gh workflow run checks.yml --ref "$BRANCH"
+          id=
+          for _ in $(seq 30); do
+            sleep 10
+            id=$(gh run list --workflow checks.yml --branch "$BRANCH" --event workflow_dispatch \
+              --json databaseId,headSha --jq "map(select(.headSha == \"$SHA\")) | .[0].databaseId // empty")
+            [ -n "$id" ] && break
+          done
+          if [ -z "$id" ]; then
+            echo "::error::checks.yml did not start on $BRANCH"
+            exit 1
+          fi
+          gh run watch "$id" --exit-status --interval 30 > /dev/null
+
+      - name: Merge and delete the branch
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ steps.pr.outputs.number }}
+          SHA: ${{ steps.push.outputs.sha }}
+        run: |
+          set -euo pipefail
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$N/merge" \
+            -f merge_method=squash -f sha="$SHA" > /dev/null
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH"
+          echo "Merged #$N into main" >> "$GITHUB_STEP_SUMMARY"
+
+      # GITHUB_TOKEN merges trigger no workflows; dispatch is the exception.
       - name: Render on main
         if: steps.update.outputs.changed == 'true'
         env:
