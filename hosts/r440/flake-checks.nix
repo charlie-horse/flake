@@ -43,7 +43,7 @@ in
       config.nix.package
       pkgs.git
       pkgs.jq
-      pkgs.niks3
+      inputs.niks3.packages.${pkgs.stdenv.hostPlatform.system}.niks3
     ];
     environment.HOME = dir;
     serviceConfig = {

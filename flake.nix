@@ -49,6 +49,11 @@
 
     # Declarative disk layout for hosts installed with nixos-anywhere
     # (modules/server/vps-disk.nix). docs/hosts/vps.md.
+    # niks3's client, the same release as its server image
+    # (k8s/components/apps/nix-cache/settings.nix).
+    niks3.url = "github:Mic92/niks3/v1.19.0";
+    niks3.inputs.nixpkgs.follows = "nixpkgs";
+
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
 
