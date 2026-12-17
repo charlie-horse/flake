@@ -540,7 +540,7 @@ roles of the same image:
 | Role | What it does | Where it runs |
 | --- | --- | --- |
 | Mill (`deploy/tangled-spindle-mill`) | Serves `spindle.neuros.is`, holds the signing key and the database (allow-list, repository secrets, quotas), and hands each job to an executor. | Any amd64 workload node, preferring one without a GPU. Not privileged. |
-| Executor (`deploy/tangled-spindle-executor-<node>`) | Runs workflows in QEMU microVMs (small virtual machines). Connects to the mill at `/mill` with its own token. | The node it is named after; the nodes and their job slots are `executors` in the component. Privileged. |
+| Executor (`deploy/tangled-spindle-executor-<node>`) | Runs workflows in QEMU microVMs (small virtual machines). Connects to the mill at `wss://spindle.neuros.is/mill`, through the public edge, with its own token. | The node it is named after; the nodes and their job slots are `executors` in the component. Privileged. |
 
 State:
 
