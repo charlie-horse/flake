@@ -10,9 +10,10 @@ let
   publicHosts = map (s: s.host) (lib.attrValues table.services) ++ [ table.binaryCache.host ];
   # The admin's handle, served by the edge's *.<handleDomain> route.
   adminHandle = lib.removePrefix "did:web:" cluster.tranquilPds.adminDid;
-  atcr = import ../atproto/atcr/settings.nix;
+  garageSettings = import ../garage/settings.nix;
   authentik = import ../authentik/settings.nix;
   pds = import ../atproto/tranquil-pds/settings.nix;
+  garage = import ../garage/settings.nix;
   c4130 = cluster.nodes.c4130.lanIP;
 
   # Up = answered with any status below 500: a login wall (401/403) or a
@@ -59,6 +60,13 @@ in
 // lib.listToAttrs (
   map (host: lib.nameValuePair "public-${host}" (http "public" host "https://${host}/")) publicHosts
 )
+// {
+  garage = port "cluster" "Garage (S3)" (garage.host cluster.clusterDomain) garage.s3Port;
+}
+// lib.mapAttrs' (
+  n: node:
+  lib.nameValuePair "garage-${n}" (port "cluster" "Garage on ${n} (RPC)" node.rpcIP garage.rpcPort)
+) cluster.garage.nodes
 // lib.mapAttrs' (
   n: v: lib.nameValuePair "svc-${n}" (http "cluster" "${n} (${v.serviceIP})" "http://${v.serviceIP}/")
 ) fixedServices
@@ -82,9 +90,6 @@ in
   tranquil-pds-postgresql =
     port "cluster" "Tranquil PDS PostgreSQL" (svc pds.db.name pds.namespace)
       5432;
-  atcr-garage =
-    port "cluster" "ATCR Garage (S3)" (svc atcr.garage.name atcr.namespace)
-      atcr.garage.s3Port;
   cobblemon = port "cluster" "Minecraft cobblemon" (svc "cobblemon" "minecraft") 25565;
   minecraft-router =
     port "cluster" "Minecraft router (mc-router)" (svc "mc-router" "minecraft-router")

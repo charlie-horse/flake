@@ -159,6 +159,33 @@ in
     };
   };
 
+  # Garage S3 store (k8s/components/apps/garage/), namespace `garage`.
+  # Every object is stored `replicationFactor` times, once per `zone`.
+  # Per node: its zone and the fixed ClusterIP that the other nodes reach
+  # its RPC port at. Never change `replicationFactor` or a node's `rpcIP`
+  # (docs/k8s/apps.md#garage).
+  garage = {
+    replicationFactor = 3;
+    nodes = {
+      r440 = {
+        zone = "home";
+        rpcIP = "10.96.0.30";
+      };
+      m2mini = {
+        zone = "home";
+        rpcIP = "10.96.0.31";
+      };
+      nether = {
+        zone = "nether";
+        rpcIP = "10.96.0.32";
+      };
+      phoenix = {
+        zone = "phoenix";
+        rpcIP = "10.96.0.33";
+      };
+    };
+  };
+
   # Uptime Kuma (k8s/components/apps/uptime-kuma/), uptime monitor of
   # every service; logins are its own.
   uptimeKuma = {
