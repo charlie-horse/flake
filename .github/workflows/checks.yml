@@ -58,8 +58,8 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/nix
-          key: nix-git-${{ hashFiles('flake.lock') }}
-          restore-keys: nix-git-
+          key: nix-git-v2-${{ hashFiles('flake.lock') }}
+          restore-keys: nix-git-v2-
       - if: steps.changes.outputs.docs_only != 'true'
         uses: cachix/install-nix-action@448cde739abec1eaf0646249e3d25bb8d9bc7702 # v31.11.2
         with:
