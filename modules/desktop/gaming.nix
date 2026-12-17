@@ -42,7 +42,7 @@ in
         STEAM_EXTRA_COMPAT_TOOLS_PATHS = "${pkgs.stdenv.mkDerivation rec {
           pname = "proton-ge";
           version = "GE-Proton9-11";
-          src = builtins.fetchurl {
+          src = pkgs.fetchurl {
             url =
               "https://github.com/GloriousEggroll/proton-ge-custom/releases"
               + "/download/${version}/${version}.tar.gz";
