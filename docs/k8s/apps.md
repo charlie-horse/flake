@@ -187,6 +187,42 @@ port first: `ssh -L 8000:localhost:8000 <host>`
 `--exec-interactive-mode`: add `interactiveMode: IfAvailable` under the
 user's `exec:` in the kubeconfig by hand.
 
+### Automation login (service accounts)
+
+Scripts and agents log in as an authentik **service account** (a user
+with no password, only **app passwords**: revocable tokens). Members of
+the authentik group `k8s-automation` get the built-in `view` role plus
+`automation-ops` (`components/infra/rbac.nix`); they cannot read Secrets.
+
+1. In authentik: Directory → Users → Create Service Account. Untick
+   "Create group" and set an expiry. Copy the app password it shows once.
+2. Add the account to the group `k8s-automation`.
+3. Give the client the user name and app password as the environment
+   variables `K8S_AUTOMATION_USER` and `K8S_AUTOMATION_TOKEN`, never in a
+   file in git.
+4. On the client, add a user whose token comes from authentik's
+   client-credentials grant (a login with no browser):
+
+```sh
+kubectl config set-credentials neurosis-automation \
+  --exec-api-version=client.authentication.k8s.io/v1 \
+  --exec-interactive-mode=Never \
+  --exec-command=sh --exec-arg=-c --exec-arg='
+    t=$(curl -fsS https://auth.neuros.is/application/o/token/ \
+      -d grant_type=client_credentials -d client_id=kubernetes \
+      -d scope="openid profile" \
+      --data-urlencode username="$K8S_AUTOMATION_USER" \
+      --data-urlencode password="$K8S_AUTOMATION_TOKEN" | jq -r .id_token)
+    printf "{\"apiVersion\":\"client.authentication.k8s.io/v1\",\"kind\":\"ExecCredential\",\"status\":{\"token\":\"%s\"}}" "$t"'
+kubectl --user=neurosis-automation auth whoami   # oidc:<account>, groups oidc:k8s-automation
+```
+
+Request the token from `https://auth.neuros.is`: authentik puts the
+request's host name in the token's issuer, and the apiserver accepts only
+that issuer. To revoke access, delete the app password in authentik;
+tokens already issued stay valid until they expire (the provider's
+`access_token_validity`).
+
 ## Headlamp
 
 Log in with authentik (group `cluster-admins`); a user sees what their
