@@ -21,16 +21,11 @@ rec {
   # User of the atcr images.
   uid = 65532;
 
-  # sops: k8s/secrets/atproto/atcr-secrets.sops.yaml (GARAGE_RPC_SECRET,
-  # S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY).
+  # sops: k8s/secrets/atproto/atcr-secrets.sops.yaml (S3_ACCESS_KEY_ID,
+  # S3_SECRET_ACCESS_KEY: the hold's key in Garage, apps/garage).
   secretName = "atcr-secrets";
 
-  garage = {
-    name = "atcr-garage";
-    image = "docker.io/dxflrs/garage:v2.5.0";
-    s3Port = 3900;
-    region = "garage";
-  };
+  # The hold's bucket in Garage.
   bucket = "atcr-blobs";
 
   secretEnv = map (
@@ -44,7 +39,7 @@ rec {
     }
   );
 
-  # Container defaults (PSA baseline; Garage runs as root).
+  # Container defaults (PSA baseline).
   containerSecurity = {
     allowPrivilegeEscalation = false;
     capabilities.drop = [ "ALL" ];

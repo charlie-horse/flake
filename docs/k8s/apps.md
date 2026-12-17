@@ -338,6 +338,105 @@ one, as an admin: **Admin Panel → Settings → Documents**. For bge-m3:
 Save. After a change of embedding model, press **Reindex Knowledge Base
 Vectors** on the same page.
 
+## Garage
+
+Garage is the cluster's S3 object store (S3: the Amazon storage API most
+tools speak): `components/apps/garage/`, namespace `garage`. One Garage
+runs on each node in `garage` in `cluster/definition.nix`. Every object is
+stored `replicationFactor` times, once per zone. Consumers read the
+endpoint from `components/apps/garage/settings.nix`; each request goes to
+the Garage on the client's own node when there is one.
+
+Terms:
+
+- **Bucket**: a named set of objects. **Key**: an access key ID and secret
+  that may read or write some buckets.
+- **Layout**: which nodes store data, their zone and capacity. A node
+  outside the layout stores nothing.
+
+Rules:
+
+- Never change `replicationFactor`. A new value needs a new cluster and a
+  copy of every bucket.
+- Never change a node's `rpcIP`: the other nodes keep reaching it there.
+- The layout's zones match the `zone` of each node in
+  `cluster/definition.nix`.
+- The smallest zone's capacity is the most the cluster can store.
+- Give each consumer its own key, allowed only on its own buckets.
+- Each node's data is in `/var/lib/garage` on that node.
+
+`$g` below is Garage's command line:
+
+```sh
+g="kubectl -n garage exec deploy/garage-r440 -- /garage"
+```
+
+### Starting the cluster
+
+1. Merge the nodes in `cluster/definition.nix`. The pods start with no
+   layout.
+2. Connect the nodes. For each node `<n>` other than r440:
+
+   ```sh
+   id=$(kubectl -n garage exec deploy/garage-<n> -- /garage node id -q)
+   $g node connect "$id"
+   ```
+
+3. Give every node its zone and a capacity a little below the space free
+   on its disk, then apply:
+
+   ```sh
+   $g status                          # lists node IDs
+   $g layout assign -z <zone> -c <size>G <node id>
+   $g layout show                     # check, then
+   $g layout apply --version <version shown>
+   ```
+
+4. `$g status` shows every node healthy.
+
+### Adding a consumer
+
+```sh
+$g bucket create <bucket>
+$g key create <consumer>              # prints the key ID and secret key
+$g bucket allow --read --write <bucket> --key <consumer>
+```
+
+Put the key in the consumer's sops Secret ([secrets.md](secrets.md#adding-one)).
+
+To give Garage a key that already exists in a Secret, import it through
+the admin API (HTTP on port 3903, bearer token in `garage/garage-admin`),
+so the secret is never printed or put on a command line:
+
+```sh
+kubectl -n garage port-forward deploy/garage-r440 3903 &
+kubectl -n <ns> get secret <secret> -o json \
+  | jq --arg name <consumer> '{name: $name,
+      accessKeyId: (.data.S3_ACCESS_KEY_ID|@base64d),
+      secretAccessKey: (.data.S3_SECRET_ACCESS_KEY|@base64d)}' \
+  | curl -sSf --data @- -H 'Content-Type: application/json' \
+      -H @<(kubectl -n garage get secret garage-admin -o json \
+        | jq -r '"Authorization: Bearer " + (.data["admin-token"]|@base64d)') \
+      http://localhost:3903/v2/ImportKey >/dev/null
+kill %1
+```
+
+Then allow the key on its buckets with `$g bucket allow`.
+
+### Adding a node
+
+Add it with its zone and an unused fixed `rpcIP` to `garage` in
+`cluster/definition.nix`, PR, merge, then run steps 2 and 3 of
+[Starting the cluster](#starting-the-cluster) for it alone. Garage copies
+data to it in the background.
+
+### Operating it
+
+- Health: `$g status`, `$g stats`. Uptime Kuma checks each node's RPC port
+  and the S3 port.
+- Bucket sizes: `$g bucket info <bucket>`.
+- With 3 copies, reads and writes go on while one zone is down.
+
 ## ATProto services
 
 Tranquil PDS, the Tangled knot and ATCR, in the namespace `atproto`
@@ -420,16 +519,16 @@ push; manage crew and storage at `https://hold.neuros.is/admin`.
   port-forward instead:
   `kubectl -n atproto port-forward svc/atcr-appview 5000:80`, then push to
   `localhost:5000/<handle>/<repo>`.
-- **The Secret `atproto/atcr-secrets`:** `GARAGE_RPC_SECRET`,
-  `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`. Garage imports the S3 key on
-  its first start only: to change it, create a new key with
-  `kubectl -n atproto exec deploy/atcr-garage -- /garage key …`, allow it on
-  the bucket `atcr-blobs`, then put it in the file. After a change:
-  `kubectl -n atproto rollout restart deploy/atcr-garage deploy/atcr-hold`.
+- **Blobs** are in the [Garage](#garage) bucket `atcr-blobs`.
+- **The Secret `atproto/atcr-secrets`:** `S3_ACCESS_KEY_ID`,
+  `S3_SECRET_ACCESS_KEY`: the hold's Garage key. To change it, create a
+  new key ([Adding a consumer](#adding-a-consumer)), allow it on
+  `atcr-blobs`, put it in the file, PR, merge, then
+  `kubectl -n atproto rollout restart deploy/atcr-hold`.
 - Health: `curl https://hold.neuros.is/xrpc/_health`,
   `curl https://cr.neuros.is/v2/`.
-- Back up `/var/lib/atcr` on the node its volumes are pinned to (blobs,
-  signing and OAuth keys). Tags and manifests live in each owner's PDS.
+- Back up `/var/lib/atcr` on the node its volumes are pinned to (signing
+  and OAuth keys). Tags and manifests live in each owner's PDS.
 
 ## Tangled spindle
 
@@ -445,8 +544,8 @@ roles of the same image:
 
 State:
 
-- The mill's database is copied continuously to the Garage bucket
-  `tangled-spindle` by Litestream (a SQLite replication tool) and restored
+- The mill's database is copied continuously to the [Garage](#garage)
+  bucket `tangled-spindle` by Litestream (a SQLite replication tool) and restored
   from it at every start, so the mill can move between nodes.
 - Finished workflow logs go to the Garage bucket
   `tangled-spindle-artifacts`, which the mill and the executors share.
@@ -464,7 +563,7 @@ Rules:
   (`did:web:<host>`), and repositories name it.
 - Never replace `spindle-key` once the spindle has served: other services
   cache the public key from its DID document and reject a new one.
-- The mill starts only while `atcr-garage` is up: restore waits for the
+- The mill starts only while Garage is up: restore waits for the
   bucket rather than start with an empty database.
 - An executor node needs `kvm = true` in `cluster/definition.nix`; the
   render fails otherwise.
@@ -475,7 +574,7 @@ Run these as a cluster admin from a clone of this repository. `$g` is
 Garage's command line:
 
 ```sh
-g="kubectl -n atproto exec deploy/atcr-garage -- /garage"
+g="kubectl -n garage exec deploy/garage-r440 -- /garage"
 ```
 
 1. Create the buckets and one key per role:
@@ -547,8 +646,8 @@ mill's settings:
   `… deploy/tangled-spindle-executor-<node>`.
 - Workflows name a microVM image with `image:`; the image ships only
   `nixos` (the default). `engine: nixery` (Docker) workflows fail.
-- Back up the buckets `tangled-spindle` and `tangled-spindle-artifacts`
-  with Garage's data ([ATCR](#atcr)).
+- The buckets `tangled-spindle` and `tangled-spindle-artifacts` are
+  copied across zones by [Garage](#garage).
 
 ## LLDAP
 
