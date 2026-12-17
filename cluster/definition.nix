@@ -188,6 +188,10 @@ in
         zone = "phoenix";
         rpcIP = "10.96.0.33";
       };
+      ash = {
+        zone = "ash";
+        rpcIP = "10.96.0.34";
+      };
     };
   };
 
