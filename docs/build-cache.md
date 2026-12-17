@@ -53,6 +53,19 @@ Any user that may use Nix on a node gets this, admin included; no sudo.
 - A missing or wrong netrc costs only a warning: Nix disables the cache for
   60 s and falls back to cache.nixos.org.
 
+### Flake checks from main
+
+r440 builds every flake check of `main` every 10 minutes
+(`flake-checks.service` and its timer) and keeps the outputs, so the cache
+serves them to CI.
+
+- Status: `systemctl status flake-checks`; log:
+  `journalctl -u flake-checks`.
+- A failed check on `main` makes the service fail; it retries the same
+  commit on the next run.
+- To rebuild the current commit: `sudo rm /var/lib/flake-checks/last-rev`,
+  then `sudo systemctl start flake-checks`.
+
 ### GitHub Actions
 
 The workflows use `.github/actions/nix-cache`, fed by the Actions secret
