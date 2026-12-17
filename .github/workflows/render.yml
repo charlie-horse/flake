@@ -70,16 +70,6 @@ jobs:
           mkdir -p manifests
           cp -r --no-preserve=mode result/. manifests/
 
-      # A new flake.lock: fetch every input into ~/.cache/nix and save it.
-      - name: Fetch every flake input
-        if: steps.git-cache.outputs.cache-hit != 'true'
-        run: nix flake archive --json > /dev/null
-      - if: steps.git-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/nix
-          key: nix-git-${{ hashFiles('flake.lock') }}
-
       - name: List the render
         run: |
           {
@@ -96,6 +86,20 @@ jobs:
           path: manifests
           if-no-files-found: error
           retention-days: 7
+
+      # A new flake.lock: evaluate every check, which fetches each input the
+      # checks use into ~/.cache/nix, and save it. A failure here never
+      # stops the publish.
+      - name: Fetch the inputs the checks use
+        if: steps.git-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: nix flake check --no-build
+      - if: steps.git-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/nix
+          key: nix-git-${{ hashFiles('flake.lock') }}
 
   # ------------------------------------------------------------------------
   publish:
