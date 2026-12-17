@@ -55,8 +55,8 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/nix
-          key: nix-git-${{ hashFiles('flake.lock') }}
-          restore-keys: nix-git-
+          key: nix-git-v2-${{ hashFiles('flake.lock') }}
+          restore-keys: nix-git-v2-
       - uses: cachix/install-nix-action@448cde739abec1eaf0646249e3d25bb8d9bc7702 # v31.11.2
         with:
           install_url: https://releases.nixos.org/nix/nix-2.35.6/install
@@ -87,19 +87,20 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      # A new flake.lock: evaluate every check, which fetches each input the
-      # checks use into ~/.cache/nix, and save it. A failure here never
-      # stops the publish.
-      - name: Fetch the inputs the checks use
+      # A new flake.lock: run the flake check, which fetches each input the
+      # checks use into ~/.cache/nix, and save that only if it passed. A
+      # failure here never stops the publish.
+      - id: warm
+        name: Fetch the inputs the checks use
         if: steps.git-cache.outputs.cache-hit != 'true'
         continue-on-error: true
-        run: nix flake check --no-build
-      - if: steps.git-cache.outputs.cache-hit != 'true'
+        run: nix flake check --keep-going
+      - if: steps.warm.outcome == 'success'
         continue-on-error: true
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/nix
-          key: nix-git-${{ hashFiles('flake.lock') }}
+          key: nix-git-v2-${{ hashFiles('flake.lock') }}
 
   # ------------------------------------------------------------------------
   publish:
