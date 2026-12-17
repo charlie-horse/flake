@@ -30,7 +30,7 @@ let
   garageHost = "${garage.name}.atproto.svc.${cluster.clusterDomain}";
 
   # From .github/workflows/atproto-images.yml on main.
-  digest = null;
+  digest = "sha256:2387068db02af35e1345165c02a706aed49d847b7dfac2d5f9553b5607e2eb93";
   imageRepo = "ghcr.io/charlie-horse/flake/tangled-spindle";
   image = if digest == null then "${imageRepo}:main" else "${imageRepo}@${digest}";
 
