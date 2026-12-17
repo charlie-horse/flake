@@ -17,7 +17,6 @@ let
   # Fixed member order, so the generated config stays the same.
   memberOrder = [
     "r440"
-    "c4130"
     "m2mini"
     "ash"
   ];

@@ -250,11 +250,7 @@ in
       lanInterface = "eno1";
       tailnetIP = "100.74.71.16";
       sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDUwlxfYy40XJz4tlWpAIyHjnK0lODwr/1kUgYfGElz7";
-      roles = [
-        "etcd"
-        "controlPlane"
-        "worker"
-      ];
+      roles = [ "worker" ];
       gpu = true;
       # /dev/kvm and vhost-vsock: the Tangled spindle may run here.
       kvm = true;
@@ -411,7 +407,6 @@ in
           memory = "512Mi";
         };
       };
-      rollout.stage = "etcd";
     };
   };
 }
