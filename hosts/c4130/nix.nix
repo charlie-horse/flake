@@ -2,10 +2,10 @@
 # between the nodes are modules/cluster/nix-builders.nix.
 { ... }:
 {
-  # Substitutes from the binary cache over the tailnet
+  # Substitutes from the binary cache inside the cluster
   # (modules/system/nix-cache.nix). docs/build-cache.md#binary-cache.
   custom.nixCache.enable = true;
-  custom.nixCache.viaTailnet = true;
+  custom.nixCache.inCluster = true;
   # CUDA redist packages (nvcc, cuBLAS, ...) from nixpkgs' CUDA cache.
   custom.nixCache.cuda.enable = true;
 

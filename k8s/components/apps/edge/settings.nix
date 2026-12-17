@@ -29,13 +29,17 @@ rec {
     value = "true";
     effect = "NoSchedule";
   };
-  # Every parentRef of a route: each Gateway's listener `section`.
-  parentRefs =
-    section:
-    map (name: {
+  # The parentRefs of a route served by the edge `nodes`: each of their
+  # Gateways' listener `section`.
+  parentRefsOn =
+    nodes: section:
+    map (node: {
       group = "gateway.networking.k8s.io";
       kind = "Gateway";
-      inherit name namespace;
+      name = gatewayName node;
+      inherit namespace;
       sectionName = listeners.${section};
-    }) gateways;
+    }) nodes;
+  # Every parentRef of a route: each Gateway's listener `section`.
+  parentRefs = parentRefsOn cluster.edge.nodes;
 }

@@ -4,12 +4,12 @@
 # TCPRoute = where traffic goes):
 #
 #   https://<host> -> <edge node public IP>:443 -> Traefik (hostNetwork)
-#     -> the backend pods over the pod network (the Nix cache: its node's
-#        tailnet address)
+#     -> the backend pods over the pod network (Garage: its ClusterIP,
+#        local Garage first)
 #
 #   gateway-api.nix  the Gateway API CRDs, pinned from upstream
 #   traefik.nix      Traefik, one pod per edge node, own Gateway only
-#   routes.nix       Gateways, routes, ReferenceGrants, the cache backend
+#   routes.nix       Gateways, routes, ReferenceGrants, Middlewares
 #   certificate.nix  Certificate edge-tls (deferred: apps/edge-certs)
 #   settings.nix     names shared by them
 #

@@ -11,7 +11,8 @@
 #
 # Without the secret (fork PRs, Dependabot) the output is empty: cache.nixos.org
 # only. The netrc goes to $RUNNER_TEMP (mode 600), never printed. Read-only.
-# CACHE_URL and CACHE_KEY must match cluster/definition.nix `binaryCache`.
+# CACHE_URL and CACHE_KEY must match cluster/definition.nix
+# `binaryCache.host` and `nixCache.publicKey`.
 # Details: docs/build-cache.md#github-actions.
 name: nix-cache
 description: nix.conf lines for the flake's binary cache, if the netrc secret is set
@@ -34,7 +35,7 @@ runs:
       env:
         NETRC: ${{ inputs.netrc }}
         CACHE_URL: https://cache.neuros.is
-        CACHE_KEY: r440-cache-1:8fh7/X6s7t2jRyhLZZRc6boWitD/RSJt2B9DxmF5Gj8=
+        CACHE_KEY: cache.neuros.is-niks3-1:pYeWUJCT8KDT9qiOOgoOZwgibdbVf8QkGFovMJXoCCc=
       run: |
         set -euo pipefail
         if [ -z "${NETRC:-}" ]; then

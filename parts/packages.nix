@@ -40,6 +40,8 @@
           jq
           yq-go
           openssl
+          # htpasswd (bcrypt lines for the Nix cache on Garage)
+          apacheHttpd
         ];
       };
 

@@ -4,28 +4,23 @@
 #                         websecure (HTTPS, Secret edge-tls), ssh, minecraft
 #   HTTPRoute             one per public hostname (../public-routes.nix),
 #                         plus the handle paths of *.<handleDomain>, the
-#                         Nix cache and the HTTP -> HTTPS redirect
+#                         Nix cache (niks3 and Garage) and the HTTP ->
+#                         HTTPS redirect
 #   TCPRoute              ssh -> the Tangled knot, minecraft -> mc-router
 #   ReferenceGrant        in each backend namespace: lets these routes
 #                         reach its Services
 #   Middleware authentik  ForwardAuth: asks authentik's embedded outpost
 #                         about each request to a host with forwardAuth
+#   Middleware nix-cache-auth  BasicAuth, users in edge/nix-cache-htpasswd
 #
-# Every route attaches to every edge Gateway (settings.parentRefs).
+# Every route attaches to every edge Gateway (settings.parentRefs), the
+# Nix cache's only to those of cluster.binaryCache.edgeNodes.
 { lib, cluster, ... }:
 let
   settings = import ./settings.nix { inherit cluster; };
   inherit (settings) namespace parentRefs;
   table = import ../public-routes.nix { inherit cluster; };
   gatewayGroup = "gateway.networking.k8s.io";
-
-  # The Nix cache: nginx on its node's tailnet address, through a Service
-  # without a selector and a hand-written EndpointSlice.
-  cache = {
-    name = "binary-cache";
-    port = 80;
-    address = cluster.nodes.${table.binaryCache.node}.tailnetIP;
-  };
 
   backend = s: {
     inherit (s) name port;
@@ -74,6 +69,14 @@ let
   # a client without a session to authentik's login.
   outpostPath = "/outpost.goauthentik.io";
   forwardAuth = "authentik";
+  extensionRef = name: {
+    type = "ExtensionRef";
+    extensionRef = {
+      group = "traefik.io";
+      kind = "Middleware";
+      inherit name;
+    };
+  };
   authRules = s: [
     (
       pathPrefix outpostPath
@@ -82,37 +85,41 @@ let
       }
     )
     {
-      filters = [
-        {
-          type = "ExtensionRef";
-          extensionRef = {
-            group = "traefik.io";
-            kind = "Middleware";
-            name = forwardAuth;
-          };
-        }
-      ];
+      filters = [ (extensionRef forwardAuth) ];
       backendRefs = [ (backend s) ];
     }
   ];
 
+  # s.basicAuth and s.noStore.
+  filtersOf =
+    s:
+    lib.optional (s.basicAuth != null) (extensionRef s.basicAuth)
+    ++ lib.optional s.noStore {
+      type = "ResponseHeaderModifier";
+      responseHeaderModifier.set = [
+        {
+          name = "Cache-Control";
+          value = "private, no-store";
+        }
+      ];
+    };
+
+  # One rule: s.pathPrefix (or every path) -> Service s, with its filters.
+  rule =
+    s:
+    {
+      backendRefs = [ (backend s) ];
+    }
+    // lib.optionalAttrs (filtersOf s != [ ]) { filters = filtersOf s; }
+    // lib.optionalAttrs (s.pathPrefix != null) (pathPrefix s.pathPrefix);
+
   serviceRoute =
     s:
     lib.nameValuePair (routeName s.host) (
-      httpRoute s.host (
-        if s.forwardAuth then
-          authRules s
-        else
-          [
-            (
-              {
-                backendRefs = [ (backend s) ];
-              }
-              // lib.optionalAttrs (s.pathPrefix != null) (pathPrefix s.pathPrefix)
-            )
-          ]
-      )
+      httpRoute s.host (if s.forwardAuth then authRules s else [ (rule s) ])
     );
+
+  cache = table.binaryCache;
 
   pds = table.services.tranquilPds;
   handleRoute = httpRoute "*.${cluster.tranquilPds.handleDomain}" [
@@ -137,7 +144,7 @@ let
 
   # Backend namespace -> Service names the routes use there.
   remoteServices = lib.mapAttrs (_: ss: lib.unique (map (s: s.name) ss)) (
-    lib.groupBy (s: s.namespace) (services ++ lib.attrValues tcpRoutes)
+    lib.groupBy (s: s.namespace) (services ++ cache.rules ++ lib.attrValues tcpRoutes)
   );
 in
 {
@@ -180,9 +187,10 @@ in
 
     HTTPRoute = lib.listToAttrs (map serviceRoute services) // {
       at-handles = handleRoute;
-      ${routeName table.binaryCache.host} = httpRoute table.binaryCache.host [
-        { backendRefs = [ (backend cache) ]; }
-      ];
+      # Only on the edge nodes in cluster.binaryCache.edgeNodes.
+      ${routeName cache.host} = lib.recursiveUpdate (httpRoute cache.host (map rule cache.rules)) {
+        spec.parentRefs = settings.parentRefsOn cache.edgeNodes "https";
+      };
       # Port 80: every request is redirected to https://, same host and path.
       https-redirect = {
         metadata = { inherit namespace; };
@@ -252,36 +260,14 @@ in
     };
   };
 
-  resources.core.v1.Service.${cache.name} = {
+  # Basic auth for the Nix cache's reads.
+  resources."traefik.io".v1alpha1.Middleware.${cache.basicAuth} = {
     metadata = { inherit namespace; };
-    spec.ports = [
-      {
-        name = "http";
-        inherit (cache) port;
-        targetPort = table.binaryCache.port;
-        protocol = "TCP";
-      }
-    ];
-  };
-
-  resources."discovery.k8s.io".v1.EndpointSlice.${cache.name} = {
-    metadata = {
-      inherit namespace;
-      labels."kubernetes.io/service-name" = cache.name;
+    spec.basicAuth = {
+      # One key, `users`: htpasswd lines, bcrypt (docs/build-cache.md).
+      secret = "nix-cache-htpasswd";
+      realm = cache.host;
+      removeHeader = true;
     };
-    addressType = "IPv4";
-    endpoints = [
-      {
-        addresses = [ cache.address ];
-        conditions.ready = true;
-      }
-    ];
-    ports = [
-      {
-        name = "http";
-        port = table.binaryCache.port;
-        protocol = "TCP";
-      }
-    ];
   };
 }

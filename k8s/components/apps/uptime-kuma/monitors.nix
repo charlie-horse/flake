@@ -13,6 +13,7 @@ let
   garageSettings = import ../garage/settings.nix;
   authentik = import ../authentik/settings.nix;
   pds = import ../atproto/tranquil-pds/settings.nix;
+  nixCache = import ../nix-cache/settings.nix;
   garage = import ../garage/settings.nix;
   c4130 = cluster.nodes.c4130.lanIP;
 
@@ -62,6 +63,7 @@ in
 )
 // {
   garage = port "cluster" "Garage (S3)" (garage.host cluster.clusterDomain) garage.s3Port;
+  garage-web = port "cluster" "Garage (web)" (svc garage.webName garage.namespace) 80;
 }
 // lib.mapAttrs' (
   n: node:
@@ -90,6 +92,10 @@ in
   tranquil-pds-postgresql =
     port "cluster" "Tranquil PDS PostgreSQL" (svc pds.db.name pds.namespace)
       5432;
+  niks3 =
+    http "cluster" "niks3 (${cluster.nixCache.serviceIP})"
+      "http://${cluster.nixCache.serviceIP}/healthz";
+  niks3-postgresql = port "cluster" "niks3 PostgreSQL" (svc nixCache.db.name nixCache.namespace) 5432;
   cobblemon = port "cluster" "Minecraft cobblemon" (svc "cobblemon" "minecraft") 25565;
   minecraft-router =
     port "cluster" "Minecraft router (mc-router)" (svc "mc-router" "minecraft-router")

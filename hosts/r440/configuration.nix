@@ -19,6 +19,10 @@
   # CUDA redist packages (nvcc, cuBLAS, ...) from nixpkgs' CUDA cache, for
   # builds here and for the other nodes (builders-use-substitutes).
   custom.nixCache.cuda.enable = true;
+  # The flake's binary cache, read inside the cluster
+  # (modules/system/nix-cache.nix).
+  custom.nixCache.enable = true;
+  custom.nixCache.inCluster = true;
 
   #system.copySystemConfiguration = true;
 

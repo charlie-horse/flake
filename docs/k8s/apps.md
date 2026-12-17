@@ -286,15 +286,20 @@ it.
   everything else through the Traefik **Middleware** `edge/authentik` (a
   Traefik object that changes or checks a request; this one is a
   ForwardAuth). Traefik reads Middlewares only from the namespace `edge`.
+- **Password wall** (HTTP basic auth): the Nix cache's reads
+  (`binaryCache` in `public-routes.nix`) pass the Middleware
+  `edge/nix-cache-auth`; its users are htpasswd lines in a Secret in
+  `edge` ([build-cache.md](../build-cache.md#adding-or-revoking-a-reader)).
+- **Garage backends.** Traefik normally sends to pod IPs on any node. A
+  Service annotated `traefik.io/service.nativelb: "true"` gets traffic at
+  its ClusterIP instead, so Garage's `PreferSameNode` picks the Garage on
+  the edge node.
 
 Rules:
 
 - The edge nodes' firewalls open the ports in `cluster.edge.ports` on the
   public address, and nothing else on the host listens on them (sshd
   included: Traefik takes port 22 for git over SSH).
-- The Nix cache must ask the edge nodes for its password: never list an
-  edge node's tailnet IP among the cache's password-free clients
-  (`hosts/r440/cache.nix`). Traefik reaches the cache from that address.
 - Apps that trust `X-Forwarded-*` trust only the nodes' own pod-network
   addresses (`k8sLib.nodePodNetworkAddresses`) and loopback.
   Traefik replaces the headers a client sends.
