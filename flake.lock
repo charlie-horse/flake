@@ -424,6 +424,28 @@
         "type": "github"
       }
     },
+    "niks3": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "treefmt-nix": "treefmt-nix"
+      },
+      "locked": {
+        "lastModified": 1795171452,
+        "narHash": "sha256-shQ1apGK+oPUvQhTaMXkTlSKyFWSy34iyisqTqQPvaQ=",
+        "owner": "Mic92",
+        "repo": "niks3",
+        "rev": "3a0b84e4f909726de179b9f210e1ed1e56767b2e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Mic92",
+        "ref": "v1.19.0",
+        "repo": "niks3",
+        "type": "github"
+      }
+    },
     "nix-unit": {
       "inputs": {
         "nix-github-actions": [
@@ -606,6 +628,7 @@
         "generators": "generators",
         "home-manager": "home-manager",
         "m2mini-vendorfw": "m2mini-vendorfw",
+        "niks3": "niks3",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "sops-nix": "sops-nix",
@@ -757,6 +780,27 @@
       "original": {
         "type": "tarball",
         "url": "https://media.timeless.co/type/Timeless-Type-Family-1.094.zip"
+      }
+    },
+    "treefmt-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "niks3",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1791885023,
+        "narHash": "sha256-C3alQ2MEt0zVrUSho5NUDo3jmhbff72++bfwoqT9Omo=",
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "rev": "0d6d739a833ba9a9c93034862e4a7b061a062a1c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "type": "github"
       }
     },
     "uv2nix": {
