@@ -58,6 +58,10 @@ in
   virtualRouterId = 2;
   apiserverPort = 6443;
 
+  # "new" only when every etcd member starts from an empty data dir (a
+  # fresh cluster); "existing" for a member added to a running one.
+  etcdInitialClusterState = "existing";
+
   podCidr = "10.244.0.0/16";
   nodeCidrMaskSize = 24;
   serviceCidr = "10.96.0.0/12";
@@ -150,6 +154,7 @@ in
     nodes = [
       "nether"
       "phoenix"
+      "ash"
     ];
     ports = {
       http = 80;
@@ -182,6 +187,10 @@ in
       phoenix = {
         zone = "phoenix";
         rpcIP = "10.96.0.33";
+      };
+      ash = {
+        zone = "ash";
+        rpcIP = "10.96.0.34";
       };
     };
   };
@@ -254,11 +263,7 @@ in
       lanInterface = "eno1";
       tailnetIP = "100.74.71.16";
       sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDUwlxfYy40XJz4tlWpAIyHjnK0lODwr/1kUgYfGElz7";
-      roles = [
-        "etcd"
-        "controlPlane"
-        "worker"
-      ];
+      roles = [ "worker" ];
       gpu = true;
       # /dev/kvm and vhost-vsock: the Tangled spindle may run here.
       kvm = true;
@@ -392,6 +397,29 @@ in
       sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJYI03csqid9QzAt6LV4Qf+3cnr5yxqAll+GZHCRpkrw";
       # Requests its own kubelet and kube-proxy certs (docs/pki.md#kubelet-bootstrap).
       certs = "bootstrap";
+    };
+
+    # An edge node that is also an etcd member and a control plane. Joining
+    # etcd: docs/cluster.md#adding-or-removing-an-etcd-member.
+    ash = edgeNode // {
+      tailnetIP = "100.103.73.68";
+      sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIChOIYdBfY3uvFnQoQg++emadnDU4MStFd+EXJTXWYm+";
+      roles = [
+        "etcd"
+        "controlPlane"
+        "worker"
+      ];
+      # 2 vCPU and 8 GB of RAM; etcd and the control plane run on the host.
+      kubeletConfig = edgeNode.kubeletConfig // {
+        systemReserved = {
+          cpu = "500m";
+          memory = "2Gi";
+        };
+        kubeReserved = {
+          cpu = "200m";
+          memory = "512Mi";
+        };
+      };
     };
   };
 }

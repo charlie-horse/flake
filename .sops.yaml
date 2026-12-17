@@ -18,6 +18,7 @@ keys:
   - &m2mini age1f25zd3jg5k8unh27rnmrlejmh8lxp2tep33rt5hp25d7k98773uqsdr0pn
   - &nether age1wr62sln8t5aje6hexsgp6uv5gsjz9e2tszuu3tzl80mdptlqwdxsglhp5d
   - &phoenix age1y5ftmq9j9070nzgedy2p34e9eqx42yg3tewjxt8d0alulnhrsq9s8xtum2
+  - &ash age1snjek74mwq5t2urvdp6x6lgrczsp2766ynfzvrhcgd6hjakcualsvvf0yy
   # A host that is not listed here cannot decrypt and must not switch.
   # Enrolling a host: docs/hosts/famine.md.
   # Flux (in-cluster decryption of k8s secrets).
@@ -38,10 +39,14 @@ creation_rules:
     encrypted_regex: -key\.pem$
     key_groups:
       - age: [*admin_yubikey, *admin_backup, *m2mini]
+  - path_regex: ^secrets/pki/ash\.yaml$
+    encrypted_regex: -key\.pem$
+    key_groups:
+      - age: [*admin_yubikey, *admin_backup, *ash]
   # Service-account keypair, the same on every control plane.
   - path_regex: ^secrets/cluster-sa\.yaml$
     key_groups:
-      - age: [*admin_yubikey, *admin_backup, *c4130, *r440, *m2mini]
+      - age: [*admin_yubikey, *admin_backup, *r440, *m2mini, *ash]
   # Every host.
   - path_regex: ^secrets/common\.yaml$
     key_groups:
@@ -53,6 +58,7 @@ creation_rules:
           - *m2mini
           - *nether
           - *phoenix
+          - *ash
   # The shared Nix remote-build SSH key (modules/cluster/nix-builders.nix).
   - path_regex: ^secrets/nix-builders\.yaml$
     key_groups:

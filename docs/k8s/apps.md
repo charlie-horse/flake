@@ -435,6 +435,16 @@ Add it with its zone and an unused fixed `rpcIP` to `garage` in
 [Starting the cluster](#starting-the-cluster) for it alone. Garage copies
 data to it in the background.
 
+### Removing a node
+
+1. `$g layout remove <node id>`, then `$g layout show` and
+   `$g layout apply --version <version shown>`. Garage moves the node's
+   data to the nodes that remain.
+2. Wait until `$g layout history` lists only the newest layout version as
+   active (the older ones are no longer draining) and `$g status` shows
+   every remaining node healthy.
+3. Remove the node from `garage` in `cluster/definition.nix`. PR, merge.
+
 ### Operating it
 
 - Health: `$g status`, `$g stats`. Uptime Kuma checks each node's RPC port

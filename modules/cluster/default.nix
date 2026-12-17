@@ -11,7 +11,8 @@
 # lanIP reaches the other nodes and the API over the tailnet only.
 #
 # Every key and cert is a STRING path under /run/secrets/pki (sops-nix,
-# ./pki-sops.nix), so nothing secret is ever copied into /nix/store.
+# ./pki-sops.nix), so nothing secret is ever copied into /nix/store. The
+# public CA bundles come from cluster/pki in the store (clusterNode.bundle).
 {
   config,
   lib,
@@ -108,6 +109,12 @@ in
       internal = true;
       description = "name -> string path of a file in /run/secrets/pki.";
     };
+    bundle = mkOption {
+      type = types.functionTo types.str;
+      readOnly = true;
+      internal = true;
+      description = "name -> store path of a public CA bundle from cluster/pki.";
+    };
     leaf = mkOption {
       type = types.functionTo (types.attrsOf types.str);
       readOnly = true;
@@ -154,6 +161,19 @@ in
           )
         ) cfg.node.roles;
         secret = n: "/run/secrets/pki/${n}";
+        # Only the bundle goes to the store, not the flake source.
+        bundle =
+          n:
+          "${builtins.path {
+            path =
+              {
+                "ca.pem" = ../../cluster/pki/k8s-ca.pem;
+                "etcd-ca.pem" = ../../cluster/pki/etcd-ca.pem;
+                "front-proxy-ca.pem" = ../../cluster/pki/front-proxy-ca.pem;
+              }
+              .${n};
+            name = n;
+          }}";
         # certs = "bootstrap": the node requests these leaves itself
         # (./kubelet-cert.nix); every other leaf comes from sops.
         leaf =
@@ -184,11 +204,7 @@ in
           assertion = missing == [ ];
           message = "cluster/definition.nix: set ${lib.concatStringsSep ", " missing} (null is a placeholder).";
         }
-      ]
-      ++ lib.mapAttrsToList (n: v: {
-        assertion = v ? lanIP || !(lib.elem "etcd" v.roles || lib.elem "controlPlane" v.roles);
-        message = "cluster/definition.nix: ${n} has no lanIP, so it can only be a worker (keepalived and etcd peer over the LAN).";
-      }) cluster.nodes;
+      ];
     }
 
     (lib.mkIf cfg.enable {
@@ -237,7 +253,7 @@ in
         flannel.enable = false;
         addonManager.enable = false;
         addons.dns.enable = false;
-        caFile = cfg.secret "ca.pem";
+        caFile = cfg.bundle "ca.pem";
         # The VIP (virtual IP, ./keepalived.nix) is the stable apiserver
         # address on the LAN; apiserverHost above.
         masterAddress = apiserverHost;

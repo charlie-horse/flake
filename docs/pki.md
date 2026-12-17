@@ -105,6 +105,9 @@ The files, their owners and modes are declared in
 `modules/cluster/pki-sops.nix`; subjects and SANs in
 `k8s/components/infra/cluster-pki/leaves.nix`. To read a live leaf:
 `openssl x509 -noout -subject -ext subjectAltName -in /run/secrets/pki/<leaf>.pem`.
+The public CA bundles (`cluster/pki/*-ca.pem`) are not secrets: the
+units read them from the Nix store, and `/etc/kubernetes/pki/` links
+them for people and tools.
 
 ## Break-glass
 

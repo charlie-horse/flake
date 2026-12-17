@@ -3,7 +3,8 @@
 # Member names and peer URLs must match the running cluster: changing them
 # is an etcd membership change. <name> resolves through MagicDNS
 # (Tailscale's DNS). initialCluster/-State only matter when a data dir is
-# created; existing members ignore them.
+# created; existing members ignore them. A new member joins a running
+# cluster (cluster.etcdInitialClusterState = "existing"): docs/cluster.md.
 {
   config,
   lib,
@@ -16,8 +17,8 @@ let
   # Fixed member order, so the generated config stays the same.
   memberOrder = [
     "r440"
-    "c4130"
     "m2mini"
+    "ash"
   ];
   etcdNodes = lib.filter (n: lib.elem "etcd" cluster.nodes.${n}.roles) (
     lib.filter (n: cluster.nodes ? ${n}) memberOrder
@@ -25,14 +26,14 @@ let
   );
   server = cfg.leaf "etcd-server";
   peer = cfg.leaf "etcd-peer";
-  ca = cfg.secret "etcd-ca.pem";
+  ca = cfg.bundle "etcd-ca.pem";
 in
 {
   config = lib.mkIf (cfg.enable && lib.elem "etcd" cfg.activeRoles) {
     services.etcd = {
       enable = true;
       inherit name;
-      initialClusterState = "new";
+      initialClusterState = cluster.etcdInitialClusterState or "new";
       initialCluster = map (n: "${n}=https://${n}:2380") etcdNodes;
       initialAdvertisePeerUrls = [ "https://${name}:2380" ];
       advertiseClientUrls = [ "https://${name}:2379" ];
