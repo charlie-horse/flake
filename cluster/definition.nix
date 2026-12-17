@@ -411,7 +411,7 @@ in
           memory = "512Mi";
         };
       };
-      rollout.stage = "none";
+      rollout.stage = "etcd";
     };
   };
 }
