@@ -1,11 +1,11 @@
-# Builds the flake checks of main every 10 minutes, keeps their outputs
-# (GC roots in /var/lib/flake-checks/roots) and pushes them to the Nix
-# cache on Garage through niks3's ClusterIP (cluster.nixCache.serviceIP).
-# CI's `nix flake check` then downloads the checks a pull request leaves
-# unchanged instead of rebuilding them. A failed push is logged and does
-# not fail the run.
+# Builds the flake outputs of main (./flake-outputs.nix) every 10 minutes,
+# keeps them (GC roots in /var/lib/flake-checks/roots) and pushes them to
+# the Nix cache on Garage through niks3's ClusterIP
+# (cluster.nixCache.serviceIP). CI's `nix flake check` and host switches
+# then download what a change leaves unchanged instead of rebuilding it.
+# A failed push is logged and does not fail the run.
 # Secret (sops, secrets/niks3.yaml): niks3-api-token.
-# Details: docs/build-cache.md#flake-checks-from-main.
+# Details: docs/build-cache.md#flake-outputs-from-main.
 {
   config,
   pkgs,
@@ -16,6 +16,10 @@
 let
   repo = "charlie-horse/flake";
   dir = "/var/lib/flake-checks";
+  # Left out: the Famine ISO (large, past niks3's NAR size limit).
+  skip = pkgs.writeText "flake-outputs-skip.json" (
+    builtins.toJSON [ "packages.x86_64-linux.Famine" ]
+  );
 in
 {
   users.users.flake-checks = {
@@ -38,7 +42,7 @@ in
   };
 
   systemd.services.flake-checks = {
-    description = "Build the flake checks of main for the binary cache";
+    description = "Build the flake outputs of main for the binary cache";
     path = [
       config.nix.package
       pkgs.git
@@ -55,9 +59,11 @@ in
       Nice = 10;
       IOSchedulingClass = "idle";
     };
-    # Skips a commit it already built. Builds every check, keeps going past
-    # failures, swaps the new roots in place of the old ones, then pushes
-    # what they point to (niks3 pushes each closure).
+    # Skips a commit it already built. Builds every output (`^*`) of each
+    # path ./flake-outputs.nix lists, the aarch64 ones on m2mini (remote
+    # builds), keeps going past failures, swaps the new roots in place of
+    # the old ones, then pushes what they point to (niks3 pushes each
+    # closure). `nix flake check` needs every output of a check.
     script = ''
       set -euo pipefail
       rev=$(git ls-remote "https://github.com/${repo}" refs/heads/main | cut -f1)
@@ -65,13 +71,14 @@ in
         exit 0
       fi
       flake="github:${repo}/$rev"
-      checks="$flake#checks.x86_64-linux"
-      mapfile -t attrs < <(nix eval --json "$checks" --apply builtins.attrNames | jq -r '.[]')
+      mapfile -t paths < <(nix eval --impure --json --expr \
+        "import ${./flake-outputs.nix} { skip = builtins.fromJSON (builtins.readFile ${skip}); } (builtins.getFlake \"$flake\")" \
+        | jq -r '.[]')
       rm -rf new
       mkdir new
       status=0
-      for a in "''${attrs[@]}"; do
-        nix build --out-link "new/$a" "$checks.$a" || status=1
+      for p in "''${paths[@]}"; do
+        nix build --out-link "new/$p" "$flake#$p^*" || status=1
       done
       rm -rf roots
       mv new roots
@@ -79,7 +86,7 @@ in
       if [ "''${#outs[@]}" -gt 0 ]; then
         niks3 push --server-url "http://${cluster.nixCache.serviceIP}" \
           --auth-token-path ${config.sops.secrets.niks3-api-token.path} "''${outs[@]}" \
-          || echo "niks3 push failed; the check run goes on" >&2
+          || echo "niks3 push failed; the run goes on" >&2
       fi
       if [ "$status" = 0 ]; then
         echo "$rev" > last-rev

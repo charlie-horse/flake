@@ -64,11 +64,20 @@ bucket, addresses and public key: `cluster/definition.nix` `nixCache` and
   them to `https://cache.neuros.is/nix-cache/` (Garage's S3 API) with
   short-lived signed URLs, and niks3 signs them. niks3 checks the API
   token and Garage the signatures; the edge asks no password there.
+- **Push from every host:** each host with `custom.nixCache.push.enable`
+  (the default) sends every path it builds to niks3: Nix's
+  `post-build-hook` (a program Nix runs after each build) queues the
+  paths and the service `niks3-auto-upload` uploads them. Paths a host
+  downloads are not pushed. Cluster nodes with `inCluster` reach niks3 at
+  its ClusterIP, others at `https://cache.neuros.is/api/`.
 - **GC:** the CronJob `nix-cache/niks3-gc` runs once a day. It deletes
   each closure (a store path and everything it references) last pushed
   more than `gcOlderThan` ago (`k8s/components/apps/nix-cache/niks3.nix`).
   A pinned closure stays ([Pushing](#pushing)).
 - Every client trusts niks3's key, `nixCache.publicKey`.
+- Every host that pushes is a recipient of `secrets/niks3.yaml`
+  (`.sops.yaml`): a new host is added there and the file re-wrapped with
+  `sops updatekeys -y secrets/niks3.yaml`, else its switch is refused.
 
 Rules:
 
@@ -129,8 +138,8 @@ After the merge, in this order:
    `--override-input`, [m2mini.md](hosts/m2mini.md#deploy)), one at a
    time. After each: `systemctl --failed` and the
    [etcd health check](cluster.md#etcd-health-check-any-member-in-bash).
-   r440's next `flake-checks` run pushes the checks of `main`
-   ([Flake checks from main](#flake-checks-from-main)).
+   r440's next `flake-checks` run pushes the outputs of `main`
+   ([Flake outputs from main](#flake-outputs-from-main)).
 6. **Check.** On a cluster node:
    `curl -s http://nix-cache.web.garage/nix-cache-info | head -1`
    → `StoreDir: /nix/store`. From anywhere, with `umask 077`:
@@ -141,11 +150,13 @@ After the merge, in this order:
    → `StoreDir: /nix/store`; then `shred -u probe.netrc`. On Famine:
    `sudo nix store info --store https://cache.neuros.is --option netrc-file /run/secrets/nix-cache-netrc`.
 
-### Flake checks from main
+### Flake outputs from main
 
-r440 builds every flake check of `main` every 10 minutes
-(`flake-checks.service` and its timer), keeps the outputs and pushes them
-to niks3, so CI and the nodes download them.
+Every 10 minutes r440 builds the flake outputs of `main` that
+`hosts/r440/flake-outputs.nix` lists (`flake-checks.service` and its
+timer), keeps every output of each and pushes them to niks3, so CI and
+the hosts download them. `skip` in `hosts/r440/flake-checks.nix` leaves
+paths out. aarch64 outputs build on m2mini.
 
 - Status: `systemctl status flake-checks`; log:
   `journalctl -u flake-checks`. A failed push logs `niks3 push failed`
@@ -175,9 +186,9 @@ nix shell github:Mic92/niks3/v1.19.0 -c \
   or `--pin <name>` on a push of one path. `niks3 pins list` shows the
   pins; `niks3 pins delete <name>` lets GC take the closure again. Each
   takes the same `--server-url` and `--auth-token-path`.
-- The token can push and delete: give it only to trusted pushers. r440
-  holds it as `niks3-api-token` in `secrets/niks3.yaml`; both copies
-  change together.
+- The token can push and delete. It is `niks3-api-token` in
+  `secrets/niks3.yaml`, which every host reads; the copy in the Secret
+  `nix-cache/niks3` changes with it.
 
 ### Using it
 

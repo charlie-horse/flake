@@ -9,9 +9,9 @@
 # the store or a command line.
 #
 # Substituters are tried by priority, lower first: cache.nixos.org, the
-# CUDA cache (custom.nixCache.cuda), then this cache. A down cache or a
-# missing netrc must not break a build: connect-timeout keeps an
-# unreachable cache cheap, and fallback builds what Nix can't fetch.
+# CUDA cache (custom.nixCache.cuda), then this cache. connect-timeout and
+# fallback keep a down cache or missing netrc from breaking a build.
+# custom.nixCache.push: every path this host builds goes to niks3.
 # Setup: docs/build-cache.md#binary-cache.
 {
   config,
@@ -38,6 +38,9 @@ let
   # ClusterIP; the host name picks the bucket. No password there.
   webHost = garage.webHost cache.bucket;
   cacheUrl = if cfg.inCluster then "http://${webHost}" else "https://${cluster.binaryCache.host}";
+  # niks3's API: its ClusterIP inside the cluster, else the public edge.
+  pushUrl =
+    if cfg.inCluster then "http://${cache.serviceIP}" else "https://${cluster.binaryCache.host}";
 
   # nixpkgs' CUDA team cache. Its priority must stay below this cache's
   # (asserted below).
@@ -47,6 +50,8 @@ let
   };
 in
 {
+  imports = [ inputs.niks3.nixosModules.niks3-auto-upload ];
+
   options.custom.nixCache = {
     enable = mkEnableOption "the flake's binary cache (https://${cluster.binaryCache.host}) as a substituter";
 
@@ -79,6 +84,16 @@ in
         not inCluster (read by the nix-daemon as root; mode 0400/0600). A
         string, so the file is never copied into the store. If it is missing, every query gets 401
         and Nix uses cache.nixos.org alone.
+      '';
+    };
+
+    push.enable = mkOption {
+      type = types.bool;
+      default = true;
+      description = ''
+        Push every path this host builds to the cache (niks3's
+        post-build-hook and upload queue). Needs the host among the
+        recipients of secrets/niks3.yaml.
       '';
     };
 
@@ -119,6 +134,24 @@ in
         trusted-public-keys = [ cache.publicKey ];
         connect-timeout = mkDefault 5;
         fallback = mkDefault true;
+      };
+    })
+    (mkIf cfg.push.enable {
+      # The token r440's flake-checks also reads, under its own name here.
+      sops.secrets.niks3-push-token = {
+        key = "niks3-api-token";
+        sopsFile = builtins.path {
+          path = "${inputs.self}/secrets/niks3.yaml";
+          name = "niks3.yaml";
+        };
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
+      services.niks3-auto-upload = {
+        enable = true;
+        serverUrl = pushUrl;
+        authTokenFile = config.sops.secrets.niks3-push-token.path;
       };
     })
     (mkIf (cfg.enable && cfg.inCluster) {
