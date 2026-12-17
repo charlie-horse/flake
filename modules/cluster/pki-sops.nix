@@ -16,6 +16,29 @@ let
       import ../../k8s/components/infra/cluster-pki/leaves.nix { inherit lib cluster; }
     )
   );
+  # The role each leaf belongs to (the role column of leaves.nix).
+  roleOf =
+    c:
+    if
+      lib.elem c [
+        "etcd-peer"
+        "etcd-server"
+      ]
+    then
+      "etcd"
+    else if
+      lib.elem c [
+        "kubelet"
+        "kube-proxy"
+        "flannel"
+      ]
+    then
+      "worker"
+    else
+      "controlPlane";
+  # Installed: only the leaves of the roles that run in the current stage,
+  # so each key's owner exists.
+  activeLeaves = lib.filter (c: lib.elem (roleOf c) cfg.activeRoles) leaves;
 
   hasEtcd = lib.elem "etcd" cfg.node.roles;
   hasCP = lib.elem "controlPlane" cfg.node.roles;
@@ -110,10 +133,10 @@ let
         inherit restart;
       })
     ]
-  ) leaves;
+  ) activeLeaves;
 
   # The service-account key pair, the same on every control plane.
-  saSecrets = lib.optionals hasCP [
+  saSecrets = lib.optionals (lib.elem "controlPlane" cfg.activeRoles) [
     (secret {
       file = "sa.pub";
       owner = "root";
@@ -176,7 +199,7 @@ in
         map (f: lib.nameValuePair "kubernetes/pki/${f}" { source = cfg.bundle f; }) bundles
       )
       // {
-        "kubernetes/admin.kubeconfig" = lib.mkIf (lib.elem "admin" leaves) {
+        "kubernetes/admin.kubeconfig" = lib.mkIf (lib.elem "admin" activeLeaves) {
           source = adminKubeconfig;
           mode = "0600";
           user = "root";
