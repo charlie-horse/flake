@@ -10,6 +10,10 @@ use r440's binary cache through `.github/actions/nix-cache`
 
 - Run `nix flake check` before every commit. The hook in `.githooks/` does
   it; enable it once per clone with `git config core.hooksPath .githooks`.
+  A Claude Code cloud session skips the local run (`git commit --no-verify`)
+  and relies on CI's run on the pull request
+  ([CLAUDE.md](../CLAUDE.md#checks)).
+- Merge a pull request only after CI's `nix flake check` passes.
 - A new check goes in `parts/checks.nix` as a flake check, never as a CI
   step. It must fetch only through fixed-output derivations (builds whose
   output hash is fixed in the source) and build nothing heavier than the
