@@ -22,9 +22,10 @@ use the binary cache (cache.neuros.is) through `.github/actions/nix-cache`
   passes the check without running `nix flake check`. Nix code must never
   read those files.
 - Nix keeps its git clones of the flake inputs in `~/.cache/nix`.
-  `render.yml` saves that folder to the GitHub Actions cache whenever
-  `flake.lock` changes, keyed on the lock's hash; both workflows restore it
-  before running Nix.
+  Whenever `flake.lock` changes, `render.yml`'s `git-cache` job fetches
+  every input (`nix flake prefetch-inputs`, no build or check) and saves
+  that folder to the GitHub Actions cache, keyed on the lock's hash; both
+  workflows restore it before running Nix.
 - CI never builds a NixOS toplevel (a host's whole system); builds happen
   on r440
   ([build-cache.md](build-cache.md)).

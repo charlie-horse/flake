@@ -7,6 +7,8 @@
 #            cosign (keyless, this workflow's GitHub OIDC identity) and pings
 #            Flux's webhook. Flux applies only artifacts signed by this
 #            workflow on main (k8s/components/flux/sync.nix).
+#   git-cache  when flake.lock is new, fetches every flake input and saves
+#            ~/.cache/nix to the Actions cache, which checks.yml restores.
 #
 # Pull requests are checked by checks.yml (`nix flake check` builds the
 # render); main is not re-checked. Dispatching on main republishes.
@@ -49,8 +51,8 @@ jobs:
         uses: ./.github/actions/nix-cache
         with:
           netrc: ${{ secrets.NIX_CACHE_NETRC }}
-      # Nix's git clones of the flake inputs (~/.cache/nix), for this job
-      # and for checks.yml, which can read caches saved on main.
+      # Nix's git clones of the flake inputs (~/.cache/nix), saved by the
+      # git-cache job.
       - id: git-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -87,15 +89,41 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      # A new flake.lock: run the flake check, which fetches each input the
-      # checks use into ~/.cache/nix, and save that only if it passed. A
-      # failure here never stops the publish.
-      - id: warm
-        name: Fetch the inputs the checks use
+  # ------------------------------------------------------------------------
+  # A new flake.lock: fetch every flake input into ~/.cache/nix and save it
+  # to the Actions cache for checks.yml. It never builds or checks anything.
+  # A failed fetch never stops the render or the publish.
+  git-cache:
+    name: Save the flake inputs' git cache
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+      - id: git-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/nix
+          key: nix-git-v2-${{ hashFiles('flake.lock') }}
+          restore-keys: nix-git-v2-
+      - if: steps.git-cache.outputs.cache-hit != 'true'
+        uses: cachix/install-nix-action@448cde739abec1eaf0646249e3d25bb8d9bc7702 # v31.11.2
+        with:
+          install_url: https://releases.nixos.org/nix/nix-2.35.6/install
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+      # Fetches every input, used or not. It exits non-zero when any input
+      # fails (the unused lix flake-compat tarball always does); the cache is
+      # saved either way.
+      - name: Fetch every flake input
         if: steps.git-cache.outputs.cache-hit != 'true'
         continue-on-error: true
-        run: nix flake check --keep-going
-      - if: steps.warm.outcome == 'success'
+        run: nix flake prefetch-inputs .
+      - if: steps.git-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
