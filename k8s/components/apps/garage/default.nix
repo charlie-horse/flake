@@ -4,7 +4,9 @@
 #   Service garage :3900 S3, path-style, every node; a client is served by
 #     the Garage on its own node when there is one. Consumers read the
 #     endpoint from ./settings.nix.
-#   Service garage-web :80 website endpoint (bucket = Host header), same.
+#   Service garage-web :80 website endpoint (bucket = Host header), same;
+#     fixed ClusterIP cluster.nixCache.webServiceIP, which the cluster
+#     nodes read the Nix cache from.
 #   Deployment and Service garage-<node>: one Garage per node; the
 #     Service's fixed ClusterIP is that node's RPC address (:3901).
 #
@@ -43,7 +45,7 @@ let
 
     [s3_web]
     bind_addr = "0.0.0.0:${toString g.webPort}"
-    root_domain = ".web.garage"
+    root_domain = "${g.webRootDomain}"
     index = "index.html"
 
     [admin]
@@ -196,6 +198,20 @@ let
       };
     };
 
+  # A Service in front of every Garage, with one port.
+  service = port: extraSpec: {
+    metadata = {
+      inherit namespace;
+      labels = podLabels;
+      annotations."traefik.io/service.nativelb" = "true";
+    };
+    spec = {
+      selector = podLabels;
+      trafficDistribution = "PreferSameNode";
+      ports = [ port ];
+    }
+    // extraSpec;
+  };
 in
 {
   imports = lib.mapAttrsToList member spec.nodes;
@@ -205,32 +221,19 @@ in
   # Both Services: the Garage on the client's node, else any. The
   # annotation makes the edge's Traefik send to the ClusterIP instead of
   # pod IPs, so kube-proxy on the edge node picks its own Garage.
-  resources.core.v1.Service =
-    lib.mapAttrs
-      (_: port: {
-        metadata = {
-          inherit namespace;
-          labels = podLabels;
-          annotations."traefik.io/service.nativelb" = "true";
-        };
-        spec = {
-          selector = podLabels;
-          trafficDistribution = "PreferSameNode";
-          ports = [ port ];
-        };
-      })
-      {
-        ${g.name} = {
-          name = "s3";
-          port = g.s3Port;
-          targetPort = "s3";
-        };
-        ${g.webName} = {
-          name = "http";
-          port = 80;
-          targetPort = "web";
-        };
-      };
+  resources.core.v1.Service = {
+    ${g.name} = service {
+      name = "s3";
+      port = g.s3Port;
+      targetPort = "s3";
+    } { };
+    # The cluster nodes read the Nix cache here (custom.nixCache.inCluster).
+    ${g.webName} = service {
+      name = "http";
+      port = 80;
+      targetPort = "web";
+    } { clusterIP = cluster.nixCache.webServiceIP; };
+  };
 
   # baseline: Garage runs as root.
   resources.core.v1.Namespace.${namespace}.metadata.labels = {

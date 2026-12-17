@@ -7,12 +7,8 @@
   `modules/cluster/nix-builders.nix`; limits per node:
   `cluster/definition.nix` `nodes.<name>.nixBuilder`.
 - **Binary cache** (a server other machines download finished builds
-  from): `cache.neuros.is` (`cluster/definition.nix` `binaryCache.host`)
-  is the Nix cache on Garage ([below](#nix-cache-on-garage-niks3)),
-  public through the edge. harmonia on r440 (`hosts/r440/cache.nix`)
-  serves r440's own store to the cluster nodes over the tailnet. Clients:
-  `custom.nixCache`; every client trusts both signing keys
-  (`binaryCache.publicKey`, `nixCache.publicKey`).
+  from): the Nix cache on Garage, which niks3 fills
+  ([below](#binary-cache)). Clients: `custom.nixCache`.
 
 The secrets are listed in [secrets.md](secrets.md).
 
@@ -42,103 +38,48 @@ Any user that may use Nix on a node gets this, admin included; no sudo.
 
 ## Binary cache
 
-- Substituters are ordered by `?priority=` (lower first): public caches
-  first, the flake's cache last. A new public cache gets a priority below
-  `custom.nixCache.priority`, never equal to it.
-- Every host that builds or runs CUDA code, r440 included, sets
-  `custom.nixCache.cuda.enable`.
-- Cluster nodes set `custom.nixCache.viaTailnet`: they reach harmonia at
-  its node's tailnet IP, and nginx lets the nodes' tailnet IPs in without
-  the netrc. Other clients (Famine, CI) read `cache.neuros.is` with their
-  netrc.
-- r440's root disk also holds etcd's WAL: watch etcd latency during large
-  pulls ([cluster.md](cluster.md#etcd-health-check-any-member-in-bash)).
-- A missing or wrong netrc costs only a warning: Nix disables the cache for
-  60 s and falls back to cache.nixos.org.
+niks3 is a server that uploads Nix store paths to an S3 bucket in Garage
+(the cluster's object store, [k8s/apps.md](k8s/apps.md#garage)), signs
+them and deletes old ones. Garage's website endpoint serves the bucket as
+plain files, which is all a Nix cache needs. Code:
+`k8s/components/apps/nix-cache/` and `modules/system/nix-cache.nix`;
+bucket, addresses and public key: `cluster/definition.nix` `nixCache` and
+`binaryCache`; public routes: `k8s/components/apps/public-routes.nix`
+`binaryCache`.
 
-### Flake checks from main
-
-r440 builds every flake check of `main` every 10 minutes
-(`flake-checks.service` and its timer), keeps the outputs, so harmonia
-serves them to the cluster nodes, and pushes them to niks3, so
-`cache.neuros.is` serves them to CI.
-
-- Status: `systemctl status flake-checks`; log:
-  `journalctl -u flake-checks`. A failed push logs `niks3 push failed`
-  and does not fail the run.
-- A failed check on `main` makes the service fail; it retries the same
-  commit on the next run.
-- To rebuild the current commit: `sudo rm /var/lib/flake-checks/last-rev`,
-  then `sudo systemctl start flake-checks`.
-
-### GitHub Actions
-
-The workflows use `.github/actions/nix-cache`, fed by the Actions secret
-`NIX_CACHE_NETRC` (the `ci` reader's netrc line). The action hard-codes the
-URL and keys: change them together with `cluster/definition.nix`
-`binaryCache.host`, `binaryCache.publicKey` and `nixCache.publicKey`.
-
-### harmonia on r440
-
-harmonia serves only the cluster nodes, over the tailnet. Its nginx
-also takes a password (`nix-cache-htpasswd` in `secrets/r440.yaml`,
-SHA-512 crypt). Each cluster node still has a `nix-cache-netrc` in its
-`secrets/<host>.yaml`, which `custom.nixCache` reads. A reader off the
-tailnet is a reader of the Nix cache on Garage
-([Adding or revoking a reader](#adding-or-revoking-a-reader)).
-
-- **Check a node**, on that node:
-  `curl -s "http://$(nix eval --raw -f /etc/nixos/cluster/definition.nix nodes.r440.tailnetIP):$(nix eval -f /etc/nixos/cluster/definition.nix binaryCache.port)/nix-cache-info" | head -1`
-  → `StoreDir: /nix/store`.
-
-To set it up from scratch, in this order; switch one host at a time and
-run the [etcd health check](cluster.md#etcd-health-check-any-member-in-bash)
-after each server.
-
-1. Merge the config that enables the cache.
-2. **r440:** `git pull`, switch, `systemctl --failed`, the etcd check.
-   nginx answers 500 until the htpasswd exists (step 3).
-3. **htpasswd and netrc on r440** (one random password per node; typed
-   nowhere, never on a command line):
-
-   ```sh
-   cd ~ && umask 077
-   users="c4130 m2mini"
-   for u in $users; do openssl rand -hex 32 > "nix-cache-$u.pw"; done
-   for u in $users; do printf '%s:' "$u"; openssl passwd -6 -stdin < "nix-cache-$u.pw"; done \
-     > nix-cache.htpasswd   # becomes `nix-cache-htpasswd` in secrets/r440.yaml (sops)
-   for u in $users; do
-     { printf 'machine cache.neuros.is login %s password ' "$u"; cat "nix-cache-$u.pw"; } > "nix-cache-$u.netrc"
-   done
-   ```
-
-4. **Netrc** (c4130, m2mini): `sops secrets/<host>.yaml`, key
-   `nix-cache-netrc`, value the host's line from `r440:~/nix-cache-<host>.netrc`
-   (never on a command line).
-5. **m2mini:** switch (with its `--override-input`), `systemctl --failed`,
-   the etcd check, then the node check above.
-6. **c4130:** GC first ([c4130.md](hosts/c4130.md)), switch, `systemctl --failed`, the etcd
-   check, then the node check.
-7. On r440: `shred -u ~/nix-cache-*.pw ~/nix-cache-*.netrc ~/nix-cache.htpasswd`.
-
-## Nix cache on Garage (niks3)
-
-niks3 is a server that uploads Nix store paths to an S3 bucket, signs
-them and deletes old ones. Code: `k8s/components/apps/nix-cache/`;
-bucket: `cluster/definition.nix` `nixCache`; routes:
-`k8s/components/apps/public-routes.nix` `binaryCache`.
-
-- **Read:** a reader asks `https://cache.neuros.is`. The edge checks its
-  password and sends the request to Garage's website endpoint (the
-  Service `garage/garage-web`), which serves the bucket as plain files.
-  The Garage on the same edge node answers.
+- **Read, cluster nodes:** a node with `custom.nixCache.inCluster` reads
+  `http://nix-cache.web.garage`, with no password. `/etc/hosts` maps that
+  name to the fixed ClusterIP (a Service's virtual address) of the
+  Service `garage/garage-web`, and kube-proxy sends the request to the
+  Garage on the same node, else to any. Garage picks the bucket by the
+  host name: the bucket's name plus `.web.garage`.
+- **Read, other clients** (Famine, CI): `https://cache.neuros.is`, with a
+  netrc line (`machine cache.neuros.is login <user> password <pw>`). The
+  edge checks the password and sends the request to `garage/garage-web`
+  on the edge node; the bucket has the alias `cache.neuros.is`.
 - **Upload:** a pusher asks niks3 (`https://cache.neuros.is/api/`, or
   niks3's ClusterIP inside the cluster) which paths are missing, uploads
   them to `https://cache.neuros.is/nix-cache/` (Garage's S3 API) with
   short-lived signed URLs, and niks3 signs them. niks3 checks the API
   token and Garage the signatures; the edge asks no password there.
-- **GC:** the CronJob `nix-cache/niks3-gc` deletes, once a day, paths
-  older than `gcOlderThan` in `k8s/components/apps/nix-cache/niks3.nix`.
+- **GC:** the CronJob `nix-cache/niks3-gc` runs once a day. It deletes
+  each closure (a store path and everything it references) last pushed
+  more than `gcOlderThan` ago (`k8s/components/apps/nix-cache/niks3.nix`).
+  A pinned closure stays ([Pushing](#pushing)).
+- Every client trusts niks3's key, `nixCache.publicKey`.
+
+Rules:
+
+- Only cluster nodes that run kube-proxy set `inCluster`; nothing else
+  reaches a ClusterIP. Every other host reads `cache.neuros.is` with a
+  netrc ([Using it](#using-it)).
+- Substituters are ordered by `?priority=` (lower first): public caches
+  first, the flake's cache last. A new public cache gets a priority below
+  `custom.nixCache.priority`, never equal to it.
+- Every host that builds or runs CUDA code, r440 included, sets
+  `custom.nixCache.cuda.enable`.
+- A missing or wrong netrc, or a down cache, costs only a warning: Nix
+  disables the cache for 60 s and falls back to cache.nixos.org.
 
 `$g` is Garage's command line ([k8s/apps.md](k8s/apps.md#garage)).
 Secret values are read straight from the cluster, never put on a command
@@ -148,13 +89,13 @@ line:
 secret() { kubectl -n nix-cache get secret niks3 -o json | jq -r --arg k "$1" '.data[$k]|@base64d'; }
 ```
 
-### Bringing it up
+### Setting it up
 
 After the merge, in this order:
 
-1. Bucket and key in Garage. The website endpoint picks the bucket by the
-   request's host name, so the bucket gets the cache's host name as a
-   global alias. niks3 restarts until this step is done.
+1. **Bucket and key in Garage.** The bucket's name serves the cluster
+   nodes; its alias `cache.neuros.is` serves the edge. niks3 restarts
+   until this step is done.
 
    ```sh
    $g bucket create nix-cache
@@ -178,15 +119,43 @@ After the merge, in this order:
 3. **Famine's netrc:** `sops secrets/famine.yaml`, key `nix-cache-netrc`,
    value the output of `secret famine-netrc` (pasted in the editor, never
    on a command line). PR, merge, switch Famine.
-4. **r440:** switch. Its next `flake-checks` run pushes the checks of
-   `main` ([Flake checks from main](#flake-checks-from-main)).
-5. Check, with `umask 077`:
+4. **Cluster nodes:** switch r440, c4130 (GC first,
+   [c4130.md](hosts/c4130.md#deploying-c4130)) and m2mini (with its
+   `--override-input`, [m2mini.md](hosts/m2mini.md#deploy)), one at a
+   time. After each: `systemctl --failed` and the
+   [etcd health check](cluster.md#etcd-health-check-any-member-in-bash).
+   r440's next `flake-checks` run pushes the checks of `main`
+   ([Flake checks from main](#flake-checks-from-main)).
+5. **Check.** On a cluster node:
+   `curl -s http://nix-cache.web.garage/nix-cache-info | head -1`
+   → `StoreDir: /nix/store`. From anywhere, with `umask 077`:
    `secret probe-netrc > probe.netrc`;
    `curl -sI https://cache.neuros.is/nix-cache-info` → 401,
    `cache-control: private, no-store`;
    `curl -s --netrc-file probe.netrc https://cache.neuros.is/nix-cache-info`
    → `StoreDir: /nix/store`; then `shred -u probe.netrc`. On Famine:
    `sudo nix store info --store https://cache.neuros.is --option netrc-file /run/secrets/nix-cache-netrc`.
+
+### Flake checks from main
+
+r440 builds every flake check of `main` every 10 minutes
+(`flake-checks.service` and its timer), keeps the outputs and pushes them
+to niks3, so CI and the nodes download them.
+
+- Status: `systemctl status flake-checks`; log:
+  `journalctl -u flake-checks`. A failed push logs `niks3 push failed`
+  and does not fail the run.
+- A failed check on `main` makes the service fail; it retries the same
+  commit on the next run.
+- To rebuild the current commit: `sudo rm /var/lib/flake-checks/last-rev`,
+  then `sudo systemctl start flake-checks`.
+
+### GitHub Actions
+
+The workflows use `.github/actions/nix-cache`, fed by the Actions secret
+`NIX_CACHE_NETRC` (the `ci` reader's netrc line). The action hard-codes the
+URL and key: change them together with `cluster/definition.nix`
+`binaryCache.host` and `nixCache.publicKey`.
 
 ### Pushing
 
@@ -197,16 +166,22 @@ nix shell github:Mic92/niks3/v1.19.0 -c \
   niks3 push --server-url https://cache.neuros.is --auth-token-path token <store path>
 ```
 
-The token can push and delete: give it only to trusted pushers. r440
-holds it as `niks3-api-token` in `secrets/niks3.yaml`; both copies change
-together.
+- **Pin** (keep a closure past GC): `niks3 pins create <name> <store path>`,
+  or `--pin <name>` on a push of one path. `niks3 pins list` shows the
+  pins; `niks3 pins delete <name>` lets GC take the closure again. Each
+  takes the same `--server-url` and `--auth-token-path`.
+- The token can push and delete: give it only to trusted pushers. r440
+  holds it as `niks3-api-token` in `secrets/niks3.yaml`; both copies
+  change together.
 
 ### Using it
 
-A host off the tailnet sets `custom.nixCache.enable = true` and gets its
-netrc line as `nix-cache-netrc` in `secrets/<host>.yaml`. By hand, with a
-netrc line `machine cache.neuros.is login <user> password <pw>` and the
-key `nixCache.publicKey`:
+A cluster node sets `custom.nixCache.enable = true` and
+`custom.nixCache.inCluster = true`; it needs no secret. Any other host
+sets `custom.nixCache.enable = true` and gets its netrc line
+([Adding or revoking a reader](#adding-or-revoking-a-reader)) as
+`nix-cache-netrc` in `secrets/<host>.yaml`. By hand, with a netrc line
+and the key `nixCache.publicKey`:
 
 ```sh
 nix build <installable> --option extra-substituters https://cache.neuros.is \
@@ -215,10 +190,11 @@ nix build <installable> --option extra-substituters https://cache.neuros.is \
 
 ### Adding or revoking a reader
 
-The edge reads the users from `k8s/secrets/edge/nix-cache-htpasswd.sops.yaml`,
-key `users`: one htpasswd line per reader. Use bcrypt with cost 4: the
-edge checks the password on every request, and a higher cost slows every
-download. Traefik accepts only MD5, SHA1 or bcrypt.
+Readers outside the cluster need a password. The edge reads the users
+from `k8s/secrets/edge/nix-cache-htpasswd.sops.yaml`, key `users`: one
+htpasswd line per reader. Use bcrypt with cost 4: the edge checks the
+password on every request, and a higher cost slows every download.
+Traefik accepts only MD5, SHA1 or bcrypt.
 
 - **Add:** make a password and append the line, never with the password
   on a command line:

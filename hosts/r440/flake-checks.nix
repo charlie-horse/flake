@@ -1,9 +1,9 @@
-# Builds the flake checks of main every 10 minutes and keeps their outputs
-# (GC roots in /var/lib/flake-checks/roots), so harmonia (./cache.nix)
-# serves them, and pushes them to the Nix cache on Garage through niks3's
-# ClusterIP (cluster.nixCache.serviceIP). CI's `nix flake check` then
-# downloads the checks a pull request leaves unchanged instead of
-# rebuilding them. A failed push is logged and does not fail the run.
+# Builds the flake checks of main every 10 minutes, keeps their outputs
+# (GC roots in /var/lib/flake-checks/roots) and pushes them to the Nix
+# cache on Garage through niks3's ClusterIP (cluster.nixCache.serviceIP).
+# CI's `nix flake check` then downloads the checks a pull request leaves
+# unchanged instead of rebuilding them. A failed push is logged and does
+# not fail the run.
 # Secret (sops, secrets/niks3.yaml): niks3-api-token.
 # Details: docs/build-cache.md#flake-checks-from-main.
 {

@@ -36,9 +36,8 @@ in
 
   # The cluster's binary cache (modules/system/nix-cache.nix). It holds
   # x86_64 paths, so this host gets only arch-independent paths from it
-  # (sources, fixed-output downloads, data). netrc: sops key
-  # nix-cache-netrc in secrets/m2mini.yaml (docs/build-cache.md); without
-  # it Nix warns and uses cache.nixos.org alone. Reached over the tailnet.
+  # (sources, fixed-output downloads, data). Read inside the cluster, with
+  # no password (docs/build-cache.md#binary-cache).
   custom.nixCache.enable = true;
-  custom.nixCache.viaTailnet = true;
+  custom.nixCache.inCluster = true;
 }

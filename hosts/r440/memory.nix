@@ -29,7 +29,7 @@
   # every build. MemoryHigh throttles and reclaims first; MemoryMax OOM-kills
   # inside the cgroup (the largest process, i.e. an nvcc/cicc, failing that
   # build). Keep MemoryMax far enough below RAM to leave room for etcd, the
-  # control plane, kubelet + pods, harmonia and the kernel. MemorySwapMax
+  # control plane, kubelet + pods and the kernel. MemorySwapMax
   # keeps builds from using zram to slip past the cap (zram pages aren't
   # charged to the cgroup).
   systemd.services.nix-daemon.serviceConfig = {

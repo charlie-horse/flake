@@ -11,8 +11,8 @@
 #
 # Without the secret (fork PRs, Dependabot) the output is empty: cache.nixos.org
 # only. The netrc goes to $RUNNER_TEMP (mode 600), never printed. Read-only.
-# CACHE_URL and CACHE_KEYS (space-separated) must match cluster/definition.nix
-# `binaryCache.host`, `binaryCache.publicKey` and `nixCache.publicKey`.
+# CACHE_URL and CACHE_KEY must match cluster/definition.nix
+# `binaryCache.host` and `nixCache.publicKey`.
 # Details: docs/build-cache.md#github-actions.
 name: nix-cache
 description: nix.conf lines for the flake's binary cache, if the netrc secret is set
@@ -35,9 +35,7 @@ runs:
       env:
         NETRC: ${{ inputs.netrc }}
         CACHE_URL: https://cache.neuros.is
-        CACHE_KEYS: >-
-          r440-cache-1:8fh7/X6s7t2jRyhLZZRc6boWitD/RSJt2B9DxmF5Gj8=
-          cache.neuros.is-niks3-1:pYeWUJCT8KDT9qiOOgoOZwgibdbVf8QkGFovMJXoCCc=
+        CACHE_KEY: cache.neuros.is-niks3-1:pYeWUJCT8KDT9qiOOgoOZwgibdbVf8QkGFovMJXoCCc=
       run: |
         set -euo pipefail
         if [ -z "${NETRC:-}" ]; then
@@ -54,7 +52,7 @@ runs:
           echo 'nix-conf<<NIX_CACHE_CONF_EOF'
           # After cache.nixos.org: only what it lacks comes from this cache.
           echo "extra-substituters = $CACHE_URL?priority=50"
-          echo "extra-trusted-public-keys = $CACHE_KEYS"
+          echo "extra-trusted-public-keys = $CACHE_KEY"
           echo "netrc-file = $netrc"
           # A down cache costs seconds and is skipped.
           echo "connect-timeout = 5"
