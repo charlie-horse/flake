@@ -1,7 +1,7 @@
-# VPS hosts (nether, phoenix)
+# VPS hosts
 
-nether and phoenix are small virtual servers (VPS) at Bluehost
-(`hosts/nether/`, `hosts/phoenix/`). They are the cluster's **edge
+The VPS hosts are small virtual servers (VPS) at Bluehost
+(`hosts/<host>/`). They are the cluster's **edge
 nodes** (`edge.nodes` in `cluster/definition.nix`): worker-only nodes with
 a public address and no LAN, which reach the other nodes over the tailnet
 only. A taint keeps every pod off them but the edge and the per-node
@@ -17,8 +17,8 @@ After the install, Tailscale SSH is the only way in
 
 The install erases the disk. Run it from an x86_64 Linux machine with Nix
 and this repo checked out (it builds the system there), that can reach the
-VPS's public address on port 22 as root. `<host>` is `nether` or
-`phoenix`.
+VPS's public address on port 22 as root. `<host>` is the
+host's name in `hosts/`.
 
 1. **Files for the new system.** In a folder on tmpfs (RAM, never on disk
    or in git), make the tree nixos-anywhere copies onto the VPS:

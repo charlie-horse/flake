@@ -150,6 +150,7 @@ in
     nodes = [
       "nether"
       "phoenix"
+      "ash"
     ];
     ports = {
       http = 80;
@@ -381,6 +382,13 @@ in
     phoenix = edgeNode // {
       tailnetIP = "100.112.133.106";
       sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJYI03csqid9QzAt6LV4Qf+3cnr5yxqAll+GZHCRpkrw";
+      # Requests its own kubelet and kube-proxy certs (docs/pki.md#kubelet-bootstrap).
+      certs = "bootstrap";
+    };
+
+    ash = edgeNode // {
+      tailnetIP = "100.103.73.68";
+      sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIChOIYdBfY3uvFnQoQg++emadnDU4MStFd+EXJTXWYm+";
       # Requests its own kubelet and kube-proxy certs (docs/pki.md#kubelet-bootstrap).
       certs = "bootstrap";
     };
