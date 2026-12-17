@@ -1,9 +1,8 @@
-# Disk layout of the VPS hosts (nether, phoenix), for disko (the tool
+# Disk layout of the VPS hosts (docs/hosts/vps.md), for disko (the tool
 # nixos-anywhere runs to partition and format the disk at install). Not in
 # modules/server/default.nix: each VPS imports it from its
 # hardware-configuration.nix. The VPS boot by BIOS, so GRUB goes into a
 # 1 MiB BIOS boot partition; the rest is one ext4 root.
-# Install procedure: docs/hosts/vps.md.
 { inputs, ... }:
 {
   imports = [ inputs.disko.nixosModules.disko ];
