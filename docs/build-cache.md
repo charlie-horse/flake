@@ -129,8 +129,8 @@ After the merge, in this order:
    `--override-input`, [m2mini.md](hosts/m2mini.md#deploy)), one at a
    time. After each: `systemctl --failed` and the
    [etcd health check](cluster.md#etcd-health-check-any-member-in-bash).
-   r440's next `flake-checks` run pushes the checks of `main`
-   ([Flake checks from main](#flake-checks-from-main)).
+   r440's next `flake-checks` run pushes the outputs of `main`
+   ([Flake outputs from main](#flake-outputs-from-main)).
 6. **Check.** On a cluster node:
    `curl -s http://nix-cache.web.garage/nix-cache-info | head -1`
    → `StoreDir: /nix/store`. From anywhere, with `umask 077`:
@@ -141,11 +141,13 @@ After the merge, in this order:
    → `StoreDir: /nix/store`; then `shred -u probe.netrc`. On Famine:
    `sudo nix store info --store https://cache.neuros.is --option netrc-file /run/secrets/nix-cache-netrc`.
 
-### Flake checks from main
+### Flake outputs from main
 
-r440 builds every flake check of `main` every 10 minutes
-(`flake-checks.service` and its timer), keeps every output of each check
-and pushes them to niks3, so CI and the nodes download them.
+Every 10 minutes r440 builds the flake outputs of `main` that
+`hosts/r440/flake-outputs.nix` lists (`flake-checks.service` and its
+timer), keeps every output of each and pushes them to niks3, so CI and
+the hosts download them. `skip` in `hosts/r440/flake-checks.nix` leaves
+paths out. aarch64 outputs build on m2mini.
 
 - Status: `systemctl status flake-checks`; log:
   `journalctl -u flake-checks`. A failed push logs `niks3 push failed`
