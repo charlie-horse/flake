@@ -10,6 +10,8 @@
   other machines download finished builds from: `hosts/r440/cache.nix`;
   clients: `custom.nixCache`; host name and port: `cluster/definition.nix`
   `binaryCache`).
+- **Nix cache on Garage:** a second binary cache, stored in Garage
+  ([below](#nix-cache-on-garage-niks3)).
 
 The secrets are listed in [secrets.md](secrets.md).
 
@@ -139,3 +141,109 @@ after each server.
    check, then the client check.
 9. **Famine:** PR with its netrc (step 6), switch Famine.
 10. On r440: `shred -u ~/nix-cache-*.pw ~/nix-cache-*.netrc`.
+
+## Nix cache on Garage (niks3)
+
+niks3 is a server that uploads Nix store paths to an S3 bucket, signs
+them and deletes old ones. Code: `k8s/components/apps/nix-cache/`;
+host names and bucket: `cluster/definition.nix` `nixCache`.
+
+- **Read:** a reader asks `nixCache.host`. The edge checks its
+  password and sends the request to Garage's website endpoint (the
+  Service `garage/garage-web`), which serves the bucket as plain files.
+  The Garage on the same edge node answers.
+- **Upload:** a pusher asks niks3 (`nixCache.apiHost`, through the edge)
+  which paths are missing, uploads them to `nixCache.uploadHost` (Garage's
+  S3 API on the edge node) with short-lived signed URLs, and niks3 signs
+  them.
+- **GC:** the CronJob `nix-cache/niks3-gc` deletes, once a day, paths
+  older than `gcOlderThan` in `k8s/components/apps/nix-cache/niks3.nix`.
+
+`$g` is Garage's command line ([k8s/apps.md](k8s/apps.md#garage)).
+Secret values are read straight from the cluster, never put on a command
+line:
+
+```sh
+secret() { kubectl -n nix-cache get secret niks3 -o json | jq -r --arg k "$1" '.data[$k]|@base64d'; }
+```
+
+### Setting it up
+
+1. Merge. niks3 restarts until step 2 is done.
+2. Bucket and key in Garage. The website endpoint picks the bucket by the
+   request's host name, so the bucket gets the read host as a global
+   alias:
+
+   ```sh
+   $g bucket create nix-cache
+   $g bucket alias nix-cache nix.neuros.is
+   $g bucket website --allow nix-cache
+   ```
+
+   Import the key `niks3` as in
+   [Adding a consumer](k8s/apps.md#adding-a-consumer), with the Secret
+   `nix-cache/niks3` and this filter:
+   `{name: "niks3", accessKeyId: (.data["s3-access-key"]|@base64d), secretAccessKey: (.data["s3-secret-key"]|@base64d)}`.
+   Then:
+
+   ```sh
+   $g bucket allow --read --write --owner nix-cache --key niks3
+   kubectl -n nix-cache rollout restart deploy/niks3
+   ```
+
+3. DNS: the edge's records for the three hosts in `nixCache`
+   ([public edge](k8s/apps.md#public-edge)).
+4. Check, with `umask 077`:
+   `secret probe-netrc > probe.netrc`;
+   `curl -sI https://nix.neuros.is/nix-cache-info` → 401;
+   `curl -s --netrc-file probe.netrc https://nix.neuros.is/nix-cache-info`
+   → `StoreDir: /nix/store`; then `shred -u probe.netrc`.
+
+### Pushing
+
+With the API token in a file (`umask 077; secret api-token > token`):
+
+```sh
+nix shell github:Mic92/niks3/v1.19.0 -c \
+  niks3 push --server-url https://niks3.neuros.is --auth-token-path token <store path>
+```
+
+The token can push and delete: give it only to trusted pushers.
+
+### Using it
+
+A reader needs a netrc line, `machine nix.neuros.is login <user> password <pw>`,
+and the cache's public key: `secret signing-key | nix key convert-secret-to-public`.
+
+```sh
+nix build <installable> --option extra-substituters https://nix.neuros.is \
+  --option extra-trusted-public-keys <public key> --option netrc-file <netrc>
+```
+
+### Adding or revoking a reader
+
+The edge reads the users from `k8s/secrets/edge/nix-cache-htpasswd.sops.yaml`,
+key `users`: one htpasswd line per reader. Use bcrypt with cost 4: the
+edge checks the password on every request, and a higher cost slows every
+download. Traefik accepts only MD5, SHA1 or bcrypt.
+
+- **Add:** make a password and append the line, never with the password
+  on a command line:
+
+  ```sh
+  umask 077; u=<user>; f=k8s/secrets/edge/nix-cache-htpasswd.sops.yaml
+  openssl rand -hex 32 | tr -d '\n' > "$u.pw"
+  { sops decrypt "$f" | yq '.data.users' | base64 -d; htpasswd -niB -C 4 "$u" < "$u.pw"; } \
+    | base64 -w0 | jq -R . | sops set --value-stdin "$f" '["data"]["users"]'
+  { printf 'machine nix.neuros.is login %s password ' "$u"; cat "$u.pw"; } > "$u.netrc"
+  shred -u "$u.pw"
+  ```
+
+  Give the reader `$u.netrc`, then shred it. PR, merge; Traefik picks up
+  the change without a restart.
+- **Revoke:** drop the reader's line, then PR, merge:
+
+  ```sh
+  sops decrypt "$f" | yq '.data.users' | base64 -d | grep -v "^$u:" \
+    | base64 -w0 | jq -R . | sops set --value-stdin "$f" '["data"]["users"]'
+  ```

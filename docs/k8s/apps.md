@@ -286,6 +286,14 @@ it.
   everything else through the Traefik **Middleware** `edge/authentik` (a
   Traefik object that changes or checks a request; this one is a
   ForwardAuth). Traefik reads Middlewares only from the namespace `edge`.
+- **Password wall** (HTTP basic auth): set `basicAuth` on the service in
+  `public-routes.nix` to a Middleware declared in
+  `components/apps/edge/routes.nix`; its users are htpasswd lines in a
+  Secret in `edge` ([build-cache.md](../build-cache.md#adding-or-revoking-a-reader)).
+- **Garage backends.** Traefik normally sends to pod IPs on any node. A
+  Service annotated `traefik.io/service.nativelb: "true"` gets traffic at
+  its ClusterIP instead, so Garage's `PreferSameNode` picks the Garage on
+  the edge node.
 
 Rules:
 

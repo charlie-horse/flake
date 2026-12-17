@@ -48,6 +48,7 @@ let
     "apps/minecraft" = ./components/apps/minecraft;
     "apps/edge" = ./components/apps/edge;
     "apps/uptime-kuma" = ./components/apps/uptime-kuma;
+    "apps/nix-cache" = ./components/apps/nix-cache;
   };
 
   # Deferred components: rendered under <dir>/<component>/ and applied by a

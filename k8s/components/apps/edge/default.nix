@@ -5,7 +5,7 @@
 #
 #   https://<host> -> <edge node public IP>:443 -> Traefik (hostNetwork)
 #     -> the backend pods over the pod network (the Nix cache: its node's
-#        tailnet address)
+#        tailnet address; Garage: its ClusterIP, local Garage first)
 #
 #   gateway-api.nix  the Gateway API CRDs, pinned from upstream
 #   traefik.nix      Traefik, one pod per edge node, own Gateway only

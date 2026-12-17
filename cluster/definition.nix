@@ -208,6 +208,18 @@ in
     publicKey = "r440-cache-1:8fh7/X6s7t2jRyhLZZRc6boWitD/RSJt2B9DxmF5Gj8=";
   };
 
+  # The Nix cache on Garage (k8s/components/apps/nix-cache/), bucket
+  # `bucket`. Readers fetch from `host` (Garage's website endpoint behind
+  # the edge's basic auth); pushers talk to niks3 at `apiHost` and upload
+  # to Garage's S3 API at `uploadHost`. serviceIP: the niks3 Service.
+  nixCache = {
+    host = "nix.neuros.is";
+    apiHost = "niks3.neuros.is";
+    uploadHost = "s3.neuros.is";
+    bucket = "nix-cache";
+    serviceIP = "10.96.0.34";
+  };
+
   # Nix remote builds between the nodes (modules/cluster/nix-builders.nix).
   # Every node builds for every other over the tailnet: user `user`, on sshd
   # port `sshPort`, with the shared key whose public half is `publicKey`

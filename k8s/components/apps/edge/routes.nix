@@ -10,6 +10,7 @@
 #                         reach its Services
 #   Middleware authentik  ForwardAuth: asks authentik's embedded outpost
 #                         about each request to a host with forwardAuth
+#   Middleware nix-cache-auth  BasicAuth, users in edge/nix-cache-htpasswd
 #
 # Every route attaches to every edge Gateway (settings.parentRefs).
 { lib, cluster, ... }:
@@ -74,6 +75,14 @@ let
   # a client without a session to authentik's login.
   outpostPath = "/outpost.goauthentik.io";
   forwardAuth = "authentik";
+  extensionRef = name: {
+    type = "ExtensionRef";
+    extensionRef = {
+      group = "traefik.io";
+      kind = "Middleware";
+      inherit name;
+    };
+  };
   authRules = s: [
     (
       pathPrefix outpostPath
@@ -82,19 +91,24 @@ let
       }
     )
     {
-      filters = [
-        {
-          type = "ExtensionRef";
-          extensionRef = {
-            group = "traefik.io";
-            kind = "Middleware";
-            name = forwardAuth;
-          };
-        }
-      ];
+      filters = [ (extensionRef forwardAuth) ];
       backendRefs = [ (backend s) ];
     }
   ];
+
+  # s.basicAuth and s.noStore.
+  filtersOf =
+    s:
+    lib.optional (s.basicAuth != null) (extensionRef s.basicAuth)
+    ++ lib.optional s.noStore {
+      type = "ResponseHeaderModifier";
+      responseHeaderModifier.set = [
+        {
+          name = "Cache-Control";
+          value = "private, no-store";
+        }
+      ];
+    };
 
   serviceRoute =
     s:
@@ -108,6 +122,7 @@ let
               {
                 backendRefs = [ (backend s) ];
               }
+              // lib.optionalAttrs (filtersOf s != [ ]) { filters = filtersOf s; }
               // lib.optionalAttrs (s.pathPrefix != null) (pathPrefix s.pathPrefix)
             )
           ]
@@ -249,6 +264,16 @@ in
       # removed first.
       authResponseHeadersRegex = "(?i)^x-authentik-";
       maxResponseBodySize = 1048576;
+    };
+  };
+
+  resources."traefik.io".v1alpha1.Middleware.${table.services.nixCache.basicAuth} = {
+    metadata = { inherit namespace; };
+    spec.basicAuth = {
+      # One key, `users`: htpasswd lines, bcrypt (docs/build-cache.md).
+      secret = "nix-cache-htpasswd";
+      realm = cluster.nixCache.host;
+      removeHeader = true;
     };
   };
 
