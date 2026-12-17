@@ -4,7 +4,8 @@
 #                         websecure (HTTPS, Secret edge-tls), ssh, minecraft
 #   HTTPRoute             one per public hostname (../public-routes.nix),
 #                         plus the handle paths of *.<handleDomain>, the
-#                         Nix cache and the HTTP -> HTTPS redirect
+#                         Nix cache (niks3 and Garage) and the HTTP ->
+#                         HTTPS redirect
 #   TCPRoute              ssh -> the Tangled knot, minecraft -> mc-router
 #   ReferenceGrant        in each backend namespace: lets these routes
 #                         reach its Services
@@ -19,14 +20,6 @@ let
   inherit (settings) namespace parentRefs;
   table = import ../public-routes.nix { inherit cluster; };
   gatewayGroup = "gateway.networking.k8s.io";
-
-  # The Nix cache: nginx on its node's tailnet address, through a Service
-  # without a selector and a hand-written EndpointSlice.
-  cache = {
-    name = "binary-cache";
-    port = 80;
-    address = cluster.nodes.${table.binaryCache.node}.tailnetIP;
-  };
 
   backend = s: {
     inherit (s) name port;
@@ -110,24 +103,22 @@ let
       ];
     };
 
+  # One rule: s.pathPrefix (or every path) -> Service s, with its filters.
+  rule =
+    s:
+    {
+      backendRefs = [ (backend s) ];
+    }
+    // lib.optionalAttrs (filtersOf s != [ ]) { filters = filtersOf s; }
+    // lib.optionalAttrs (s.pathPrefix != null) (pathPrefix s.pathPrefix);
+
   serviceRoute =
     s:
     lib.nameValuePair (routeName s.host) (
-      httpRoute s.host (
-        if s.forwardAuth then
-          authRules s
-        else
-          [
-            (
-              {
-                backendRefs = [ (backend s) ];
-              }
-              // lib.optionalAttrs (filtersOf s != [ ]) { filters = filtersOf s; }
-              // lib.optionalAttrs (s.pathPrefix != null) (pathPrefix s.pathPrefix)
-            )
-          ]
-      )
+      httpRoute s.host (if s.forwardAuth then authRules s else [ (rule s) ])
     );
+
+  cache = table.binaryCache;
 
   pds = table.services.tranquilPds;
   handleRoute = httpRoute "*.${cluster.tranquilPds.handleDomain}" [
@@ -152,7 +143,7 @@ let
 
   # Backend namespace -> Service names the routes use there.
   remoteServices = lib.mapAttrs (_: ss: lib.unique (map (s: s.name) ss)) (
-    lib.groupBy (s: s.namespace) (services ++ lib.attrValues tcpRoutes)
+    lib.groupBy (s: s.namespace) (services ++ cache.rules ++ lib.attrValues tcpRoutes)
   );
 in
 {
@@ -195,9 +186,7 @@ in
 
     HTTPRoute = lib.listToAttrs (map serviceRoute services) // {
       at-handles = handleRoute;
-      ${routeName table.binaryCache.host} = httpRoute table.binaryCache.host [
-        { backendRefs = [ (backend cache) ]; }
-      ];
+      ${routeName cache.host} = httpRoute cache.host (map rule cache.rules);
       # Port 80: every request is redirected to https://, same host and path.
       https-redirect = {
         metadata = { inherit namespace; };
@@ -267,46 +256,14 @@ in
     };
   };
 
-  resources."traefik.io".v1alpha1.Middleware.${table.services.nixCache.basicAuth} = {
+  # Basic auth for the Nix cache's reads.
+  resources."traefik.io".v1alpha1.Middleware.${cache.basicAuth} = {
     metadata = { inherit namespace; };
     spec.basicAuth = {
       # One key, `users`: htpasswd lines, bcrypt (docs/build-cache.md).
       secret = "nix-cache-htpasswd";
-      realm = cluster.nixCache.host;
+      realm = cache.host;
       removeHeader = true;
     };
-  };
-
-  resources.core.v1.Service.${cache.name} = {
-    metadata = { inherit namespace; };
-    spec.ports = [
-      {
-        name = "http";
-        inherit (cache) port;
-        targetPort = table.binaryCache.port;
-        protocol = "TCP";
-      }
-    ];
-  };
-
-  resources."discovery.k8s.io".v1.EndpointSlice.${cache.name} = {
-    metadata = {
-      inherit namespace;
-      labels."kubernetes.io/service-name" = cache.name;
-    };
-    addressType = "IPv4";
-    endpoints = [
-      {
-        addresses = [ cache.address ];
-        conditions.ready = true;
-      }
-    ];
-    ports = [
-      {
-        name = "http";
-        port = table.binaryCache.port;
-        protocol = "TCP";
-      }
-    ];
   };
 }

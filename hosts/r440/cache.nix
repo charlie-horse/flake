@@ -1,9 +1,9 @@
 # Nix binary cache (a server other hosts download built store paths
 # from). harmonia serves this host's /nix/store on a unix socket; nginx in
-# front adds HTTP basic auth and passes only GET/HEAD. The public edge
-# (k8s/components/apps/edge/) publishes it (cluster.binaryCache in
-# cluster/definition.nix). Clients: custom.nixCache
-# (modules/system/nix-cache.nix).
+# front adds HTTP basic auth and passes only GET/HEAD. Only the tailnet
+# reaches it (cluster.binaryCache in cluster/definition.nix); the public
+# cache.neuros.is is the Nix cache on Garage. Clients: custom.nixCache
+# with viaTailnet (modules/system/nix-cache.nix).
 # Secrets (sops, secrets/r440.yaml): harmonia-signing-key,
 # nix-cache-htpasswd (one `<user>:<SHA-512 crypt>` line per client).
 # Caching, setup and adding/revoking clients: docs/build-cache.md#binary-cache.
@@ -23,8 +23,7 @@ let
   # The cluster nodes' tailnet IPs get in without the password
   # (custom.nixCache.viaTailnet). tailscale0 is trusted here, so the
   # firewall already lets the whole tailnet reach the port. Never the edge
-  # nodes: their Traefik forwards public cache.neuros.is requests here, so
-  # those must still pass the password.
+  # nodes: they face the internet.
   tailnetNodes = lib.mapAttrsToList (_: n: n.tailnetIP) (
     removeAttrs cluster.nodes (cluster.edge.nodes or [ ])
   );

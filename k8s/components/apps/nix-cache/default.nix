@@ -4,9 +4,9 @@
 #                 Service niks3 at cluster.nixCache.serviceIP; daily GC
 #   postgres.nix  niks3's PostgreSQL
 #
-# Objects live in the Garage bucket cluster.nixCache.bucket. Public through
-# apps/edge: reads from Garage's website endpoint, uploads to Garage's S3
-# API, the API to niks3 (hosts in cluster/definition.nix `nixCache`).
+# Objects live in the Garage bucket cluster.nixCache.bucket. Public at
+# cluster.binaryCache.host through apps/edge: reads from Garage's website
+# endpoint, uploads to Garage's S3 API, the API to niks3.
 # Secret nix-cache/niks3 (sops). Docs: docs/build-cache.md#nix-cache-on-garage-niks3
 { ... }:
 let

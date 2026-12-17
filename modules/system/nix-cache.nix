@@ -123,7 +123,10 @@ in
       };
       nix.settings = {
         substituters = [ "${cacheUrl}?priority=${toString cfg.priority}" ];
-        trusted-public-keys = [ cache.publicKey ];
+        trusted-public-keys = [
+          cache.publicKey
+          cluster.nixCache.publicKey
+        ];
         netrc-file = cfg.netrcFile;
         connect-timeout = mkDefault 5;
         fallback = mkDefault true;

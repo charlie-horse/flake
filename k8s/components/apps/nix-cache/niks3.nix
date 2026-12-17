@@ -1,15 +1,16 @@
 # niks3: the Nix cache's upload API. A pusher asks niks3 which paths are
-# missing, uploads them straight to Garage with presigned URLs
-# (https://<uploadHost>, the edge -> Service garage/garage), and niks3
+# missing, uploads them straight to Garage with presigned URLs, and niks3
 # signs and writes the narinfos. Reads never touch niks3: they go to
 # Garage's website endpoint. niks3 tracks every upload in PostgreSQL;
 # the CronJob niks3-gc deletes what is older than `gcOlderThan`.
 #
-#   https://<apiHost> -> the edge -> Service niks3 at the fixed ClusterIP
-#     cluster.nixCache.serviceIP -> pod :5751
+#   https://<binaryCache.host>/api/ -> the edge -> Service niks3 at the
+#     fixed ClusterIP cluster.nixCache.serviceIP -> pod :5751
+#   https://<binaryCache.host>/<bucket>/ -> the edge -> Service garage/garage
 #
 # Secret nix-cache/niks3: api-token (pushers and GC), db-uri, s3-access-key
-# and s3-secret-key (Garage key `niks3`), signing-key.
+# and s3-secret-key (Garage key `niks3`), signing-key; it also holds the
+# readers' netrc lines (<user>-netrc), which niks3 does not read.
 {
   cluster,
   ...
@@ -25,6 +26,7 @@ let
     ;
   garage = import ../garage/settings.nix;
   spec = cluster.nixCache;
+  url = "https://${cluster.binaryCache.host}";
 
   gcOlderThan = "336h";
 
@@ -97,12 +99,12 @@ in
                 "--s3-bucket=${spec.bucket}"
                 "--s3-region=${garage.region}"
                 "--s3-bucket-lookup=path"
-                "--s3-public-url=https://${spec.uploadHost}"
+                "--s3-public-url=${url}"
                 "--s3-access-key-path=/secrets/s3-access-key"
                 "--s3-secret-key-path=/secrets/s3-secret-key"
                 "--api-token-path=/secrets/api-token"
                 "--sign-key-path=/secrets/signing-key"
-                "--cache-url=https://${spec.host}"
+                "--cache-url=${url}"
                 "--max-nar-size=2G"
               ];
               ports = [

@@ -198,9 +198,11 @@ in
     cobblemon.host = "cobblemon.mc.neuros.is";
   };
 
-  # The Nix binary cache on `node` (hosts/r440/cache.nix). Not a
-  # Kubernetes Service: the edge forwards to the node's tailnetIP:port.
-  # publicKey is the public half of the cache's signing key.
+  # The Nix binary cache at `host`. harmonia on `node` (hosts/r440/cache.nix)
+  # serves the cluster nodes over the tailnet at the node's tailnetIP:port;
+  # public readers get the Nix cache on Garage (`nixCache`) at `host`
+  # through the edge. publicKey: the public half of harmonia's signing key.
+  # Every client trusts it and nixCache.publicKey.
   binaryCache = {
     host = "cache.neuros.is";
     node = "r440";
@@ -209,15 +211,12 @@ in
   };
 
   # The Nix cache on Garage (k8s/components/apps/nix-cache/), bucket
-  # `bucket`. Readers fetch from `host` (Garage's website endpoint behind
-  # the edge's basic auth); pushers talk to niks3 at `apiHost` and upload
-  # to Garage's S3 API at `uploadHost`. serviceIP: the niks3 Service.
+  # `bucket`, served at binaryCache.host through the edge. serviceIP: the
+  # niks3 Service. publicKey: the public half of niks3's signing key.
   nixCache = {
-    host = "nix.neuros.is";
-    apiHost = "niks3.neuros.is";
-    uploadHost = "s3.neuros.is";
     bucket = "nix-cache";
     serviceIP = "10.96.0.34";
+    publicKey = "cache.neuros.is-niks3-1:pYeWUJCT8KDT9qiOOgoOZwgibdbVf8QkGFovMJXoCCc=";
   };
 
   # Nix remote builds between the nodes (modules/cluster/nix-builders.nix).

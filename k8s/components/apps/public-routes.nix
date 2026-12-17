@@ -1,16 +1,17 @@
-# The public HTTP route table, read by apps/edge (routes.nix) and
-# apps/uptime-kuma (monitors.nix). A plain function, not a component.
+# The public HTTP route table, read by apps/edge (routes.nix and
+# certificate.nix) and apps/uptime-kuma (monitors.nix). A plain function,
+# not a component.
 #
 #   services     hostname (cluster.<key>.host) -> Service <namespace>/<name>
-#                port 80 at the fixed ClusterIP cluster.<key>.serviceIP,
-#                or (`route`) any hostname -> any Service and port;
+#                port 80 at the fixed ClusterIP cluster.<key>.serviceIP;
 #                pathPrefix: only paths under it are served
 #                forwardAuth: only authentik logins get through (the
 #                host's provider: apps/authentik/blueprints)
-#                basicAuth: name of the edge's basic-auth Middleware
-#                noStore: responses get `Cache-Control: private, no-store`
-#   binaryCache  the Nix cache: nginx on cluster.binaryCache.node, not a
-#                Service; each reader picks the node address it can reach
+#   binaryCache  the Nix cache on Garage at cluster.binaryCache.host: one
+#                route, `rules` by path prefix (the longest prefix wins);
+#                basicAuth: name of the edge's basic-auth Middleware, on
+#                the rules that set it; noStore: responses get
+#                `Cache-Control: private, no-store`
 #
 # Add a public hostname here and in cluster/definition.nix; DNS: docs/k8s/apps.md#public-edge
 { cluster, ... }:
@@ -32,6 +33,7 @@ let
       inherit namespace name;
     };
   garage = import ./garage/settings.nix;
+  cacheAuth = "nix-cache-auth";
 in
 {
   services = {
@@ -49,29 +51,32 @@ in
     uptimeKuma = service "uptimeKuma" "uptime-kuma" "uptime-kuma" // {
       forwardAuth = true;
     };
-    # The Nix cache on Garage: niks3's API, presigned uploads to the
-    # bucket, reads from the bucket's website.
-    nixCacheApi = route {
-      host = cluster.nixCache.apiHost;
-      namespace = "nix-cache";
-      name = "niks3";
-    };
-    nixCacheUpload = route {
-      host = cluster.nixCache.uploadHost;
-      inherit (garage) namespace name;
-      port = garage.s3Port;
-      pathPrefix = "/${cluster.nixCache.bucket}/";
-    };
-    nixCache = route {
-      inherit (cluster.nixCache) host;
-      inherit (garage) namespace;
-      name = garage.webName;
-      basicAuth = "nix-cache-auth";
-      noStore = true;
-    };
   };
 
   binaryCache = {
-    inherit (cluster.binaryCache) host node port;
+    inherit (cluster.binaryCache) host;
+    basicAuth = cacheAuth;
+    rules = [
+      # niks3's API (it checks its own bearer token).
+      (route {
+        namespace = "nix-cache";
+        name = "niks3";
+        pathPrefix = "/api/";
+      })
+      # Uploads with niks3's presigned URLs, path-style (Garage checks the
+      # signature).
+      (route {
+        inherit (garage) namespace name;
+        port = garage.s3Port;
+        pathPrefix = "/${cluster.nixCache.bucket}/";
+      })
+      # Reads: the bucket's website, behind the password.
+      (route {
+        inherit (garage) namespace;
+        name = garage.webName;
+        basicAuth = cacheAuth;
+        noStore = true;
+      })
+    ];
   };
 }

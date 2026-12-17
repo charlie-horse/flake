@@ -57,6 +57,10 @@ creation_rules:
   - path_regex: ^secrets/nix-builders\.yaml$
     key_groups:
       - age: [*admin_yubikey, *admin_backup, *c4130, *r440, *m2mini]
+  # niks3's API token, for r440's push of the flake checks (hosts/r440/flake-checks.nix).
+  - path_regex: ^secrets/niks3\.yaml$
+    key_groups:
+      - age: [*admin_yubikey, *admin_backup, *r440]
   # Admin-only material, never deployed to a host (e.g. the YubiKey PIV PUK).
   - path_regex: ^secrets/admin\.yaml$
     key_groups:

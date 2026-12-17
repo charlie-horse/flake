@@ -5,7 +5,7 @@
 (GitHub Actions, `.github/workflows/checks.yml`) only runs
 `nix flake check`, on pull requests. Pushes to `main` are not re-checked;
 they only render and publish (`render.yml`). Each workflow's header comment says what it does. Jobs
-use r440's binary cache through `.github/actions/nix-cache`
+use the binary cache (cache.neuros.is) through `.github/actions/nix-cache`
 ([build-cache.md](build-cache.md#github-actions)).
 
 - Run `nix flake check` before every commit. The hook in `.githooks/` does

@@ -92,6 +92,9 @@ in
   tranquil-pds-postgresql =
     port "cluster" "Tranquil PDS PostgreSQL" (svc pds.db.name pds.namespace)
       5432;
+  niks3 =
+    http "cluster" "niks3 (${cluster.nixCache.serviceIP})"
+      "http://${cluster.nixCache.serviceIP}/healthz";
   niks3-postgresql = port "cluster" "niks3 PostgreSQL" (svc nixCache.db.name nixCache.namespace) 5432;
   cobblemon = port "cluster" "Minecraft cobblemon" (svc "cobblemon" "minecraft") 25565;
   minecraft-router =
