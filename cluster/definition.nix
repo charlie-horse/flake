@@ -58,6 +58,10 @@ in
   virtualRouterId = 2;
   apiserverPort = 6443;
 
+  # "new" only when every etcd member starts from an empty data dir (a
+  # fresh cluster); "existing" for a member added to a running one.
+  etcdInitialClusterState = "existing";
+
   podCidr = "10.244.0.0/16";
   nodeCidrMaskSize = 24;
   serviceCidr = "10.96.0.0/12";
