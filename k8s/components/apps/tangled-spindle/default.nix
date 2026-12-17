@@ -4,7 +4,7 @@
 #   https://<cluster.tangledSpindle.host> -> the edge (apps/edge) ->
 #     Service tangled-spindle (cluster.tangledSpindle.serviceIP :80) ->
 #     Deployment tangled-spindle-mill :6555
-#   tangled-spindle-executor-<node> --websocket--> the Service, /mill
+#   tangled-spindle-executor-<node> --wss--> https://<host>/mill (the edge)
 #
 # Mill: unprivileged, any amd64 workload node; DID key, database (Litestream
 # to Garage), job placement. Executors: one privileged Deployment per node in
@@ -46,7 +46,9 @@ let
   executorLabel = "kvm";
 
   port = 6555;
-  millUrl = "ws://${name}.${namespace}.svc.${cluster.clusterDomain}/mill";
+  # Executors refuse plain ws:// to anything but loopback, so they reach the
+  # mill through the edge's TLS.
+  millUrl = "wss://${cluster.tangledSpindle.host}/mill";
 
   # Both roles.
   commonEnv = {
