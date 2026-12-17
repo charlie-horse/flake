@@ -159,6 +159,32 @@ in
     };
   };
 
+  # Garage S3 clusters (k8s/components/apps/garage/), namespace `garage`.
+  # Each cluster: its copy count and, per node, the fixed ClusterIP that the
+  # other nodes reach its RPC port at. A cluster's endpoint is the Service
+  # named after it. `replicationFactor` never changes once a cluster has
+  # started (docs/k8s/apps.md#garage).
+  garage = {
+    # Bulk data, at home.
+    garage = {
+      replicationFactor = 2;
+      nodes = {
+        r440 = "10.96.0.30";
+        m2mini = "10.96.0.31";
+      };
+    };
+    # Small data that also keeps a copy off-site.
+    garage-geo = {
+      replicationFactor = 3;
+      nodes = {
+        r440 = "10.96.0.32";
+        m2mini = "10.96.0.33";
+        nether = "10.96.0.34";
+        phoenix = "10.96.0.35";
+      };
+    };
+  };
+
   # Uptime Kuma (k8s/components/apps/uptime-kuma/), uptime monitor of
   # every service; logins are its own.
   uptimeKuma = {

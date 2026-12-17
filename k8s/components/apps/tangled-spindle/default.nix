@@ -26,8 +26,10 @@ let
   };
   millSecret = "tangled-spindle-secrets";
   executorSecret = "tangled-spindle-executors";
-  garage = (import ../atproto/atcr/settings.nix).garage;
-  garageHost = "${garage.name}.atproto.svc.${cluster.clusterDomain}";
+  garage = import ../garage/settings.nix;
+  # The Garage cluster with an off-site copy (cluster/definition.nix).
+  garageCluster = "garage-geo";
+  garageHost = garage.host garageCluster cluster.clusterDomain;
 
   # From .github/workflows/atproto-images.yml on main.
   digest = null;
@@ -73,7 +75,7 @@ let
     SPINDLE_SERVER_HYDRANT_DIR = "${millDir}/hydrant";
     SPINDLE_SERVER_LOG_DIR = "${millDir}/logs";
     LITESTREAM_BUCKET = "tangled-spindle";
-    LITESTREAM_ENDPOINT = "http://${garageHost}:${toString garage.s3Port}";
+    LITESTREAM_ENDPOINT = garage.endpoint garageCluster cluster.clusterDomain;
     LITESTREAM_REGION = garage.region;
   };
 

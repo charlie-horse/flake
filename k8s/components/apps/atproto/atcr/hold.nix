@@ -3,7 +3,7 @@
 #   https://<cluster.atcrHold.host> -> the edge
 #     (apps/edge) -> Service atcr-hold at the fixed ClusterIP
 #     cluster.atcrHold.serviceIP -> nginx sidecar :8081
-#       /atcr-blobs/...  -> Garage :3900 (S3, presigned URLs)
+#       /atcr-blobs/...  -> Garage (apps/garage; S3, presigned URLs)
 #       everything else  -> hold :8080
 #
 # The hold's S3 endpoint is that public URL, so the presigned URLs it hands
@@ -18,6 +18,7 @@
 }:
 let
   s = import ./settings.nix;
+  garage = import ../../garage/settings.nix;
   inherit (s) namespace;
   name = "atcr-hold";
   labels."app.kubernetes.io/name" = name;
@@ -37,7 +38,7 @@ let
     HOLD_REGISTRATION_ENABLE_BLUESKY_POSTS = "false";
     HOLD_REGISTRATION_PROFILE_DISPLAY_NAME = "neurosis hold";
     HOLD_DATABASE_PATH = "/var/lib/atcr-hold";
-    AWS_REGION = s.garage.region;
+    AWS_REGION = garage.region;
     S3_BUCKET = s.bucket;
     S3_ENDPOINT = publicUrl;
   };
@@ -72,7 +73,7 @@ let
         proxy_set_header Host $host;
 
         location /${s.bucket} {
-          proxy_pass http://${s.garage.name}.${namespace}.svc.cluster.local:${toString s.garage.s3Port};
+          proxy_pass ${garage.endpoint "garage" cluster.clusterDomain};
         }
         location / {
           proxy_set_header Upgrade $http_upgrade;
