@@ -73,7 +73,7 @@ let
         proxy_set_header Host $host;
 
         location /${s.bucket} {
-          proxy_pass ${garage.endpoint "garage" cluster.clusterDomain};
+          proxy_pass ${garage.endpoint cluster.clusterDomain};
         }
         location / {
           proxy_set_header Upgrade $http_upgrade;

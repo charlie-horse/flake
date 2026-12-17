@@ -1,15 +1,16 @@
-# Garage (S3 object store), namespace `garage`: the clusters in
-# cluster/definition.nix (`garage`), for every component that needs buckets.
+# Garage (S3 object store), namespace `garage`, for every component that
+# needs buckets. Nodes, zones and copies: `garage` in cluster/definition.nix.
 #
-#   Service <cluster> :3900 S3, path-style, on the cluster's non-edge nodes.
-#     Consumers read the endpoint from ./settings.nix.
-#   Deployment and Service <cluster>-<node>: one Garage per node; the
+#   Service garage :3900 S3, path-style, every node; a client is served by
+#     the Garage on its own node when there is one. Consumers read the
+#     endpoint from ./settings.nix.
+#   Deployment and Service garage-<node>: one Garage per node; the
 #     Service's fixed ClusterIP is that node's RPC address (:3901).
 #
-# Data in a node-local volume /var/lib/<cluster> on each node. Nodes join
-# and the layout (zones, capacity) is set by hand once; buckets and keys
-# live in Garage's metadata, one key per consumer.
-# Secret garage/garage-secrets (sops: rpc-secret-<cluster>).
+# Data in a node-local volume /var/lib/garage on each node. Nodes join and
+# the layout (zones, capacity) is set by hand once; buckets and keys live
+# in Garage's metadata, one key per consumer.
+# Secret garage/garage-secrets (sops: rpc-secret).
 # Operating it: docs/k8s/apps.md#garage
 {
   lib,
@@ -23,15 +24,11 @@ let
   secretName = "garage-secrets";
   edgeNodes = cluster.edge.nodes or [ ];
 
-  labelsOf = c: n: {
-    "app.kubernetes.io/name" = "garage";
-    "app.kubernetes.io/instance" = c;
-    "neuros.is/garage-node" = n;
-    # Edge nodes serve RPC only; S3 clients use the other nodes.
-    "neuros.is/garage-s3" = lib.boolToString (!lib.elem n edgeNodes);
-  };
+  spec = cluster.garage;
+  podLabels."app.kubernetes.io/name" = g.name;
+  labelsOf = n: podLabels // { "neuros.is/garage-node" = n; };
 
-  configOf = c: spec: ip: ''
+  configOf = ip: ''
     replication_factor = ${toString spec.replicationFactor}
     metadata_dir = "/var/lib/garage/meta"
     data_dir = "/var/lib/garage/data"
@@ -47,12 +44,12 @@ let
     api_bind_addr = "0.0.0.0:${toString g.adminPort}"
   '';
 
-  # One Garage of cluster `c` on node `n`, RPC at `ip`.
+  # The Garage on node `n`, RPC at `node.rpcIP`.
   member =
-    c: spec: n: ip:
+    n: node:
     let
-      name = "${c}-${n}";
-      labels = labelsOf c n;
+      name = "${g.name}-${n}";
+      labels = labelsOf n;
       edge = lib.elem n edgeNodes;
     in
     {
@@ -60,14 +57,14 @@ let
         (k8sLib.localVolume {
           inherit namespace name;
           node = n;
-          path = "/var/lib/${c}";
+          path = "/var/lib/garage";
           size = if edge then "30Gi" else "200Gi";
         })
       ];
 
       resources.core.v1.ConfigMap.${name} = {
         metadata = { inherit namespace labels; };
-        data."garage.toml" = configOf c spec ip;
+        data."garage.toml" = configOf node.rpcIP;
       };
 
       resources.apps.v1.Deployment.${name} = {
@@ -96,7 +93,7 @@ let
                       name = "GARAGE_RPC_SECRET";
                       valueFrom.secretKeyRef = {
                         name = secretName;
-                        key = "rpc-secret-${c}";
+                        key = "rpc-secret";
                       };
                     }
                   ];
@@ -168,7 +165,7 @@ let
       resources.core.v1.Service.${name} = {
         metadata = { inherit namespace labels; };
         spec = {
-          clusterIP = ip;
+          clusterIP = node.rpcIP;
           selector = labels;
           publishNotReadyAddresses = true;
           ports = [
@@ -182,38 +179,30 @@ let
       };
     };
 
-  # S3 Service of cluster `c`: its non-edge nodes.
-  s3Service = c: {
-    resources.core.v1.Service.${c} = {
-      metadata = {
-        inherit namespace;
-        labels."app.kubernetes.io/name" = "garage";
-      };
-      spec = {
-        selector = {
-          "app.kubernetes.io/name" = "garage";
-          "app.kubernetes.io/instance" = c;
-          "neuros.is/garage-s3" = "true";
-        };
-        ports = [
-          {
-            name = "s3";
-            port = g.s3Port;
-            targetPort = "s3";
-          }
-        ];
-      };
-    };
-  };
 in
 {
-  imports = lib.concatLists (
-    lib.mapAttrsToList (
-      c: spec: [ (s3Service c) ] ++ lib.mapAttrsToList (member c spec) spec.nodes
-    ) cluster.garage
-  );
+  imports = lib.mapAttrsToList member spec.nodes;
 
   validation.strict = true;
+
+  resources.core.v1.Service.${g.name} = {
+    metadata = {
+      inherit namespace;
+      labels = podLabels;
+    };
+    spec = {
+      selector = podLabels;
+      # The Garage on the client's node, else any.
+      trafficDistribution = "PreferSameNode";
+      ports = [
+        {
+          name = "s3";
+          port = g.s3Port;
+          targetPort = "s3";
+        }
+      ];
+    };
+  };
 
   # baseline: Garage runs as root.
   resources.core.v1.Namespace.${namespace}.metadata.labels = {

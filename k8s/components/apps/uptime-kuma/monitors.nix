@@ -60,15 +60,13 @@ in
 // lib.listToAttrs (
   map (host: lib.nameValuePair "public-${host}" (http "public" host "https://${host}/")) publicHosts
 )
-// lib.concatMapAttrs (
-  c: spec:
-  {
-    ${c} = port "cluster" "Garage ${c} (S3)" (garage.host c cluster.clusterDomain) garage.s3Port;
-  }
-  // lib.mapAttrs' (
-    n: ip: lib.nameValuePair "${c}-${n}" (port "cluster" "Garage ${c} on ${n} (RPC)" ip garage.rpcPort)
-  ) spec.nodes
-) cluster.garage
+// {
+  garage = port "cluster" "Garage (S3)" (garage.host cluster.clusterDomain) garage.s3Port;
+}
+// lib.mapAttrs' (
+  n: node:
+  lib.nameValuePair "garage-${n}" (port "cluster" "Garage on ${n} (RPC)" node.rpcIP garage.rpcPort)
+) cluster.garage.nodes
 // lib.mapAttrs' (
   n: v: lib.nameValuePair "svc-${n}" (http "cluster" "${n} (${v.serviceIP})" "http://${v.serviceIP}/")
 ) fixedServices
