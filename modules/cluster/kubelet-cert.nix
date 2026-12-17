@@ -29,7 +29,7 @@ let
     builtins.toJSON {
       node = cfg.name;
       server = config.services.kubernetes.apiserverAddress;
-      caFile = cfg.secret "ca.pem";
+      caFile = cfg.bundle "ca.pem";
       inherit dir;
       tokenFile = "${dir}/bootstrap-token";
       inherit (settings) namespace keySize;

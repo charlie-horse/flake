@@ -131,42 +131,21 @@ let
     })
   ];
 
-  # Public trust bundles (intermediate only, the anchor rule) from git.
-  bundle =
-    file: src: restart:
-    lib.nameValuePair "pki/${file}" {
-      file = src;
-      path = cfg.secret file;
-      owner = "root";
-      group = "root";
-      mode = "0644";
-      restartUnits = units restart;
-    };
+  # Public trust bundles (intermediate only, the anchor rule), linked into
+  # /etc/kubernetes/pki for people and tools. The units read them from the
+  # store (cfg.bundle), so a changed bundle restarts them.
   bundles = [
-    (bundle "ca.pem" ../../cluster/pki/k8s-ca.pem [
-      "kube-apiserver"
-      "kube-controller-manager"
-      "kube-scheduler"
-      "kubelet"
-      "kube-proxy"
-    ])
+    "ca.pem"
   ]
-  ++ lib.optional (hasEtcd || hasCP) (
-    bundle "etcd-ca.pem" ../../cluster/pki/etcd-ca.pem [
-      "etcd"
-      "kube-apiserver"
-    ]
-  )
-  ++ lib.optional hasCP (
-    bundle "front-proxy-ca.pem" ../../cluster/pki/front-proxy-ca.pem [ "kube-apiserver" ]
-  );
+  ++ lib.optional (hasEtcd || hasCP) "etcd-ca.pem"
+  ++ lib.optional hasCP "front-proxy-ca.pem";
 
   owners = lib.unique (map (s: s.value.owner) (leafSecrets ++ saSecrets));
 
   # Root-only break-glass (works without authentik); file paths only, nothing secret in the store.
   adminKubeconfig = config.services.kubernetes.lib.mkKubeConfig "cluster-admin" {
     server = config.services.kubernetes.apiserverAddress;
-    caFile = cfg.secret "ca.pem";
+    caFile = cfg.bundle "ca.pem";
     certFile = (cfg.leaf "admin").cert;
     keyFile = (cfg.leaf "admin").key;
   };
@@ -192,13 +171,17 @@ in
     }) owners;
 
     sops.secrets = lib.listToAttrs (leafSecrets ++ saSecrets);
-    sops.templates = lib.listToAttrs bundles;
-
-    environment.etc."kubernetes/admin.kubeconfig" = lib.mkIf (lib.elem "admin" leaves) {
-      source = adminKubeconfig;
-      mode = "0600";
-      user = "root";
-      group = "root";
-    };
+    environment.etc =
+      lib.listToAttrs (
+        map (f: lib.nameValuePair "kubernetes/pki/${f}" { source = cfg.bundle f; }) bundles
+      )
+      // {
+        "kubernetes/admin.kubeconfig" = lib.mkIf (lib.elem "admin" leaves) {
+          source = adminKubeconfig;
+          mode = "0600";
+          user = "root";
+          group = "root";
+        };
+      };
   };
 }
