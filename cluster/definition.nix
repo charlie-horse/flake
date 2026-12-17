@@ -390,11 +390,28 @@ in
       certs = "bootstrap";
     };
 
+    # An edge node that is also an etcd member and a control plane. Joining
+    # etcd: docs/cluster.md#adding-or-removing-an-etcd-member.
     ash = edgeNode // {
       tailnetIP = "100.103.73.68";
       sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIChOIYdBfY3uvFnQoQg++emadnDU4MStFd+EXJTXWYm+";
-      # Requests its own kubelet and kube-proxy certs (docs/pki.md#kubelet-bootstrap).
-      certs = "bootstrap";
+      roles = [
+        "etcd"
+        "controlPlane"
+        "worker"
+      ];
+      # 2 vCPU and 8 GB of RAM; etcd and the control plane run on the host.
+      kubeletConfig = edgeNode.kubeletConfig // {
+        systemReserved = {
+          cpu = "500m";
+          memory = "2Gi";
+        };
+        kubeReserved = {
+          cpu = "200m";
+          memory = "512Mi";
+        };
+      };
+      rollout.stage = "none";
     };
   };
 }
