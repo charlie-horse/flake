@@ -144,8 +144,8 @@ After the merge, in this order:
 ### Flake checks from main
 
 r440 builds every flake check of `main` every 10 minutes
-(`flake-checks.service` and its timer), keeps the outputs and pushes them
-to niks3, so CI and the nodes download them.
+(`flake-checks.service` and its timer), keeps every output of each check
+and pushes them to niks3, so CI and the nodes download them.
 
 - Status: `systemctl status flake-checks`; log:
   `journalctl -u flake-checks`. A failed push logs `niks3 push failed`

@@ -55,9 +55,11 @@ in
       Nice = 10;
       IOSchedulingClass = "idle";
     };
-    # Skips a commit it already built. Builds every check, keeps going past
-    # failures, swaps the new roots in place of the old ones, then pushes
-    # what they point to (niks3 pushes each closure).
+    # Skips a commit it already built. Builds every output of every check
+    # (`^*`: `nix flake check` needs all outputs, e.g. a Python package's
+    # `dist`), keeps going past failures, swaps the new roots in place of
+    # the old ones, then pushes what they point to (niks3 pushes each
+    # closure).
     script = ''
       set -euo pipefail
       rev=$(git ls-remote "https://github.com/${repo}" refs/heads/main | cut -f1)
@@ -71,7 +73,7 @@ in
       mkdir new
       status=0
       for a in "''${attrs[@]}"; do
-        nix build --out-link "new/$a" "$checks.$a" || status=1
+        nix build --out-link "new/$a" "$checks.$a^*" || status=1
       done
       rm -rf roots
       mv new roots
