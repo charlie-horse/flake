@@ -204,11 +204,7 @@ in
           assertion = missing == [ ];
           message = "cluster/definition.nix: set ${lib.concatStringsSep ", " missing} (null is a placeholder).";
         }
-      ]
-      ++ lib.mapAttrsToList (n: v: {
-        assertion = v ? lanIP || !(lib.elem "etcd" v.roles || lib.elem "controlPlane" v.roles);
-        message = "cluster/definition.nix: ${n} has no lanIP, so it can only be a worker (keepalived and etcd peer over the LAN).";
-      }) cluster.nodes;
+      ];
     }
 
     (lib.mkIf cfg.enable {

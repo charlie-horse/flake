@@ -71,13 +71,44 @@ joins in two PRs:
 
 Rules:
 
-- A node with no `lanIP` has no LAN: it can only be a worker (eval
-  fails otherwise), its INTERNAL-IP is its tailnet IP, and it reaches the
-  API by the Tailscale Service, never the VIP. It needs the pod network on
+- A node with no `lanIP` has no LAN: its INTERNAL-IP is its tailnet IP,
+  it reaches the API by the Tailscale Service, never the VIP, and it takes
+  no part in keepalived. As a control plane, it serves the API on the
+  tailnet only. It needs the pod network on
   the tailnet ([below](#changing-the-pod-network-transport)) and the
   tailnet policy in [Tailscale](#tailscale-service-for-the-api-svckube-api).
 - A node without `nixBuilder` takes no part in remote builds
   ([build-cache.md](build-cache.md#remote-builds)).
+
+### Adding or removing an etcd member
+
+etcd changes membership one member at a time, and the cluster keeps a
+majority of voters up throughout. Run `$E` from the
+[health check](#etcd-health-check-any-member-in-bash) on a current member.
+
+**Add** (`<node>` has certs for the `etcd` role):
+
+1. `$E member add <node> --peer-urls=https://<node>:2380 --learner`.
+   A **learner** copies the data but does not vote yet.
+2. Give the node the `etcd` role with `rollout.stage = "etcd"`. PR,
+   merge, switch the node. Its etcd starts with
+   `etcdInitialClusterState = "existing"` and joins.
+3. `$E member list -w table` shows it started as a learner. When
+   `$E endpoint status --cluster -w table` shows its raft index equal to
+   the others', run `$E member promote <member id>`.
+4. Raise its `rollout.stage` as needed. PR, merge, switch.
+
+**Remove:**
+
+1. If the node is the leader (`endpoint status`), run
+   `$E move-leader <id of another member>`.
+2. `$E member remove <member id>`.
+3. Take `etcd` (and `controlPlane`) out of its roles. PR, merge, switch
+   it. Then move its data dir aside:
+   `sudo mv /var/lib/etcd /var/lib/etcd.removed`.
+
+Rule: to replace a member, add the new one first, then remove the old one
+right after the promote.
 
 ## Changing the pod network transport
 
