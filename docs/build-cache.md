@@ -24,7 +24,7 @@ Any user that may use Nix on a node gets this, admin included; no sudo.
   the cap fails with an OOM kill; retry it.
 - The build user `nixremote` must stay in `trusted-users` on every node.
 - A node with its own `nix.settings.allowed-users` list adds `nixremote`
-  to it (`hosts/m2mini/nix.nix`).
+  and `niks3-auto-upload` to it (`hosts/m2mini/nix.nix`).
 - **Build only on this node:** add `--option builders ''` to the build
   command.
 - **Check a builder** from another node:
@@ -154,8 +154,8 @@ After the merge, in this order:
 
 Every 10 minutes r440 builds the flake outputs of `main` that
 `hosts/r440/flake-outputs.nix` lists (`flake-checks.service` and its
-timer), keeps every output of each and pushes them to niks3, so CI and
-the hosts download them. `skip` in `hosts/r440/flake-checks.nix` leaves
+timer), keeps every output of each and pushes each one to niks3 as soon
+as it is built, checks first, so CI and the hosts download them. `skip` in `hosts/r440/flake-checks.nix` leaves
 paths out. aarch64 outputs build on m2mini.
 
 - Status: `systemctl status flake-checks`; log:

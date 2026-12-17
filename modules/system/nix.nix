@@ -23,10 +23,12 @@ in
       "root"
       "admin"
     ];
+    # Plus the cache upload's user (custom.nixCache.push).
     allowed-users = [
       "root"
       "admin"
       user.name
+      "niks3-auto-upload"
     ];
   };
   system.stateVersion = "23.05";
