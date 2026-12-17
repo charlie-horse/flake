@@ -10,7 +10,8 @@
 # Data in a node-local volume /var/lib/garage on each node. Nodes join and
 # the layout (zones, capacity) is set by hand once; buckets and keys live
 # in Garage's metadata, one key per consumer.
-# Secret garage/garage-secrets (sops: rpc-secret).
+# Secrets (sops): garage/garage-secrets (rpc-secret), garage/garage-admin
+# (admin-token: bearer token of the admin API, :3903).
 # Operating it: docs/k8s/apps.md#garage
 {
   lib,
@@ -94,6 +95,13 @@ let
                       valueFrom.secretKeyRef = {
                         name = secretName;
                         key = "rpc-secret";
+                      };
+                    }
+                    {
+                      name = "GARAGE_ADMIN_TOKEN";
+                      valueFrom.secretKeyRef = {
+                        name = "garage-admin";
+                        key = "admin-token";
                       };
                     }
                   ];

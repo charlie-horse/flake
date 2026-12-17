@@ -403,15 +403,25 @@ $g bucket allow --read --write <bucket> --key <consumer>
 ```
 
 Put the key in the consumer's sops Secret ([secrets.md](secrets.md#adding-one)).
-To give Garage a key that already exists in a Secret, import it instead
-of creating one, without printing it:
+
+To give Garage a key that already exists in a Secret, import it through
+the admin API (HTTP on port 3903, bearer token in `garage/garage-admin`),
+so the secret is never printed or put on a command line:
 
 ```sh
+kubectl -n garage port-forward deploy/garage-r440 3903 &
 kubectl -n <ns> get secret <secret> -o json \
-  | jq -r '.data | (.S3_ACCESS_KEY_ID|@base64d) + " " + (.S3_SECRET_ACCESS_KEY|@base64d)' \
-  | kubectl -n garage exec -i deploy/garage-r440 -- sh -c \
-      'read id sk; /garage key import --yes -n <consumer> "$id" "$sk"'
+  | jq --arg name <consumer> '{name: $name,
+      accessKeyId: (.data.S3_ACCESS_KEY_ID|@base64d),
+      secretAccessKey: (.data.S3_SECRET_ACCESS_KEY|@base64d)}' \
+  | curl -sSf --data @- -H 'Content-Type: application/json' \
+      -H @<(kubectl -n garage get secret garage-admin -o json \
+        | jq -r '"Authorization: Bearer " + (.data["admin-token"]|@base64d)') \
+      http://localhost:3903/v2/ImportKey >/dev/null
+kill %1
 ```
+
+Then allow the key on its buckets with `$g bucket allow`.
 
 ### Adding a node
 
