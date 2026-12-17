@@ -11,14 +11,16 @@ let
       # each set of weights gets its own copy.
       hf ? "${dir}/Qwen4-35B-A3B-hf",
       mtp ? null,
+      # A DFlash2 draft folder; it replaces MTP.
+      dflash ? null,
     }:
     {
       inherit path;
       gguf = true;
       # vLLM picks KV blocks of 2112 tokens for this model with the NVFP4
-      # KV cache (its startup log: "kv lcm block sizes"); the chunk must be
-      # a multiple of that.
-      lmcacheChunkSize = 2112;
+      # KV cache, 2240 with a DFlash2 draft (its startup log: "kv lcm block
+      # sizes"); the chunk must be a multiple of that.
+      lmcacheChunkSize = if dflash == null then 2112 else 2240;
       asyncScheduling = true;
       maxModelLen = 1048576;
       # Leaves room for bge-m3 on GPU 1 (../llama-cpp.nix).
@@ -43,11 +45,34 @@ let
         ''{"indexer_kv_dtype":"nvfp4"}''
         "--speculative-config"
         (builtins.toJSON (
-          {
-            method = "mtp";
-            num_speculative_tokens = 1;
-          }
-          // (if mtp == null then { } else { model = mtp; })
+          if dflash != null then
+            {
+              method = "dflash";
+              model = dflash;
+              num_speculative_tokens = 7;
+              # 7 draft tokens for one request, 3 when several run at once.
+              num_speculative_tokens_per_batch_size = [
+                [
+                  1
+                  1
+                  7
+                ]
+                [
+                  2
+                  8
+                  3
+                ]
+              ];
+              # The draft's own cache stays fp16 next to the NVFP4 one.
+              kv_cache_dtype = "auto";
+              draft_sample_method = "probabilistic";
+            }
+          else
+            {
+              method = "mtp";
+              num_speculative_tokens = 1;
+            }
+            // (if mtp == null then { } else { model = mtp; })
         ))
         "--reasoning-parser"
         "qwen3"
@@ -106,7 +131,8 @@ in
     # Qwen4-35B-A3B GGUF builds with their vision tower (an mmproj-*.gguf
     # found next to the model file), served through vllm-sm70's GGUF plugin.
     # The HF dir holds the tokenizer and config. `mtp` is a separate MTP
-    # draft file, for builds that ship it outside the model file.
+    # draft file, for builds that ship it outside the model file. `dflash`
+    # is a DFlash2 draft folder (vllm-sm70 docs/nix.md), used instead of MTP.
     # Weights are placed by hand: docs/hosts/c4130-vllm.md#running-a-custom-model.
     # The module adds --dtype half, TP2, --enable-prefix-caching and
     # --enable-auto-tool-choice.
@@ -118,6 +144,8 @@ in
       path = "${uncensored}/Qwen4-35B-A3B-Q4_K_M.gguf";
       hf = "${uncensored}/hf";
       mtp = "${uncensored}/mtp-Qwen4-35B-A3B-Q8_0.gguf";
+      # RadixArk/Qwen4-35B-A3B-Dflash2 at 162f0a55c9d0649a91eaf7d4514df15f6c5c95c8.
+      dflash = "${dir}/Qwen4-35B-A3B-Dflash2";
     };
   };
 
