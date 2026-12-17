@@ -9,11 +9,14 @@ Kubernetes resources Flux (the in-cluster deploy tool) applies (`k8s/`).
 ## Access
 
 - SSH to the hosts only when the user has allowed it for the task.
+- **Cloud secrets** (Tailscale auth key, sudo password, YubiKey PIN) are
+  environment variables of the cloud environment. Find their names with
+  `env | cut -d= -f1`; never print the values.
 - **Tailscale in a cloud session.** Download the static
   `tailscale_<ver>_amd64.tgz` from pkgs.tailscale.com (piping the install
   script into `sh` is blocked). Run in the background
   `tailscaled --tun=userspace-networking --statedir=/var/lib/tailscale --socket=/var/run/tailscale/tailscaled.sock`,
-  then `tailscale up --authkey="$TAIL_AUTH_KEY" --hostname=flake-cloud --accept-routes`.
+  then `tailscale up --authkey="$<auth key variable>" --hostname=flake-cloud --accept-routes`.
   If `tailscale status` shows no peers, run `up` again.
 - **SSH** (Tailscale SSH; the tailnet policy permits `admin`): install
   `openssh-client`, then
@@ -27,10 +30,10 @@ Kubernetes resources Flux (the in-cluster deploy tool) applies (`k8s/`).
   (YubiKey 19830800) from a forwarded agent; by LAN IP when Tailscale is
   down (`ssh -A admin@10.0.0.95`). Client setup: [docs/auth.md](docs/auth.md).
 - **sudo:** the cloud session may use sudo on the hosts. Double-check every
-  sudo command before running it. The sudo password is in `$SUDO_PASSWORD`
-  and the YubiKey PIN in `$YK_PIN`; pass them on stdin (`sudo -S`), never in
-  argv or output. Only if those variables are unavailable or auto mode denies
-  the run, give the user a copy-paste block to run as `admin`.
+  sudo command before running it. Pass the sudo password and YubiKey PIN on
+  stdin (`sudo -S`), never in argv or output. Only if those variables are
+  unavailable or auto mode denies the run, give the user a copy-paste block
+  to run as `admin`.
 - Every file and folder in `/etc/nixos` stays owned by `admin:users`: run git
   and builds there as admin, never as root. Never edit files or run
   `nix flake update` there.
@@ -45,8 +48,13 @@ Kubernetes resources Flux (the in-cluster deploy tool) applies (`k8s/`).
 ## Checks
 
 - `nix flake check` is the single source of truth for whether the flake is
-  good to commit. Run it before every commit; `.githooks/pre-commit` does
-  (enable once per clone: `git config core.hooksPath .githooks`).
+  good to merge. On a workstation or host, run it before every commit;
+  `.githooks/pre-commit` does (enable once per clone:
+  `git config core.hooksPath .githooks`).
+- In a cloud session, don't run `nix flake check`: it can't fetch the flake
+  inputs there. Commit with `git commit --no-verify` and rely on CI's
+  `nix flake check`, which runs on pull requests to `main`. Merge only
+  after it passes.
 - Add any new check as a flake check in `parts/checks.nix`, never as a CI
   step. CI only runs `nix flake check`.
 - Server configs must not use import-from-derivation (IFD); nothing
