@@ -200,22 +200,31 @@ the authentik group `k8s-automation` get the built-in `view` role plus
 3. Give the client the user name and app password as the environment
    variables `K8S_AUTOMATION_USER` and `K8S_AUTOMATION_TOKEN`, never in a
    file in git.
-4. On the client, add a user whose token comes from authentik's
-   client-credentials grant (a login with no browser):
+4. On the client, with `curl` and `jq` installed, save a script that
+   fetches a token with authentik's client-credentials grant (a login
+   with no browser), and add a kubectl user that runs it:
 
 ```sh
+mkdir -p ~/.kube
+cat > ~/.kube/neurosis-automation-token <<'EOF'
+t=$(curl -fsS https://auth.neuros.is/application/o/token/ \
+  -d grant_type=client_credentials -d client_id=kubernetes \
+  -d scope="openid profile" \
+  --data-urlencode username="$K8S_AUTOMATION_USER" \
+  --data-urlencode password="$K8S_AUTOMATION_TOKEN" | jq -r .id_token)
+printf '{"apiVersion":"client.authentication.k8s.io/v1","kind":"ExecCredential","status":{"token":"%s"}}' "$t"
+EOF
 kubectl config set-credentials neurosis-automation \
   --exec-api-version=client.authentication.k8s.io/v1 \
   --exec-interactive-mode=Never \
-  --exec-command=sh --exec-arg=-c --exec-arg='
-    t=$(curl -fsS https://auth.neuros.is/application/o/token/ \
-      -d grant_type=client_credentials -d client_id=kubernetes \
-      -d scope="openid profile" \
-      --data-urlencode username="$K8S_AUTOMATION_USER" \
-      --data-urlencode password="$K8S_AUTOMATION_TOKEN" | jq -r .id_token)
-    printf "{\"apiVersion\":\"client.authentication.k8s.io/v1\",\"kind\":\"ExecCredential\",\"status\":{\"token\":\"%s\"}}" "$t"'
+  --exec-command=sh --exec-arg="$HOME/.kube/neurosis-automation-token"
 kubectl --user=neurosis-automation auth whoami   # oidc:<account>, groups oidc:k8s-automation
 ```
+
+Keep the script in a file and pass its path as an `--exec-arg`:
+`--exec-arg` splits its value at commas and newlines, and kubectl rewrites
+an `--exec-command` path inside `~/.kube` to a bare name it looks up in
+`PATH`.
 
 Request the token from `https://auth.neuros.is`: authentik puts the
 request's host name in the token's issuer, and the apiserver accepts only
