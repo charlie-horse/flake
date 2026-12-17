@@ -43,7 +43,8 @@ at it.
 | `FLUX_WEBHOOK_TOKEN`, `FLUX_WEBHOOK_URL`, `NIX_CACHE_NETRC` | GitHub Actions secrets | by hand ([ci.md](ci.md)) |
 | Cloudflare API token `cert-manager/cloudflare-api-token` (Zone DNS Edit + Zone Read, zone `neuros.is` only; ACME issuers) | `k8s/secrets/cert-manager/cloudflare-api-token.sops.yaml` | before it expires: new token, `sops` the file, PR, merge, revoke the old one ([k8s/apps.md](k8s/apps.md#the-cloudflare-api-token)) |
 | ACME account keys `cert-manager/letsencrypt-{staging,production}-account` | Kubernetes Secrets only, made by cert-manager | never; lost, cert-manager registers a new account |
-| Tangled spindle `tangled-spindle/tangled-spindle-secrets`: signing key `spindle-key` (EC P-256; its DID document) and the Garage key `LITESTREAM_ACCESS_KEY_ID`/`LITESTREAM_SECRET_ACCESS_KEY` | `k8s/secrets/tangled-spindle/tangled-spindle-secrets.sops.yaml` | `spindle-key`: never once it has served. Garage key: new key on the bucket, `sops` the file, PR, merge ([k8s/apps.md](k8s/apps.md#tangled-spindle)) |
+| Tangled spindle mill `tangled-spindle/tangled-spindle-secrets`: signing key `spindle-key` (EC P-256; its DID document) and the mill's Garage key `S3_ACCESS_KEY_ID`/`S3_SECRET_ACCESS_KEY` | `k8s/secrets/tangled-spindle/tangled-spindle-secrets.sops.yaml` | `spindle-key`: never once it has served. Garage key: new key on both buckets, `sops` the file, PR, merge ([k8s/apps.md](k8s/apps.md#tangled-spindle)) |
+| Tangled spindle executors `tangled-spindle/tangled-spindle-executors`: one mill token `token-<node>` per executor and the executors' Garage key `S3_ACCESS_KEY_ID`/`S3_SECRET_ACCESS_KEY` | `k8s/secrets/tangled-spindle/tangled-spindle-executors.sops.yaml` | token: new token on the mill, `sops` the file, PR, merge ([k8s/apps.md](k8s/apps.md#adding-an-executor)) |
 | Binary cache: signing key, htpasswd, client netrc | `secrets/r440.yaml` (`harmonia-signing-key`, `nix-cache-htpasswd`), `secrets/<host>.yaml` (`nix-cache-netrc`) | [build-cache.md](build-cache.md) |
 | Remote-build SSH key `nixremote` (shared by the cluster nodes) | `nix-builder-ssh-key` in `secrets/nix-builders.yaml`; public half `nixBuilders.publicKey` in `cluster/definition.nix` | [build-cache.md](build-cache.md#remote-builds) |
 | Tailscale auth key (reinstall only) | `/var/lib/tailscale/authkey` (root, 0600) on the new server; delete after enrolment | admin console: pre-approved, non-ephemeral, tagged `tag:node` ([cluster.md](cluster.md#tailscale)) |
@@ -53,9 +54,7 @@ at it.
 | sops admin identities | admin YubiKey, PIV slot 82 (`admin_yubikey`); offline passphrase-protected backup age key (`admin_backup`). The same YubiKey holds FIDO2 `ssh:admin` and the root CA key ([pki.md](pki.md#yubikey-root-ca)). PINs are never in git | never `ykman piv reset` it. `age-plugin-yubikey --generate`, `age-keygen \| age -p`, `ssh-keygen -t ed25519-sk -O resident` |
 | YubiKey PIV PUK | `yubikey-19830800-piv-puk` in `secrets/admin.yaml` (admin keys only) | unblocks the PIV PIN after 3 wrong tries; while the PIN is blocked, read `admin.yaml` with `admin_backup` |
 | Desktop YubiKey files | `pam-yubikeys` in `secrets/famine.yaml` | made at Famine with the YubiKey ([hosts/famine.md](hosts/famine.md)) |
-| Pestilence Transmission `rpc-password` | **plaintext in git**, `hosts/Pestilence/servarr.nix` | rotate and move to sops before restoring the host |
 | `TAIL_AUTH_KEY`, `SUDO_PASSWORD`, `YK_PIN` | env vars of the Claude Code cloud environment ([CLAUDE.md](../CLAUDE.md#access)) | environment settings |
 
-No plaintext secret goes into git, the Nix store or a command line (the
-Pestilence `rpc-password` is the one exception); in git secrets exist only
-sops-encrypted.
+No plaintext secret goes into git, the Nix store or a command line; in git
+secrets exist only sops-encrypted.

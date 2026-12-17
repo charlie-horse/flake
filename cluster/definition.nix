@@ -122,6 +122,10 @@ in
   # Tangled spindle (CI runner of the knot), namespace `tangled-spindle`
   # (k8s/components/apps/tangled-spindle/). The hostname is the spindle's
   # identity (did:web:<host>), and repositories name it: never change it.
+  # Operator contact address of the Tangled knot and spindle, published by
+  # their describeKnot / describeSpindle endpoints.
+  tangledContactEmail = "tangled@neuros.is";
+
   tangledSpindle = {
     host = "spindle.neuros.is";
     serviceIP = "10.96.0.26";

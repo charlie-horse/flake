@@ -2,13 +2,15 @@
 # `nixos` microVM image of the `tangled` flake input, plus the tools its
 # microVM engine runs (QEMU, slirp4netns, ip, mount, unshare, mkfs.ext4).
 #
-# The entrypoint restores the SQLite database from its Litestream replica
-# (an S3 bucket), then runs the spindle under `litestream replicate`, which
-# streams every change back to the bucket and forwards SIGTERM to the
-# spindle. A missing replica means a first start; an unreachable bucket
-# makes restore retry and the pod wait, so it never starts empty over
-# existing state. Settings: env vars of the pod
-# (k8s/components/apps/tangled-spindle).
+# One image for both roles (SPINDLE_ROLE). The entrypoint first points the
+# artifact store's S3 client at the IP of SPINDLE_S3_HOST: with an IP
+# endpoint the AWS SDK uses path-style URLs, which Garage needs. A mill
+# then restores its SQLite database from its Litestream replica (an S3
+# bucket) and runs under `litestream replicate`, which streams every change
+# back and forwards SIGTERM. A missing replica means a first start; an
+# unreachable bucket makes restore retry, so it never starts empty over
+# existing state. An executor runs the spindle directly. Settings: env vars
+# of the pods (k8s/components/apps/tangled-spindle).
 { pkgs, tangled }:
 let
   inherit (pkgs) lib;
@@ -31,8 +33,21 @@ let
 
   entrypoint = pkgs.writeShellApplication {
     name = "spindle-entrypoint";
-    runtimeInputs = [ pkgs.litestream ];
+    runtimeInputs = [
+      pkgs.litestream
+      pkgs.getent
+      pkgs.gawk
+      tangled.spindle
+    ];
     text = ''
+      until ip=$(getent ahostsv4 "$SPINDLE_S3_HOST" | awk 'NR == 1 { print $1 }') && [ -n "$ip" ]; do
+        echo "waiting for $SPINDLE_S3_HOST to resolve" >&2
+        sleep 5
+      done
+      export AWS_ENDPOINT_URL_S3="http://$ip:$SPINDLE_S3_PORT"
+      if [ "$SPINDLE_ROLE" = executor ]; then
+        exec spindle
+      fi
       litestream restore -config ${litestreamConfig} \
         -if-replica-exists -if-db-not-exists "$SPINDLE_SERVER_DB_PATH"
       exec litestream replicate -config ${litestreamConfig} -exec spindle

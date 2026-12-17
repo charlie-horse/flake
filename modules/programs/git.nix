@@ -37,7 +37,7 @@ let
   userConfig = {
     user = {
       name = "Charlie Syvertsen";
-      email = "charliesyvertsen06@icloud.com";
+      email = "65796789+charlie-horse@users.noreply.github.com";
     }
     # Sign with the ssh:admin key from the agent (gpg.format = ssh above;
     # `key::` = a literal public key, no key file needed).
