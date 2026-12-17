@@ -180,14 +180,6 @@ in
         zone = "home";
         rpcIP = "10.96.0.31";
       };
-      nether = {
-        zone = "nether";
-        rpcIP = "10.96.0.32";
-      };
-      phoenix = {
-        zone = "phoenix";
-        rpcIP = "10.96.0.33";
-      };
       ash = {
         zone = "ash";
         rpcIP = "10.96.0.34";
