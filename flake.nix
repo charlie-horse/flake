@@ -34,7 +34,7 @@
     # vLLM for V100 GPUs (packages + nixosModules.vllm/lmcache).
     # Must not follow `nixpkgs`: vllm-sm70 builds with its own pinned nixpkgs.
     # Tracks the gated branch `latest` or a pinned rev. docs/hosts/c4130-vllm.md.
-    vllm-sm70.url = "github:charlie-horse/vllm-sm70/b64869e8e27623e4d139bbff8878030e205df9e5";
+    vllm-sm70.url = "github:charlie-horse/vllm-sm70/711a198ff327d1b1dd0080420974b64e3379bd43";
 
     # m2mini's Asahi (Apple Silicon) support, pinned to a rev.
     apple-silicon-m2mini.url = "github:nix-community/nixos-apple-silicon/57a14ae9be0eaf7bf66e95490ed2d7c6f4bd4c9e";
