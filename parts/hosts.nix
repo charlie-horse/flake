@@ -27,7 +27,6 @@ in
 
   flake.nixosConfigurations = lib.merge [
     (lib.system.x86_64-linux.mkHost ../hosts/Famine)
-    # hosts/Pestilence is not an output (neither built nor checked).
 
     # Servers: only the host dir + modules/cluster + modules/server (no
     # desktop or home-manager; sops-nix and the admin account come through

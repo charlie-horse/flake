@@ -42,7 +42,7 @@
               nativeBuildInputs = [ pkgs.nixfmt ];
               src = fs.toSource {
                 inherit root;
-                fileset = fs.difference (fs.fileFilter (f: f.hasExt "nix") root) ../hosts/Pestilence/servarr.nix;
+                fileset = fs.fileFilter (f: f.hasExt "nix") root;
               };
             }
             ''
