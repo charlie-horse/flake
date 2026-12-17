@@ -86,5 +86,4 @@ On `main` it pushes each ATProto service image whose Nix store path has
 no `nix-<store hash>` tag in GHCR yet, one job per image, and writes each
 digest to the job summary. An unchanged image is not rebuilt or pushed.
 Pin the digests as in [k8s/apps.md](k8s/apps.md#atproto-services). The
-GHCR packages must stay
-public (the kubelets pull without credentials).
+GHCR packages must stay public (the kubelets pull without credentials).
