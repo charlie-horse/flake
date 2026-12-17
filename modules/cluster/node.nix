@@ -26,7 +26,7 @@ let
     ;
   cfg = config.clusterNode;
   node = cfg.node;
-  secret = cfg.secret;
+  bundle = cfg.bundle;
   kubelet = cfg.leaf "kubelet";
   kubeProxy = cfg.leaf "kube-proxy";
   isContainerd = node.cri == "containerd";
@@ -80,14 +80,14 @@ in
         nodeIp = node.lanIP or node.tailnetIP;
         clusterDns = [ cluster.dnsServiceIP ];
         clusterDomain = cluster.clusterDomain;
-        clientCaFile = secret "ca.pem";
+        clientCaFile = bundle "ca.pem";
         # Serving cert (apiserver -> kubelet) and client cert (kubelet ->
         # apiserver, CN system:node:<name>, O system:nodes) are one leaf.
         tlsCertFile = kubelet.cert;
         tlsKeyFile = kubelet.key;
         kubeconfig = {
           server = config.services.kubernetes.apiserverAddress;
-          caFile = secret "ca.pem";
+          caFile = bundle "ca.pem";
           certFile = kubelet.cert;
           keyFile = kubelet.key;
         };
@@ -106,7 +106,7 @@ in
         hostname = cfg.name;
         kubeconfig = {
           server = config.services.kubernetes.apiserverAddress;
-          caFile = secret "ca.pem";
+          caFile = bundle "ca.pem";
           certFile = kubeProxy.cert;
           keyFile = kubeProxy.key;
         };

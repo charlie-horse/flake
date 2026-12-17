@@ -25,7 +25,7 @@ let
   );
   server = cfg.leaf "etcd-server";
   peer = cfg.leaf "etcd-peer";
-  ca = cfg.secret "etcd-ca.pem";
+  ca = cfg.bundle "etcd-ca.pem";
 in
 {
   config = lib.mkIf (cfg.enable && lib.elem "etcd" cfg.activeRoles) {

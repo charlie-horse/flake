@@ -16,6 +16,7 @@ let
   port = toString cluster.apiserverPort;
   local = "https://127.0.0.1:${port}";
   secret = cfg.secret;
+  bundle = cfg.bundle;
   leaf = cfg.leaf;
 
   # Any node with certs = "bootstrap" turns on bootstrap tokens.
@@ -30,7 +31,7 @@ let
     name: component:
     k8s.lib.mkKubeConfig name {
       server = local;
-      caFile = secret "ca.pem";
+      caFile = bundle "ca.pem";
       certFile = (leaf component).cert;
       keyFile = (leaf component).key;
     };
@@ -179,14 +180,14 @@ in
       preferredAddressTypes = "InternalIP,Hostname,InternalDNS,ExternalDNS";
       runtimeConfig = "api/all=true";
 
-      clientCaFile = secret "ca.pem";
+      clientCaFile = bundle "ca.pem";
       tlsCertFile = (leaf "apiserver").cert;
       tlsKeyFile = (leaf "apiserver").key;
 
       serviceAccountKeyFile = secret "sa.pub";
       serviceAccountSigningKeyFile = secret "sa.key";
 
-      kubeletClientCaFile = secret "ca.pem";
+      kubeletClientCaFile = bundle "ca.pem";
       kubeletClientCertFile = (leaf "apiserver-kubelet-client").cert;
       kubeletClientKeyFile = (leaf "apiserver-kubelet-client").key;
 
@@ -195,7 +196,7 @@ in
 
       etcd = {
         servers = etcdServers;
-        caFile = secret "etcd-ca.pem";
+        caFile = bundle "etcd-ca.pem";
         certFile = (leaf "etcd-client-apiserver").cert;
         keyFile = (leaf "etcd-client-apiserver").key;
       };
@@ -203,7 +204,7 @@ in
       extraOpts = lib.concatStringsSep " " (
         [
           # Aggregation layer (metrics-server etc.): front-proxy CA + headers.
-          "--requestheader-client-ca-file=${secret "front-proxy-ca.pem"}"
+          "--requestheader-client-ca-file=${bundle "front-proxy-ca.pem"}"
           "--requestheader-allowed-names=front-proxy-client"
           "--requestheader-username-headers=X-Remote-User"
           "--requestheader-group-headers=X-Remote-Group"
@@ -225,11 +226,11 @@ in
       bindAddress = "127.0.0.1";
       allocateNodeCIDRs = true;
       clusterCidr = cluster.podCidr;
-      rootCaFile = secret "ca.pem";
+      rootCaFile = bundle "ca.pem";
       serviceAccountKeyFile = secret "sa.key";
       kubeconfig = {
         server = local;
-        caFile = secret "ca.pem";
+        caFile = bundle "ca.pem";
         certFile = (leaf "controller-manager").cert;
         keyFile = (leaf "controller-manager").key;
       };
@@ -255,7 +256,7 @@ in
       address = "127.0.0.1";
       kubeconfig = {
         server = local;
-        caFile = secret "ca.pem";
+        caFile = bundle "ca.pem";
         certFile = (leaf "scheduler").cert;
         keyFile = (leaf "scheduler").key;
       };

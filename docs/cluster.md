@@ -32,7 +32,7 @@ etcd is the database that stores the cluster state; each node with the
 ```sh
 D=/run/secrets/pki; n=$(hostname); C=$D/etcd-server-$n
 E="sudo etcdctl --endpoints=https://$n:2379 \
-   --cacert=$D/etcd-ca.pem --cert=$C.pem --key=$C-key.pem"
+   --cacert=/etc/kubernetes/pki/etcd-ca.pem --cert=$C.pem --key=$C-key.pem"
 $E endpoint health --cluster -w table     # every member true
 $E endpoint status --cluster -w table     # 1 leader, raft index moving
 $E member list -w table                   # the etcd nodes of cluster/definition.nix
