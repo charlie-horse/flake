@@ -9,5 +9,6 @@
     ./containers.nix
     ./memory.nix
     ./files.nix
+    ./flake-checks.nix
   ];
 }

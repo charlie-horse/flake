@@ -1,10 +1,10 @@
-# Checks: the repository's gate. Runs on every pull request to main,
-# whatever changed (pushes to main run render.yml instead). It only checks:
-# it must never build a NixOS toplevel (too large for a hosted runner) and
-# never writes.
+# Checks: the repository's gate. Runs on every pull request to main
+# (pushes to main run render.yml instead). It only checks: it must never
+# build a NixOS toplevel (too large for a hosted runner) and never writes.
 #
 #   flake-check    `nix flake check`, the single gate (parts/checks.nix),
-#                  the k8s render included.
+#                  the k8s render included. A pull request that changes only
+#                  docs (docs/, *.md) passes without running it.
 #
 # See docs/ci.md.
 name: checks
@@ -32,18 +32,42 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The merge commit and its first parent (the base), to list
+          # the pull request's changes.
+          fetch-depth: 2
+      # docs_only=true when every changed file is under docs/ or a .md file.
+      # No Nix code reads those.
+      - id: changes
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          other=$(git diff --name-only HEAD^1 HEAD | grep -v -E '^docs/|\.md$' || true)
+          if [ -z "$other" ]; then
+            echo "Only docs changed: nix flake check is skipped."
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+          fi
       # The flake's binary cache, if NIX_CACHE_NETRC is available (not on
       # fork PRs): .github/actions/nix-cache, docs/ci.md.
       - id: nix-cache
+        if: steps.changes.outputs.docs_only != 'true'
         uses: ./.github/actions/nix-cache
         with:
           netrc: ${{ secrets.NIX_CACHE_NETRC }}
-      - uses: cachix/install-nix-action@448cde739abec1eaf0646249e3d25bb8d9bc7702 # v31.11.2
+      # Nix's git clones of the flake inputs, saved by render.yml on main.
+      - if: steps.changes.outputs.docs_only != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/nix
+          key: nix-git-v2-${{ hashFiles('flake.lock') }}
+          restore-keys: nix-git-v2-
+      - if: steps.changes.outputs.docs_only != 'true'
+        uses: cachix/install-nix-action@448cde739abec1eaf0646249e3d25bb8d9bc7702 # v31.11.2
         with:
           install_url: https://releases.nixos.org/nix/nix-2.35.6/install
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           extra_nix_config: ${{ steps.nix-cache.outputs.nix-conf }}
       # Evaluates every output and builds the `checks` (parts/checks.nix),
       # the k8s render included.
-      - run: nix flake check --keep-going -L
+      - if: steps.changes.outputs.docs_only != 'true'
+        run: nix flake check --keep-going -L
 

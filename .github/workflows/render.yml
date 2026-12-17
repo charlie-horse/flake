@@ -49,6 +49,14 @@ jobs:
         uses: ./.github/actions/nix-cache
         with:
           netrc: ${{ secrets.NIX_CACHE_NETRC }}
+      # Nix's git clones of the flake inputs (~/.cache/nix), for this job
+      # and for checks.yml, which can read caches saved on main.
+      - id: git-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/nix
+          key: nix-git-v2-${{ hashFiles('flake.lock') }}
+          restore-keys: nix-git-v2-
       - uses: cachix/install-nix-action@448cde739abec1eaf0646249e3d25bb8d9bc7702 # v31.11.2
         with:
           install_url: https://releases.nixos.org/nix/nix-2.35.6/install
@@ -78,6 +86,21 @@ jobs:
           path: manifests
           if-no-files-found: error
           retention-days: 7
+
+      # A new flake.lock: run the flake check, which fetches each input the
+      # checks use into ~/.cache/nix, and save that only if it passed. A
+      # failure here never stops the publish.
+      - id: warm
+        name: Fetch the inputs the checks use
+        if: steps.git-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: nix flake check --keep-going
+      - if: steps.warm.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/nix
+          key: nix-git-v2-${{ hashFiles('flake.lock') }}
 
   # ------------------------------------------------------------------------
   publish:
