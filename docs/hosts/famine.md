@@ -45,27 +45,28 @@ PIV PIN and a touch):
    `nix run nixpkgs#ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub`
 2. **Recipients.** On a branch, edit `.sops.yaml`:
    - add `- &famine <that age1… key>` to `keys:`;
-   - add `- *famine` to the `secrets/common.yaml` rule;
+   - add `- *famine` to the `secrets/common.yaml` and `secrets/niks3.yaml`
+     rules;
    - change the `secrets/famine.yaml` rule to
      `[*admin_yubikey, *admin_backup, *famine]`;
    - delete the comment that says Famine is not a recipient.
 
    Then re-wrap both files with the backup key or the YubiKey
    (commands: [secrets.md](../secrets.md)):
-   `sops updatekeys -y secrets/common.yaml secrets/famine.yaml`
+   `sops updatekeys -y secrets/common.yaml secrets/famine.yaml secrets/niks3.yaml`
 3. **YubiKey (optional, needs the YubiKey 5 at Famine):** [YubiKey](#yubikey).
 4. **Check decryption.** The pre-switch check `sopsDecrypt`
    (`modules/system/sops.nix`) aborts the switch, with nothing changed, if
-   the host key can't decrypt both files. CI fails if a file's recipients
+   the host key can't decrypt every file. CI fails if a file's recipients
    don't match `.sops.yaml`. To check by hand before merging, on Famine
    from the branch checkout:
    ```sh
-   for f in secrets/common.yaml secrets/famine.yaml; do
+   for f in secrets/common.yaml secrets/famine.yaml secrets/niks3.yaml; do
      sudo SOPS_AGE_KEY_CMD="$(nix build --no-link --print-out-paths nixpkgs#ssh-to-age)/bin/ssh-to-age -private-key -i /etc/ssh/ssh_host_ed25519_key" \
        "$(nix build --no-link --print-out-paths nixpkgs#sops)/bin/sops" -d "$f" >/dev/null && echo "$f OK"
    done
    ```
-   Both must print OK. Use `SOPS_AGE_KEY_CMD` with `ssh-to-age`;
+   Each must print OK. Use `SOPS_AGE_KEY_CMD` with `ssh-to-age`;
    `SOPS_AGE_SSH_PRIVATE_KEY_FILE` doesn't work.
 5. **Deploy.** PR, CI, merge. Then on Famine:
    `sudo nixos-rebuild switch --flake .#Famine`. Log in as charlie with the
