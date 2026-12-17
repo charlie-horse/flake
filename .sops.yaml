@@ -38,14 +38,6 @@ creation_rules:
     encrypted_regex: -key\.pem$
     key_groups:
       - age: [*admin_yubikey, *admin_backup, *m2mini]
-  - path_regex: ^secrets/pki/nether\.yaml$
-    encrypted_regex: -key\.pem$
-    key_groups:
-      - age: [*admin_yubikey, *admin_backup, *nether]
-  - path_regex: ^secrets/pki/phoenix\.yaml$
-    encrypted_regex: -key\.pem$
-    key_groups:
-      - age: [*admin_yubikey, *admin_backup, *phoenix]
   # Service-account keypair, the same on every control plane.
   - path_regex: ^secrets/cluster-sa\.yaml$
     key_groups:

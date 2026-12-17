@@ -343,6 +343,8 @@ in
     nether = edgeNode // {
       tailnetIP = "100.67.31.4";
       sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBPvM8S+yPxImdIkKXWah1UQhYwd7OXDkBDAtvOOf//q";
+      # Requests its own kubelet and kube-proxy certs (docs/pki.md#kubelet-bootstrap).
+      certs = "bootstrap";
     };
 
     phoenix = edgeNode // {
