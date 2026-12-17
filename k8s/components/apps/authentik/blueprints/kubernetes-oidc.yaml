@@ -1,6 +1,8 @@
 # kubectl / kube-apiserver OIDC: public client `kubernetes` (kubelogin, PKCE;
-# kubelogin's default callbacks are localhost:8000 and :18000). The
-# apiserver trusts this provider's issuer (cluster/definition.nix `oidc`).
+# kubelogin's default callbacks are localhost:8000 and :18000). Automation
+# gets tokens with client_credentials (a service account in group
+# k8s-automation plus its app password). The apiserver trusts this
+# provider's issuer (cluster/definition.nix `oidc`).
 version: 1
 metadata:
   name: neurosis - kubernetes OIDC
@@ -14,6 +16,14 @@ entries:
     attrs:
       name: cluster-admins
 
+  # Service accounts for automation (k8s/components/infra/rbac.nix).
+  - model: authentik_core.group
+    id: k8s-automation
+    identifiers:
+      name: k8s-automation
+    attrs:
+      name: k8s-automation
+
   - model: authentik_providers_oauth2.oauth2provider
     id: provider
     identifiers:
@@ -23,10 +33,12 @@ entries:
       client_type: public
       client_id: kubernetes
       # authentik allows only the listed grants (empty = none):
-      # the browser login (code + PKCE) and kubelogin's silent renewals.
+      # the browser login (code + PKCE), kubelogin's silent renewals, and
+      # automation's service-account logins.
       grant_types:
         - authorization_code
         - refresh_token
+        - client_credentials
       authorization_flow: !Find [authentik_flows.flow, [slug, authz-implicit]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, app-logout]]
       signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
@@ -55,10 +67,18 @@ entries:
       provider: !KeyOf provider
       policy_engine_mode: any
 
-  # Only members of cluster-admins may log in to the cluster.
+  # Only members of cluster-admins or k8s-automation may log in to the
+  # cluster (policy_engine_mode any: one match is enough).
   - model: authentik_policies.policybinding
     identifiers:
       target: !KeyOf application
       group: !KeyOf cluster-admins
     attrs:
       order: 0
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf application
+      group: !KeyOf k8s-automation
+    attrs:
+      order: 1
