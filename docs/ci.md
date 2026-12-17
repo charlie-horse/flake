@@ -22,9 +22,10 @@ use the binary cache (cache.neuros.is) through `.github/actions/nix-cache`
   passes the check without running `nix flake check`. Nix code must never
   read those files.
 - Nix keeps its git clones of the flake inputs in `~/.cache/nix`.
-  `render.yml` saves that folder to the GitHub Actions cache whenever
-  `flake.lock` changes, keyed on the lock's hash; both workflows restore it
-  before running Nix.
+  Whenever `flake.lock` changes, `render.yml`'s `git-cache` job fetches
+  every input (`nix flake prefetch-inputs`, no build or check) and saves
+  that folder to the GitHub Actions cache, keyed on the lock's hash; both
+  workflows restore it before running Nix.
 - CI never builds a NixOS toplevel (a host's whole system); builds happen
   on r440
   ([build-cache.md](build-cache.md)).
@@ -62,8 +63,13 @@ The render is the Kubernetes manifests the flake builds from `k8s/`; Flux
 
 ## update.yml
 
-- `main` must accept pushes from `github-actions[bot]`.
-- A failed run pushes nothing; the failed run is the signal.
+- The run lands the update through a pull request from the
+  `update/flake-lock` branch, which it merges itself once `nix flake check`
+  passes. The repository setting "Allow GitHub Actions to create and
+  approve pull requests" must be on.
+- If `main` moves before the merge, the merge fails (the check must run on
+  an up-to-date branch). The next run rebuilds the branch from `main`.
+- A failed run leaves the pull request open; the failed run is the signal.
 - When the run warns that `vllm-sm70` moved, c4130's next switch changes
   production vLLM: build it on r440 and GC c4130 first
   ([c4130.md](hosts/c4130.md)).
@@ -76,7 +82,8 @@ that digest in `k8s/components/infra/cluster-pki/export.nix`
 
 ## atproto-images.yml
 
-On `main` it pushes the ATProto service images (one job per image) and
-writes each digest to the job summary; pin them as in
-[k8s/apps.md](k8s/apps.md#atproto-services). The GHCR packages must stay
-public (the kubelets pull without credentials).
+On `main` it pushes each ATProto service image whose Nix store path has
+no `nix-<store hash>` tag in GHCR yet, one job per image, and writes each
+digest to the job summary. An unchanged image is not rebuilt or pushed.
+Pin the digests as in [k8s/apps.md](k8s/apps.md#atproto-services). The
+GHCR packages must stay public (the kubelets pull without credentials).
