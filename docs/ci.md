@@ -63,8 +63,13 @@ The render is the Kubernetes manifests the flake builds from `k8s/`; Flux
 
 ## update.yml
 
-- `main` must accept pushes from `github-actions[bot]`.
-- A failed run pushes nothing; the failed run is the signal.
+- The run lands the update through a pull request from the
+  `update/flake-lock` branch, which it merges itself once `nix flake check`
+  passes. The repository setting "Allow GitHub Actions to create and
+  approve pull requests" must be on.
+- If `main` moves before the merge, the merge fails (the check must run on
+  an up-to-date branch). The next run rebuilds the branch from `main`.
+- A failed run leaves the pull request open; the failed run is the signal.
 - When the run warns that `vllm-sm70` moved, c4130's next switch changes
   production vLLM: build it on r440 and GC c4130 first
   ([c4130.md](hosts/c4130.md)).
