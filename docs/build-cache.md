@@ -167,7 +167,7 @@ line:
 secret() { kubectl -n nix-cache get secret niks3 -o json | jq -r --arg k "$1" '.data[$k]|@base64d'; }
 ```
 
-### Setting it up
+### Bringing it up
 
 1. Merge. niks3 restarts until step 2 is done.
 2. Bucket and key in Garage. The website endpoint picks the bucket by the
