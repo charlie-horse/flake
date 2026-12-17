@@ -475,17 +475,17 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797464333,
-        "narHash": "sha256-Gg4GkJ5EOyNxxIAH8mg8qA1L4J3Ksm32+vqO6a2ql9w=",
+        "lastModified": 1797474983,
+        "narHash": "sha256-TuBhp1JMrk0H+DqvrGnjP0xmcshnj7klxYeur6VuRBc=",
         "owner": "charlie-horse",
         "repo": "vllm-sm70",
-        "rev": "4fd29b7df075398455cc5bd9e1cb9d1499d3f6ec",
+        "rev": "68fe2818b9c2bdb0e849649361eef66946f47884",
         "type": "github"
       },
       "original": {
         "owner": "charlie-horse",
         "repo": "vllm-sm70",
-        "rev": "4fd29b7df075398455cc5bd9e1cb9d1499d3f6ec",
+        "rev": "68fe2818b9c2bdb0e849649361eef66946f47884",
         "type": "github"
       }
     },
