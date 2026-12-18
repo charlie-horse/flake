@@ -29,8 +29,12 @@ in
         ];
         auto-optimise-store = true;
         trusted-users = users;
-        # Plus the remote-build user (modules/cluster/nix-builders.nix).
-        allowed-users = users ++ [ "nixremote" ];
+        # Plus the remote-build user (modules/cluster/nix-builders.nix) and
+        # the cache upload's user (custom.nixCache.push).
+        allowed-users = users ++ [
+          "nixremote"
+          "niks3-auto-upload"
+        ];
       };
   };
 

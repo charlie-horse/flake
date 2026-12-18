@@ -28,7 +28,12 @@ in
     home = dir;
   };
   users.groups.flake-checks = { };
-  nix.settings.allowed-users = [ "flake-checks" ];
+  # Plus niks3-auto-upload's user (custom.nixCache.push): an own list here
+  # replaces the default "*".
+  nix.settings.allowed-users = [
+    "flake-checks"
+    "niks3-auto-upload"
+  ];
 
   # niks3's API token; read at each push.
   sops.secrets.niks3-api-token = {
@@ -61,9 +66,10 @@ in
     };
     # Skips a commit it already built. Builds every output (`^*`) of each
     # path ./flake-outputs.nix lists, the aarch64 ones on m2mini (remote
-    # builds), keeps going past failures, swaps the new roots in place of
-    # the old ones, then pushes what they point to (niks3 pushes each
-    # closure). `nix flake check` needs every output of a check.
+    # builds), pushes each path's outputs as soon as they are built (niks3
+    # pushes each closure), keeps going past failures, then swaps the new
+    # roots in place of the old ones. `nix flake check` needs every output
+    # of a check.
     script = ''
       set -euo pipefail
       rev=$(git ls-remote "https://github.com/${repo}" refs/heads/main | cut -f1)
@@ -78,16 +84,17 @@ in
       mkdir new
       status=0
       for p in "''${paths[@]}"; do
-        nix build --out-link "new/$p" "$flake#$p^*" || status=1
+        if nix build --out-link "new/$p" "$flake#$p^*"; then
+          mapfile -t outs < <(find new -maxdepth 1 -type l \( -name "$p" -o -name "$p-*" \) -exec readlink {} +)
+          niks3 push --server-url "http://${cluster.nixCache.serviceIP}" \
+            --auth-token-path ${config.sops.secrets.niks3-api-token.path} "''${outs[@]}" \
+            || echo "niks3 push of $p failed; the run goes on" >&2
+        else
+          status=1
+        fi
       done
       rm -rf roots
       mv new roots
-      mapfile -t outs < <(find roots -maxdepth 1 -type l -exec readlink {} +)
-      if [ "''${#outs[@]}" -gt 0 ]; then
-        niks3 push --server-url "http://${cluster.nixCache.serviceIP}" \
-          --auth-token-path ${config.sops.secrets.niks3-api-token.path} "''${outs[@]}" \
-          || echo "niks3 push failed; the run goes on" >&2
-      fi
       if [ "$status" = 0 ]; then
         echo "$rev" > last-rev
       fi
