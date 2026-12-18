@@ -17,7 +17,6 @@ keys:
   - &r440 age13g3xjkuy4fuvc7lusza526vl47ljyc5qx0452dq2z7hufhr45egq9wssep
   - &m2mini age1f25zd3jg5k8unh27rnmrlejmh8lxp2tep33rt5hp25d7k98773uqsdr0pn
   - &nether age1wr62sln8t5aje6hexsgp6uv5gsjz9e2tszuu3tzl80mdptlqwdxsglhp5d
-  - &phoenix age1y5ftmq9j9070nzgedy2p34e9eqx42yg3tewjxt8d0alulnhrsq9s8xtum2
   - &ash age1snjek74mwq5t2urvdp6x6lgrczsp2766ynfzvrhcgd6hjakcualsvvf0yy
   # A host that is not listed here cannot decrypt and must not switch.
   # Enrolling a host: docs/hosts/famine.md.
@@ -57,7 +56,6 @@ creation_rules:
           - *r440
           - *m2mini
           - *nether
-          - *phoenix
           - *ash
   # The shared Nix remote-build SSH key (modules/cluster/nix-builders.nix).
   - path_regex: ^secrets/nix-builders\.yaml$
@@ -66,7 +64,7 @@ creation_rules:
   # niks3's API token: every host pushes its builds (custom.nixCache.push).
   - path_regex: ^secrets/niks3\.yaml$
     key_groups:
-      - age: [*admin_yubikey, *admin_backup, *c4130, *r440, *m2mini, *nether, *phoenix, *ash]
+      - age: [*admin_yubikey, *admin_backup, *c4130, *r440, *m2mini, *nether, *ash]
   # Admin-only material, never deployed to a host (e.g. the YubiKey PIV PUK).
   - path_regex: ^secrets/admin\.yaml$
     key_groups:

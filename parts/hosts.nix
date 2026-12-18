@@ -54,10 +54,6 @@ in
       nixpkgs = inputs.nixpkgs;
     })
     (lib.system.x86_64-linux.mkServer {
-      path = ../hosts/phoenix;
-      nixpkgs = inputs.nixpkgs;
-    })
-    (lib.system.x86_64-linux.mkServer {
       path = ../hosts/ash;
       nixpkgs = inputs.nixpkgs;
     })
