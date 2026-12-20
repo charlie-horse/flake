@@ -48,6 +48,10 @@
     neovim
   ];
 
+  # nix-ld lets generic Linux binaries built outside Nix, such as conda
+  # tools in a user's home, run here with its default libraries.
+  programs.nix-ld.enable = true;
+
   services.openssh.enable = true;
   # Tailscale (modules/server/tailscale.nix, which also turns on IP
   # forwarding). No tag is advertised: tag:node is set in the admin console.
