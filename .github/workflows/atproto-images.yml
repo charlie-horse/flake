@@ -1,4 +1,5 @@
-# Push the ATProto service images (pkgs/atproto-images) to GHCR from main,
+# Push the ATProto service images (pkgs/atproto-images) and the Open
+# Terminal image (pkgs/open-terminal-image.nix) to GHCR from main,
 # only those whose Nix build changed.
 #
 #   plan   evaluates each image's store path and looks for the GHCR tag
@@ -7,7 +8,8 @@
 #          nix-<store hash>.
 #
 # Pin each printed digest in its component under
-# k8s/components/apps/atproto/. docs/k8s/apps.md#atproto-services
+# k8s/components/apps/ (atproto/, open-terminal.nix).
+# docs/k8s/apps.md#atproto-services
 name: atproto-images
 
 on:
@@ -15,6 +17,7 @@ on:
     branches: [main]
     paths:
       - "pkgs/atproto-images/**"
+      - "pkgs/open-terminal-image.nix"
       - "parts/packages.nix"
       - "flake.lock"
       - ".github/workflows/atproto-images.yml"
@@ -28,7 +31,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGES: tranquil-pds tangled-knot tangled-spindle atcr-appview atcr-hold
+  IMAGES: tranquil-pds tangled-knot tangled-spindle atcr-appview atcr-hold open-terminal
 
 jobs:
   plan:

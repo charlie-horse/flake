@@ -63,6 +63,10 @@
           tangled = if system == "x86_64-linux" then inputs.tangled.packages.${system} else null;
         }
       )
+      # The Open Terminal image (pkgs/open-terminal-image.nix); amd64 base only.
+      // pkgs.lib.optionalAttrs (system == "x86_64-linux") {
+        open-terminal-image = import ../pkgs/open-terminal-image.nix { inherit pkgs; };
+      }
       # Installer ISO for the desktop host (lib/system/mkHost.nix).
       // (config.flake.lib.system.${system}.mkHostIso "Famine").${system};
     };
