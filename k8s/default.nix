@@ -41,6 +41,7 @@ let
     "apps/authentik" = ./components/apps/authentik;
     "apps/headlamp" = ./components/apps/headlamp.nix;
     "apps/open-webui" = ./components/apps/open-webui.nix;
+    "apps/open-terminal" = ./components/apps/open-terminal.nix;
     "apps/garage" = ./components/apps/garage;
     "apps/atproto" = ./components/apps/atproto;
     "apps/tangled-spindle" = ./components/apps/tangled-spindle;

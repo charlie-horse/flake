@@ -343,6 +343,32 @@ one, as an admin: **Admin Panel → Settings → Documents**. For bge-m3:
 Save. After a change of embedding model, press **Reindex Knowledge Base
 Vectors** on the same page.
 
+## Open Terminal
+
+Open Terminal gives the model in Open WebUI a shell and a file browser
+inside its own pod. Anyone holding its API key can run any command there,
+so treat the key like a root password. Its workspace is wiped whenever
+the pod restarts.
+
+The Secret `open-terminal/open-terminal-secrets` holds
+`OPEN_TERMINAL_API_KEY`. After a change:
+`kubectl -n open-terminal rollout restart deploy/open-terminal`, then
+update the key in Open WebUI.
+
+Connecting it, as an Open WebUI admin:
+
+1. Read the key:
+   `kubectl -n open-terminal get secret open-terminal-secrets -o jsonpath='{.data.OPEN_TERMINAL_API_KEY}' | base64 -d`
+2. In Open WebUI: **Admin Panel → Settings → Integrations → Open
+   Terminal**. Add the URL
+   `http://open-terminal.open-terminal.svc.cluster.local:8000` and the
+   key, then enable it.
+3. Under the connection's access settings, allow only the users or
+   groups that may use it.
+
+Never add it as a personal (user-level) connection: those calls come
+from the browser, which can't reach the cluster address.
+
 ## Garage
 
 Garage is the cluster's S3 object store (S3: the Amazon storage API most
