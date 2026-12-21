@@ -28,9 +28,10 @@ in
     home = dir;
   };
   users.groups.flake-checks = { };
-  # Plus niks3-auto-upload's user (custom.nixCache.push): an own list here
-  # replaces the default "*".
+  # Plus admin and niks3-auto-upload's user (custom.nixCache.push): an own
+  # list here replaces the default "*".
   nix.settings.allowed-users = [
+    "admin"
     "flake-checks"
     "niks3-auto-upload"
   ];
