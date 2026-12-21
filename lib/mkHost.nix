@@ -46,7 +46,7 @@ in
             ;
         };
         modules = [
-          ../../modules
+          ../modules
           { networking.hostName = name; }
           path
         ];
