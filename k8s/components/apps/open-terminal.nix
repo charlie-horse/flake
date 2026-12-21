@@ -25,7 +25,7 @@ let
   # null: the `main` tag; pin the pushed digest here.
   image = {
     repo = "ghcr.io/charlie-horse/flake/open-terminal";
-    digest = null;
+    digest = "sha256:1c8956877472c7fe92829a71cd8fed9bf19d04c93b7064740d895bec9b1cac79";
   };
   imageRef = if image.digest == null then "${image.repo}:main" else "${image.repo}@${image.digest}";
 

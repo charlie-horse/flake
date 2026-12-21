@@ -4,7 +4,7 @@
 # (cluster.nixCache.serviceIP). CI's `nix flake check` and host switches
 # then download what a change leaves unchanged instead of rebuilding it.
 # A failed push is logged and does not fail the run.
-# Secret (sops, secrets/niks3.yaml): niks3-api-token.
+# Secret (sops, secrets/common.yaml): niks3-api-token.
 # Details: docs/build-cache.md#flake-outputs-from-main.
 {
   config,
@@ -28,9 +28,10 @@ in
     home = dir;
   };
   users.groups.flake-checks = { };
-  # Plus niks3-auto-upload's user (custom.nixCache.push): an own list here
-  # replaces the default "*".
+  # Plus admin and niks3-auto-upload's user (custom.nixCache.push): an own
+  # list here replaces the default "*".
   nix.settings.allowed-users = [
+    "admin"
     "flake-checks"
     "niks3-auto-upload"
   ];
@@ -38,8 +39,8 @@ in
   # niks3's API token; read at each push.
   sops.secrets.niks3-api-token = {
     sopsFile = builtins.path {
-      path = "${inputs.self}/secrets/niks3.yaml";
-      name = "niks3.yaml";
+      path = "${inputs.self}/secrets/common.yaml";
+      name = "common.yaml";
     };
     owner = "flake-checks";
     group = "flake-checks";

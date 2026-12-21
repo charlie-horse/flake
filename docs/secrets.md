@@ -9,21 +9,19 @@ declares it. Add a row for every new secret. In-cluster sops Secrets:
 
 ## Editing a sops file with the YubiKey
 
-No host has sops, age-plugin-yubikey or pcscd (the smart-card daemon)
-installed permanently. On any machine with the YubiKey plugged in, from a
-checkout of this repo:
+Every host runs pcscd (the smart-card daemon) and has sops and
+age-plugin-yubikey installed, and sops finds the YubiKey by itself
+(`modules/system/yubikey-tools.nix`). On a host, with the YubiKey plugged
+in, from a checkout of this repo:
 
-1. `nix shell nixpkgs#sops nixpkgs#age-plugin-yubikey`. Start pcscd if the
-   machine doesn't already run it.
-2. Once per user, write the identity stub sops uses to find the YubiKey
-   (not secret): `age-plugin-yubikey --identity > ~/.config/sops/age/keys.txt`.
-3. Run `sops …`, enter the PIV PIN and touch the key when it blinks.
+1. Run `sops …`.
+2. Enter the PIV PIN and touch the key when it blinks.
 
-On c4130 (no pcscd, no polkit rule for SSH sessions) run all of this as
-root: as admin, `sudo -i`, add `nixpkgs#pcsclite` to the `nix shell`, and
-start
-`PCSCLITE_HP_DROPDIR=$(nix build --no-link --print-out-paths nixpkgs#ccid)/pcsc/drivers pcscd --foreground --auto-exit &`
-(it exits by itself once idle).
+On another machine, first run
+`nix shell nixpkgs#sops nixpkgs#age-plugin-yubikey` and start pcscd if
+it isn't running. Then write the identity stub sops uses to find the
+YubiKey (not secret), once per user:
+`age-plugin-yubikey --identity > ~/.config/sops/age/keys.txt`.
 
 The offline backup age key needs none of this: point `SOPS_AGE_KEY_FILE`
 at it.
@@ -49,7 +47,7 @@ at it.
 | Tangled spindle executors `tangled-spindle/tangled-spindle-executors`: one mill token `token-<node>` per executor and the executors' Garage key `S3_ACCESS_KEY_ID`/`S3_SECRET_ACCESS_KEY` | `k8s/secrets/tangled-spindle/tangled-spindle-executors.sops.yaml` | token: new token on the mill, `sops` the file, PR, merge ([k8s/apps.md](k8s/apps.md#adding-an-executor)) |
 | Binary cache client netrc | `nix-cache-netrc` in `secrets/<host>.yaml`, on hosts outside the cluster only: the host's reader line from `nix-cache/niks3` | [build-cache.md](build-cache.md#using-it) |
 | Nix cache on Garage `nix-cache/niks3`: niks3's API token `api-token`, database password `db-password` and `db-uri`, Garage key `s3-access-key`/`s3-secret-key`, signing key `signing-key`, the readers' netrc lines `ci-netrc`, `famine-netrc`, `probe-netrc` | `k8s/secrets/nix-cache/niks3.sops.yaml` | `sops` the file, PR, merge, restart niks3. `signing-key`: also `nixCache.publicKey` in `cluster/definition.nix` and `CACHE_KEY` in `.github/actions/nix-cache/action.yml`. `db-password` only together with `db-uri` and the database. Garage key: import the new one ([build-cache.md](build-cache.md#setting-it-up)) |
-| niks3's API token, for every host's push to the cache (`niks3-api-token`, the same value as `api-token` in `nix-cache/niks3`) | `secrets/niks3.yaml` | together with `api-token`: `sops` both files, PR, merge, restart niks3, switch every host |
+| niks3's API token, for every host's push to the cache (`niks3-api-token`, the same value as `api-token` in `nix-cache/niks3`) | `niks3-api-token` in `secrets/common.yaml` | together with `api-token`: `sops` both files, PR, merge, restart niks3, switch every host |
 | Nix cache on Garage readers `edge/nix-cache-htpasswd` (`users`: htpasswd lines, bcrypt cost 4) | `k8s/secrets/edge/nix-cache-htpasswd.sops.yaml` | [build-cache.md](build-cache.md#adding-or-revoking-a-reader) |
 | Remote-build SSH key `nixremote` (shared by the cluster nodes) | `nix-builder-ssh-key` in `secrets/nix-builders.yaml`; public half `nixBuilders.publicKey` in `cluster/definition.nix` | [build-cache.md](build-cache.md#remote-builds) |
 | Tailscale auth key (reinstall only) | `/var/lib/tailscale/authkey` (root, 0600) on the new server; delete after enrolment | admin console: pre-approved, non-ephemeral, tagged `tag:node` ([cluster.md](cluster.md#tailscale)) |
