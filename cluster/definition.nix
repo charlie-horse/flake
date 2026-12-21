@@ -2,9 +2,8 @@
 #
 # PURE DATA: no functions, no Nix paths, no secrets. Read by modules/cluster
 # (via the `cluster` specialArg from lib/mkServer.nix), parts/hosts.nix
-# (one server per entry of `nodes`),
-# k8s/components/infra/cluster-pki/leaves.nix and k8s/. Keep the shape
-# stable: add fields, don't rename them.
+# (one server per entry of `nodes`), cluster/pki-leaves.nix and k8s/.
+# Keep the shape stable: add fields, don't rename them.
 let
   # Shared by the edge nodes below. Worker only; the taint keeps every pod
   # off them but those that tolerate it (the edge and the per-node

@@ -14,7 +14,7 @@ let
   leaves = map (l: l.component) (
     lib.filter (l: l.node == name) (import ../../cluster/pki-leaves.nix { inherit lib cluster; })
   );
-  # The role each leaf belongs to (the role column of leaves.nix).
+  # The role each leaf belongs to (the role column of cluster/pki-leaves.nix).
   roleOf =
     c:
     if

@@ -4,9 +4,9 @@ How to operate the cluster PKI: the YubiKey root CA, the bootstrap and
 workload intermediates, the per-node leaves that cert-manager issues
 and the export job brings to the hosts as sops files, and the leaves that
 worker-only nodes request themselves. What exists is
-declared in `cluster/definition.nix`, `cluster/pki/`,
-`k8s/components/infra/cluster-pki/` and `modules/cluster/pki-sops.nix`. The
-inventory of every secret is [secrets.md](secrets.md); how hosts decrypt
+declared in `cluster/definition.nix`, `cluster/pki-leaves.nix`,
+`cluster/pki/`, `k8s/components/infra/cluster-pki/` and
+`modules/cluster/pki-sops.nix`. The inventory of every secret is [secrets.md](secrets.md); how hosts decrypt
 sops files is [auth.md](auth.md#sops-nix-on-the-hosts).
 
 Terms: a **root CA** signs **intermediate** CAs; an intermediate signs
@@ -103,7 +103,7 @@ PR sits unmerged, the export job fails once a cert on `main` is within
 
 The files, their owners and modes are declared in
 `modules/cluster/pki-sops.nix`; subjects and SANs in
-`k8s/components/infra/cluster-pki/leaves.nix`. To read a live leaf:
+`cluster/pki-leaves.nix`. To read a live leaf:
 `openssl x509 -noout -subject -ext subjectAltName -in /run/secrets/pki/<leaf>.pem`.
 The public CA bundles (`cluster/pki/*-ca.pem`) are not secrets: the
 units read them from the Nix store, and `/etc/kubernetes/pki/` links
@@ -193,8 +193,9 @@ step certificate sign --template intermediate.tpl --not-after 43824h \
 ## In-cluster issuance
 
 Issuers, Certificates, approver-policy policies and the export CronJob are
-declared in `k8s/components/infra/cluster-pki/`; the leaves follow
-`cluster/definition.nix`. Changing a leaf there changes its Certificate and
+declared in `k8s/components/infra/cluster-pki/`; the leaves are listed in
+`cluster/pki-leaves.nix`, which reads `cluster/definition.nix`. Changing a
+leaf there changes its Certificate and
 its policy in one render; cert-manager reissues it and the export job
 brings it to the hosts.
 
