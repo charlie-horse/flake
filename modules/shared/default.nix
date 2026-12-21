@@ -9,5 +9,6 @@
     ./nix-cache.nix
     ./sops.nix
     ./yubikey-tools.nix
+    ./neovim
   ];
 }
