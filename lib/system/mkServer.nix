@@ -7,7 +7,6 @@
 let
   inherit (builtins)
     baseNameOf
-    isFunction
     ;
   inherit (lib)
     mkDefault
@@ -23,13 +22,11 @@ in
   #       nixpkgs = inputs.nixpkgs;     # per-host nixpkgs input
   #       preModules = [ ... ];         # optional, imported BEFORE path
   #       modules = [ ... ];            # optional extra modules (after)
-  #       specialArgs = { ... };        # optional extra specialArgs
   #   }
   #   => { c4130 = <nixosSystem>; }
   #
-  # specialArgs always holds { inputs; cluster; hostName; } where cluster is
-  # ./cluster/definition.nix (pure data; if it is a function it is called
-  # with { lib; }). Extra args are passed per host via `specialArgs`.
+  # specialArgs holds { inputs; cluster; hostName; } where cluster is
+  # ./cluster/definition.nix (pure data).
   mkServer =
     {
       path,
@@ -37,19 +34,16 @@ in
       name ? removeSuffix ".nix" (baseNameOf path),
       preModules ? [ ],
       modules ? [ ],
-      specialArgs ? { },
     }:
     let
-      definition = import ../../cluster/definition.nix;
-      cluster = if isFunction definition then definition { lib = nixpkgs.lib; } else definition;
+      cluster = import ../../cluster/definition.nix;
     in
     {
       ${name} = nixpkgs.lib.nixosSystem {
         specialArgs = {
           inherit inputs cluster;
           hostName = name;
-        }
-        // specialArgs;
+        };
         # Import order: preModules (e.g. apple-silicon), the host dir, the
         # cluster module, then extras. Keep it: list options such as
         # firewall ports merge in import order.

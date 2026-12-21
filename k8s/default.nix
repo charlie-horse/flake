@@ -15,9 +15,7 @@
   lib,
 }:
 let
-  definition = import ../cluster/definition.nix;
-  # cluster/definition.nix is pure data; accept a { lib }: function too.
-  cluster = if lib.isFunction definition then definition { inherit lib; } else definition;
+  cluster = import ../cluster/definition.nix;
 
   # Kubernetes version the charts are rendered for (`helm template
   # --kube-version`). Must match the nixpkgs `kubernetes` package the nodes run.

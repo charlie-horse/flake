@@ -65,7 +65,7 @@ creation_rules:
   - path_regex: ^secrets/admin\.yaml$
     key_groups:
       - age: [*admin_yubikey, *admin_backup]
-  # One host each (sops.defaultSopsFile = secrets/<lowercase hostname>.yaml).
+  # One host each (sops.defaultSopsFile = secrets/<hostname>.yaml).
   - path_regex: ^secrets/famine\.yaml$
     key_groups:
       - age: [*admin_yubikey, *admin_backup]

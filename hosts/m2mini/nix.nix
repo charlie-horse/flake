@@ -1,15 +1,3 @@
-{ lib, config, ... }:
-let
-  inherit (lib)
-    mkForce
-    ;
-  # The login accounts that may use (and are trusted by) the Nix daemon:
-  # admin, and charlie while custom.server.legacyCharlie is on.
-  logins = [
-    "admin"
-  ]
-  ++ lib.optional config.custom.server.legacyCharlie.enable "charlie";
-in
 {
   environment.variables.NIXPKGS_ALLOW_UNFREE = "1";
 
@@ -20,7 +8,11 @@ in
     gc.automatic = true;
     settings =
       let
-        users = [ "root" ] ++ logins;
+        # The accounts that may use (and are trusted by) the Nix daemon.
+        users = [
+          "root"
+          "admin"
+        ];
       in
       {
         experimental-features = [

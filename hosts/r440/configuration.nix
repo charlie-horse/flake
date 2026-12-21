@@ -41,9 +41,6 @@
   #  useXkbConfig = true; # use xkb.options in tty.
   #};
 
-  # admin (modules/system/admin.nix) is the only login.
-  custom.server.legacyCharlie.enable = false;
-
   environment.systemPackages = with pkgs; [
     neovim
   ];
@@ -55,7 +52,7 @@
   services.openssh.enable = true;
   # Tailscale (modules/server/tailscale.nix, which also turns on IP
   # forwarding). No tag is advertised: tag:node is set in the admin console.
-  server.tailscale.advertiseRoutes = [ "10.0.1.0/24" ];
+  custom.server.tailscale.advertiseRoutes = [ "10.0.1.0/24" ];
 
   # First NixOS version installed here; never change it (see
   # https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion).

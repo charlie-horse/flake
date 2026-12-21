@@ -38,9 +38,6 @@ in
 
     neovim.enable = true;
     neovim.dev = true;
-    # alacritty.enable = false;
-    # kitty.enable = true;
-    # rofi.enable = true;
     direnv.enable = true;
     networkmanager.enable = true;
     audio.enable = true;

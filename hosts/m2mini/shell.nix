@@ -1,9 +1,4 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ pkgs, ... }:
 {
   environment.systemPackages = with pkgs; [
     bat
@@ -41,7 +36,4 @@
   };
   # Login shell is fish; running sh commands over SSH: CLAUDE.md#access.
   users.users.admin.shell = pkgs.fish;
-  users.users.charlie = lib.mkIf config.custom.server.legacyCharlie.enable {
-    shell = pkgs.fish;
-  };
 }

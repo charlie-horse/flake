@@ -162,7 +162,7 @@ in
       # This one file in the store, not the flake source (see the header).
       defaultSopsFile =
         let
-          name = "${lib.toLower config.networking.hostName}.yaml";
+          name = "${config.networking.hostName}.yaml";
           path = "${inputs.self}/secrets/${name}";
         in
         if builtins.pathExists path then builtins.path { inherit path name; } else path;

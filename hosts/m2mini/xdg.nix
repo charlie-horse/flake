@@ -20,8 +20,7 @@ let
   users = [
     "admin"
     "root"
-  ]
-  ++ lib.optional config.custom.server.legacyCharlie.enable "charlie";
+  ];
   dirRules =
     name:
     let

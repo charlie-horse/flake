@@ -11,7 +11,7 @@
 }:
 let
   inherit (lib) mkOption types mkIf;
-  cfg = config.clusterNode;
+  cfg = config.custom.cluster;
   node = cfg.node;
   port = toString cluster.apiserverPort;
   isControlPlane = lib.elem "controlPlane" cfg.activeRoles;
@@ -20,11 +20,11 @@ let
   controlPlanes = lib.filterAttrs (_: n: lib.elem "controlPlane" n.roles && n ? lanIP) cluster.nodes;
 in
 {
-  options.clusterNode.keepalived.enable = mkOption {
+  options.custom.cluster.keepalived.enable = mkOption {
     type = types.bool;
     # Not in the "etcd" stage: no apiserver runs there.
     default = cfg.stage != "etcd" && cfg.node ? lanIP;
-    defaultText = "clusterNode.stage != \"etcd\" and the node has a lanIP";
+    defaultText = "custom.cluster.stage != \"etcd\" and the node has a lanIP";
     description = "Run keepalived for the apiserver VIP on this node.";
   };
 

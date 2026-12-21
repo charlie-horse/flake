@@ -20,7 +20,7 @@
 }:
 let
   inherit (lib) mkIf mapAttrsToList filterAttrs;
-  cfg = config.clusterNode;
+  cfg = config.custom.cluster;
   b = cluster.nixBuilders;
   self = cfg.node.nixBuilder;
 

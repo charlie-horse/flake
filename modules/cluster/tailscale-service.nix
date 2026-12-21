@@ -17,7 +17,7 @@
 }:
 let
   inherit (lib) mkOption types mkIf;
-  cfg = config.clusterNode;
+  cfg = config.custom.cluster;
   ts = config.services.tailscale;
   # The fallback only keeps the (unused) names below evaluable.
   name = cluster.apiserverTailscaleService or "kube-api";
@@ -33,7 +33,7 @@ let
   );
 in
 {
-  options.clusterNode.tailscaleService.enable = mkOption {
+  options.custom.cluster.tailscaleService.enable = mkOption {
     type = types.bool;
     default = cluster ? apiserverTailscaleService && lib.elem "controlPlane" cfg.activeRoles;
     defaultText = "cluster.apiserverTailscaleService is set and the node runs the controlPlane role";
@@ -47,16 +47,16 @@ in
     assertions = [
       {
         assertion = ts.enable;
-        message = "clusterNode.tailscaleService needs services.tailscale.enable.";
+        message = "custom.cluster.tailscaleService needs services.tailscale.enable.";
       }
       {
         assertion = config.services.kubernetes.apiserver.enable;
-        message = "clusterNode.tailscaleService needs a local kube-apiserver.";
+        message = "custom.cluster.tailscaleService needs a local kube-apiserver.";
       }
       {
         assertion = lib.elem fqdn (cluster.apiserverExtraSANs or [ ]);
         message = ''
-          clusterNode.tailscaleService: add "${fqdn}" to
+          custom.cluster.tailscaleService: add "${fqdn}" to
           cluster.apiserverExtraSANs (and re-issue the apiserver leaves),
           or kubectl cannot verify the apiserver's certificate by that name.
         '';

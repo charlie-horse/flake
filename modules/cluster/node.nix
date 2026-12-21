@@ -24,7 +24,7 @@ let
     mkMerge
     mkForce
     ;
-  cfg = config.clusterNode;
+  cfg = config.custom.cluster;
   node = cfg.node;
   bundle = cfg.bundle;
   kubelet = cfg.leaf "kubelet";
@@ -61,7 +61,7 @@ let
   nvidiaRuntime = "${lib.getOutput "tools" nvidiaToolkit}/bin/nvidia-container-runtime";
 in
 {
-  options.clusterNode.crun.enable = mkOption {
+  options.custom.cluster.crun.enable = mkOption {
     type = types.bool;
     default = false;
     description = ''

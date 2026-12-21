@@ -165,7 +165,7 @@ how to log in.
 ## Tailscale
 
 The servers' Tailscale settings are in `modules/server/tailscale.nix` and
-`server.tailscale.*` per host. Rules:
+`custom.server.tailscale.*` per host. Rules:
 
 - Never set `ssh` to false: it locks everyone out of the hosts.
 - Keep the flags equal to the live prefs (`tailscale debug prefs`),

@@ -10,7 +10,6 @@ let
   publicHosts = map (s: s.host) (lib.attrValues table.services) ++ [ table.binaryCache.host ];
   # The admin's handle, served by the edge's *.<handleDomain> route.
   adminHandle = lib.removePrefix "did:web:" cluster.tranquilPds.adminDid;
-  garageSettings = import ../garage/settings.nix;
   authentik = import ../authentik/settings.nix;
   pds = import ../atproto/tranquil-pds/settings.nix;
   nixCache = import ../nix-cache/settings.nix;

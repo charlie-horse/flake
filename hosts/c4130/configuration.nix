@@ -35,16 +35,13 @@
   # (useRoutingFeatures = "server") and the kubelet module.
 
   # Tailscale options: modules/server/tailscale.nix.
-  server.tailscale = {
+  custom.server.tailscale = {
     advertiseRoutes = [ "10.0.1.0/24" ];
     advertiseTags = [ "tag:node" ];
   };
   services.openssh.enable = true;
 
   users.groups.video = { };
-  # Off: admin (modules/system/admin.nix) is the only login
-  # (modules/server/legacy-charlie.nix).
-  custom.server.legacyCharlie.enable = false;
 
   environment.systemPackages = with pkgs; [
     pciutils

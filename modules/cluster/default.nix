@@ -7,12 +7,12 @@
 # What the node runs follows its roles (etcd.nix, control-plane.nix,
 # tailscale-service.nix, node.nix; keepalived.nix on every node with a LAN;
 # firewall.nix and nix-builders.nix on every node), limited by
-# clusterNode.stage (cluster.nodes.<n>.rollout.stage). A node with no
+# custom.cluster.stage (cluster.nodes.<n>.rollout.stage). A node with no
 # lanIP reaches the other nodes and the API over the tailnet only.
 #
 # Every key and cert is a STRING path under /run/secrets/pki (sops-nix,
 # ./pki-sops.nix), so nothing secret is ever copied into /nix/store. The
-# public CA bundles come from cluster/pki in the store (clusterNode.bundle).
+# public CA bundles come from cluster/pki in the store (custom.cluster.bundle).
 {
   config,
   lib,
@@ -22,7 +22,7 @@
 }:
 let
   inherit (lib) mkOption types;
-  cfg = config.clusterNode;
+  cfg = config.custom.cluster;
 
   # A node without lanIP has no LAN: it reaches the API by its Tailscale
   # Service name, never the VIP.
@@ -55,7 +55,7 @@ in
     ./nix-builders.nix
   ];
 
-  options.clusterNode = {
+  options.custom.cluster = {
     enable = mkOption {
       type = types.bool;
       default =
@@ -125,7 +125,7 @@ in
 
   config = lib.mkMerge [
     {
-      clusterNode = {
+      custom.cluster = {
         node = {
           gpu = false;
           kvm = false;
@@ -211,19 +211,19 @@ in
       assertions = [
         {
           assertion = cluster.nodes ? ${cfg.name};
-          message = "clusterNode: ${cfg.name} is not in cluster.nodes.";
+          message = "custom.cluster: ${cfg.name} is not in cluster.nodes.";
         }
         {
           assertion = lib.elem cfg.node.cri [
             "containerd"
             "cri-o"
           ];
-          message = "clusterNode: cri must be \"containerd\" or \"cri-o\".";
+          message = "custom.cluster: cri must be \"containerd\" or \"cri-o\".";
         }
         {
           assertion = cfg.node.gpu -> cfg.node.cri == "containerd";
           message = ''
-            clusterNode: the NVIDIA runtime handler is only wired for
+            custom.cluster: the NVIDIA runtime handler is only wired for
             containerd (node ${cfg.name} has gpu = true, cri = cri-o).
           '';
         }
