@@ -14,11 +14,12 @@ let
     ;
 in
 {
-  # Server host builder. Unlike mkHost it does NOT import ../../modules
+  # Server host builder. Unlike mkHost it does NOT import ../modules
   # wholesale: a server gets its host dir, modules/cluster, the server
   # baseline (modules/server) and `modules`.
   #   mkServer {
   #       path = ./hosts/c4130;         # host dir (or file)
+  #       name = "c4130";               # optional; default: path's base name
   #       nixpkgs = inputs.nixpkgs;     # per-host nixpkgs input
   #       preModules = [ ... ];         # optional, imported BEFORE path
   #       modules = [ ... ];            # optional extra modules (after)
@@ -36,7 +37,7 @@ in
       modules ? [ ],
     }:
     let
-      cluster = import ../../cluster/definition.nix;
+      cluster = import ../cluster/definition.nix;
     in
     {
       ${name} = nixpkgs.lib.nixosSystem {
@@ -51,8 +52,8 @@ in
           preModules
           ++ [
             path
-            ../../modules/cluster
-            ../../modules/server
+            ../modules/cluster
+            ../modules/server
             {
               networking.hostName = mkDefault name;
               nixpkgs.hostPlatform = mkDefault system;

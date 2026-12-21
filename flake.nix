@@ -50,7 +50,7 @@
     niks3.inputs.nixpkgs.follows = "nixpkgs";
 
     # Declarative disk layout for hosts installed with nixos-anywhere
-    # (modules/server/vps-disk.nix). docs/hosts/vps.md.
+    # (hosts/vps/disk.nix). docs/hosts/vps.md.
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
 

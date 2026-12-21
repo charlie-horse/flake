@@ -1,4 +1,4 @@
-# ash's base system: Nix settings, locale, logins, network and
+# A VPS's base system: Nix settings, locale, logins, network and
 # Tailscale.
 { pkgs, ... }:
 {

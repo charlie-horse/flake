@@ -1,7 +1,7 @@
 # Host side of the Kubernetes cluster: services.kubernetes set up by hand
 # (no easyCerts, roles or addons). In-cluster resources come from k8s/.
 #
-# Needs two specialArgs (lib/system/mkServer.nix passes both):
+# Needs two specialArgs (lib/mkServer.nix passes both):
 #   cluster  = import ./cluster/definition.nix;   # pure data
 #   hostName = "<node name>";                     # key in cluster.nodes
 # What the node runs follows its roles (etcd.nix, control-plane.nix,

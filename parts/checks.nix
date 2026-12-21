@@ -31,7 +31,7 @@
               };
             }
             ''
-              python3 -I ${../scripts/check-sops.py} "$src"
+              python3 -I ${./check-sops.py} "$src"
               touch $out
             '';
 

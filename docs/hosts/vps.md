@@ -1,24 +1,31 @@
 # VPS hosts
 
-The VPS hosts are small virtual servers (VPS) at Bluehost
-(`hosts/<host>/`). They are the cluster's **edge
-nodes** (`edge.nodes` in `cluster/definition.nix`): worker-only nodes with
-a public address and no LAN, which reach the other nodes over the tailnet
-only. A taint keeps every pod off them but the edge and the per-node
-DaemonSets. Each is installed once with
+The VPS hosts are small virtual servers (VPS) at Bluehost. All of them
+build from one shared directory, `hosts/vps/`: each one's entry in
+`nodeArgs` in `parts/hosts.nix` names it as the host's `path`. They are
+the cluster's **edge nodes** (`edge.nodes` in `cluster/definition.nix`):
+worker-only nodes with a public address and no LAN, which reach the other
+nodes over the tailnet only. A taint keeps every pod off them but the edge
+and the per-node DaemonSets. Each is installed once with
 **nixos-anywhere**, a tool that logs in to a running Linux over SSH as
 root, boots a NixOS installer in memory (kexec), partitions the disk with
-**disko** (`modules/server/vps-disk.nix`) and installs this flake's host.
+**disko** (`hosts/vps/disk.nix`) and installs this flake's host.
 After the install, Tailscale SSH is the only way in
 ([CLAUDE.md](../../CLAUDE.md#access)); later changes follow
 [cluster.md](../cluster.md#changing-a-host).
+
+## Settings for one VPS
+
+`hosts/vps/` holds only what every VPS shares: an edit there changes all
+of them. A setting for one VPS goes in a `modules = [ ... ]` list in that
+host's entry in `nodeArgs` in `parts/hosts.nix`.
 
 ## Installing a VPS
 
 The install erases the disk. Run it from an x86_64 Linux machine with Nix
 and this repo checked out (it builds the system there), that can reach the
 VPS's public address on port 22 as root. `<host>` is the
-host's name in `hosts/`.
+host's name in `nodes` in `cluster/definition.nix`.
 
 1. **Files for the new system.** In a folder on tmpfs (RAM, never on disk
    or in git), make the tree nixos-anywhere copies onto the VPS:
