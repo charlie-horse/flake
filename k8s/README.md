@@ -10,5 +10,6 @@ Docs (canonical, in `docs/k8s/`):
   components, bootstrap
 - [sops-secrets.md](../docs/k8s/sops-secrets.md): the sops-encrypted Secrets in
   `secrets/` (rotation, adding one, the bootstrap key)
-- [apps/README.md](../docs/k8s/apps/README.md): operating the apps (certificates, OIDC
+- [cert-manager.md](../docs/k8s/cert-manager.md): certificates
+- [apps/README.md](../docs/k8s/apps/README.md): operating the apps (OIDC
   login, app Secrets, public edge)

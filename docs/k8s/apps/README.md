@@ -22,7 +22,6 @@ Terms:
 
 | Doc | App |
 | --- | --- |
-| [../cert-manager.md](../cert-manager.md) | cert-manager |
 | [authentik.md](authentik.md) | authentik |
 | [headlamp.md](headlamp.md) | Headlamp |
 | [edge.md](edge.md) | Public edge |

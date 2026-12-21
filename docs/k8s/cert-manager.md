@@ -1,6 +1,6 @@
 # cert-manager
 
-Terms and the list of apps: [apps/README.md](apps/README.md).
+Terms (cert-manager, Issuer, Certificate, ACME DNS-01): [apps/README.md](apps/README.md).
 
 Workloads get TLS from the ClusterIssuer `cluster-ca` (the workload
 intermediate under the YubiKey root, Secret `cert-manager/cluster-ca` from
