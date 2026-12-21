@@ -58,7 +58,7 @@ from the browser, which can't reach the cluster address.
 
 ## Updating the image
 
-`pkgs/open-terminal-image.nix` pins the upstream image, with one hash
+`pkgs/images/open-terminal.nix` pins the upstream image, with one hash
 per architecture (amd64, arm64). After a change merges,
 `.github/workflows/atproto-images.yml` builds both, pushes one multi-arch
 tag and prints its digest; pin it as `image.digest` in

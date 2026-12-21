@@ -2,7 +2,8 @@
 # issues as Certificates, exported to secrets/pki/<node>.yaml and installed
 # by modules/cluster/pki-sops.nix. With `bootstrapped = true`: the worker
 # leaves of nodes with `certs = "bootstrap"`, which the node requests
-# itself (bootstrap.nix, modules/cluster/kubelet-cert.nix; docs/pki.md#kubelet-bootstrap).
+# itself (k8s/components/infra/cluster-pki/bootstrap.nix,
+# modules/cluster/kubelet-cert.nix; docs/pki.md#kubelet-bootstrap).
 {
   lib,
   cluster,

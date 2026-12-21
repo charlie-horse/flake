@@ -8,7 +8,7 @@ Tranquil PDS, the Tangled knot and ATCR, in the namespace `atproto`
 ([Public edge](public-edge.md)).
 
 Images: Tranquil PDS, the knot and ATCR's AppView and hold are built from
-`pkgs/atproto-images/` and pushed to `ghcr.io/charlie-horse/flake/<image>`
+`pkgs/images/` and pushed to `ghcr.io/charlie-horse/flake/<image>`
 by `.github/workflows/atproto-images.yml` on `main`. A component whose
 `digest` is `null` runs no pods. To deploy or update one: merge the image
 change, run or wait for the workflow, copy the digest from its summary
@@ -58,7 +58,7 @@ proxied); Cloudflare's Universal SSL covers one level (`*.neuros.is`) only.
 - Health: `curl https://knot.neuros.is/xrpc/_health`; relay check:
   `kubectl -n atproto exec deploy/tangled-knot -- knot-server doctor`.
 - Register: tangled.org → Settings → Knots → add `knot.neuros.is`, signed
-  in as the owner DID set in `components/apps/atproto/tangled/`. If no relay
+  in as the owner DID set in `components/apps/atproto/tangled.nix`. If no relay
   has picked the knot up:
   `curl -X POST https://index.tangled.network/xrpc/com.atproto.sync.requestCrawl -H 'Content-Type: application/json' -d '{"hostname":"knot.neuros.is"}'`.
 - Git over HTTPS and over SSH (port 22 of the edge nodes) reach the knot

@@ -10,7 +10,7 @@
 # back and forwards SIGTERM. A missing replica means a first start; an
 # unreachable bucket makes restore retry, so it never starts empty over
 # existing state. An executor runs the spindle directly. Settings: env vars
-# of the pods (k8s/components/apps/tangled-spindle).
+# of the pods (k8s/components/apps/tangled-spindle.nix).
 { pkgs, tangled }:
 let
   inherit (pkgs) lib;

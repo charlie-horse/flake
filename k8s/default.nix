@@ -26,6 +26,7 @@ let
   # whole tree (except `deferred`, below) as one Kustomization and applies
   # namespaces and CRDs first. Manual bootstrap order: infra/*, flux,
   # apps/* (docs/k8s/README.md#bootstrap-fresh-cluster).
+  # Layout: a component is a directory only if it has 2+ files; each entry in components/apps/ is a component.
   components = {
     "infra/runtime-classes" = ./components/infra/runtime-classes.nix;
     "infra/rbac" = ./components/infra/rbac.nix;
@@ -42,8 +43,8 @@ let
     "apps/open-terminal" = ./components/apps/open-terminal.nix;
     "apps/garage" = ./components/apps/garage;
     "apps/atproto" = ./components/apps/atproto;
-    "apps/tangled-spindle" = ./components/apps/tangled-spindle;
-    "apps/lldap" = ./components/apps/lldap;
+    "apps/tangled-spindle" = ./components/apps/tangled-spindle.nix;
+    "apps/lldap" = ./components/apps/lldap.nix;
     "apps/minecraft" = ./components/apps/minecraft;
     "apps/edge" = ./components/apps/edge;
     "apps/uptime-kuma" = ./components/apps/uptime-kuma;

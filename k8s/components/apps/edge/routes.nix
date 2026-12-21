@@ -2,7 +2,7 @@
 #
 #   Gateway edge-<node>   one per cluster.edge.nodes; listeners web (HTTP),
 #                         websecure (HTTPS, Secret edge-tls), ssh, minecraft
-#   HTTPRoute             one per public hostname (../public-routes.nix),
+#   HTTPRoute             one per public hostname (./public-routes.nix),
 #                         plus the handle paths of *.<handleDomain>, the
 #                         Nix cache (niks3 and Garage) and the HTTP ->
 #                         HTTPS redirect
@@ -19,7 +19,7 @@
 let
   settings = import ./settings.nix { inherit cluster; };
   inherit (settings) namespace parentRefs;
-  table = import ../public-routes.nix { inherit cluster; };
+  table = import ./public-routes.nix { inherit cluster; };
   gatewayGroup = "gateway.networking.k8s.io";
 
   backend = s: {

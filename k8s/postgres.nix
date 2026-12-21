@@ -1,12 +1,25 @@
-# PostgreSQL for Tranquil PDS: a plain StatefulSet (official image), single
-# instance, data in a node-local volume (/var/lib/tranquil-pds/postgres).
+# PostgreSQL as a plain StatefulSet (official postgres image, `db.image`):
+# one instance, a Service named `db.name` on port 5432, data in a node-local
+# volume (localVolume) at `path` on `node`. `db` is the component's settings
+# (name, database, user, image, labels, password as an env `valueFrom`).
+# `pgdata`, when set, is passed as the PGDATA env var; `mountPath` is where
+# the volume is mounted. Exposed as k8sLib.postgres (./lib.nix); returns a
+# module fragment, put it in `imports`.
 #
-# The image's entrypoint starts as root, creates and chowns PGDATA (default
-# /var/lib/postgresql/18/docker, under the mount) and drops to the postgres
-# user, so this pod is `baseline`, not `restricted`.
-{ k8sLib, ... }:
+# The image's entrypoint starts as root, creates and chowns PGDATA (by
+# default /var/lib/postgresql/<major>/docker, under the mount) and drops to
+# the postgres user, so the pod is `baseline`, not `restricted`.
+{ localVolume }:
+{
+  namespace,
+  db,
+  node,
+  path,
+  size,
+  pgdata ? null,
+  mountPath ? "/var/lib/postgresql",
+}:
 let
-  inherit (import ./settings.nix) namespace db;
   pgIsReady = [
     "pg_isready"
     "-U"
@@ -17,12 +30,14 @@ let
 in
 {
   imports = [
-    (k8sLib.localVolume {
-      inherit namespace;
+    (localVolume {
+      inherit
+        namespace
+        node
+        path
+        size
+        ;
       name = db.name;
-      node = "r440";
-      path = "/var/lib/tranquil-pds/postgres";
-      size = "10Gi";
     })
   ];
 
@@ -57,7 +72,18 @@ in
                   name = "POSTGRES_PASSWORD";
                   valueFrom = db.password;
                 }
-              ];
+              ]
+              ++ (
+                if pgdata == null then
+                  [ ]
+                else
+                  [
+                    {
+                      name = "PGDATA";
+                      value = pgdata;
+                    }
+                  ]
+              );
               ports = [
                 {
                   name = "postgresql";
@@ -85,7 +111,7 @@ in
               volumeMounts = [
                 {
                   name = "data";
-                  mountPath = "/var/lib/postgresql";
+                  inherit mountPath;
                 }
                 {
                   name = "shm";

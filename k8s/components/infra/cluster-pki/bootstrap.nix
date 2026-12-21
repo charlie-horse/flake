@@ -9,7 +9,7 @@ let
   inherit (import ./settings.nix) namespace bootstrapDuration bootstrapGroupPrefix;
   inherit (import ./policy.nix { inherit lib; }) policy;
 
-  leaves = import ./leaves.nix {
+  leaves = import ../../../../cluster/pki-leaves.nix {
     inherit lib cluster;
     bootstrapped = true;
   };

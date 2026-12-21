@@ -17,7 +17,7 @@ reverse proxy) on each of them with the node's own network, on the ports in
   edge Gateway.
 
 The HTTP routes come from one table,
-`components/apps/public-routes.nix`. The certificate `edge/edge-tls` (Let's Encrypt) covers every hostname in
+`components/apps/edge/public-routes.nix`. The certificate `edge/edge-tls` (Let's Encrypt) covers every hostname in
 it.
 
 - **New hostname.** Add it to `public-routes.nix` (with its

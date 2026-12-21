@@ -1,6 +1,5 @@
-# Push the ATProto service images (pkgs/atproto-images) and the Open
-# Terminal image (pkgs/open-terminal-image.nix) to GHCR from main,
-# only those whose Nix build changed.
+# Push the images in pkgs/images (the ATProto services and Open Terminal)
+# to GHCR from main, only those whose Nix build changed.
 #
 #   plan      evaluates each image's store path per architecture and looks
 #             for the GHCR tag nix-<hash>. Images that already have it are
@@ -19,8 +18,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "pkgs/atproto-images/**"
-      - "pkgs/open-terminal-image.nix"
+      - "pkgs/images/**"
       - "parts/packages.nix"
       - "flake.lock"
       - ".github/workflows/atproto-images.yml"

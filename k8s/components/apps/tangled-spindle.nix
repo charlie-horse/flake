@@ -26,7 +26,7 @@ let
   };
   millSecret = "tangled-spindle-secrets";
   executorSecret = "tangled-spindle-executors";
-  garage = import ../garage/settings.nix;
+  garage = import ./garage/settings.nix;
   garageHost = garage.host cluster.clusterDomain;
 
   # From .github/workflows/atproto-images.yml on main.
@@ -34,7 +34,7 @@ let
   imageRepo = "ghcr.io/charlie-horse/flake/tangled-spindle";
   image = if digest == null then "${imageRepo}:main" else "${imageRepo}@${digest}";
 
-  secretExists = n: builtins.pathExists (../../../secrets + "/${namespace}/${n}.sops.yaml");
+  secretExists = n: builtins.pathExists (../../secrets + "/${namespace}/${n}.sops.yaml");
   replicasFor = secret: if digest != null && secretExists secret then 1 else 0;
 
   # Executor nodes and the jobs each runs at once. Every node here needs

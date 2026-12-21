@@ -2,9 +2,8 @@
 #
 # PURE DATA: no functions, no Nix paths, no secrets. Read by modules/cluster
 # (via the `cluster` specialArg from lib/mkServer.nix), parts/hosts.nix
-# (one server per entry of `nodes`),
-# k8s/components/infra/cluster-pki/leaves.nix and k8s/. Keep the shape
-# stable: add fields, don't rename them.
+# (one server per entry of `nodes`), cluster/pki-leaves.nix and k8s/.
+# Keep the shape stable: add fields, don't rename them.
 let
   # Shared by the edge nodes below. Worker only; the taint keeps every pod
   # off them but those that tolerate it (the edge and the per-node
@@ -125,7 +124,7 @@ in
   };
 
   # Tangled spindle (CI runner of the knot), namespace `tangled-spindle`
-  # (k8s/components/apps/tangled-spindle/). The hostname is the spindle's
+  # (k8s/components/apps/tangled-spindle.nix). The hostname is the spindle's
   # identity (did:web:<host>), and repositories name it: never change it.
   # Operator contact address of the Tangled knot and spindle, published by
   # their describeKnot / describeSpindle endpoints.

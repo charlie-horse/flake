@@ -2,7 +2,7 @@
 # `open-terminal`. Only Open WebUI talks to it, as an admin-level
 # integration: open-webui -> Service open-terminal:8000 -> pod :8000.
 #
-# Image: pkgs/open-terminal-image.nix (non-root, Nix, ssh). A Tailscale
+# Image: pkgs/images/open-terminal.nix (non-root, Nix, ssh). A Tailscale
 # sidecar (userspace, non-root) joins the tailnet as `tag:open-terminal`;
 # ssh goes through it. Namespace enforces `restricted`; no ServiceAccount
 # token, no host access; the edge and GPU taints keep it off those nodes.
@@ -21,7 +21,7 @@ let
   secretName = "open-terminal-secrets";
   port = 8000;
 
-  # pkgs/open-terminal-image.nix, pushed by .github/workflows/atproto-images.yml.
+  # pkgs/images/open-terminal.nix, pushed by .github/workflows/atproto-images.yml.
   # null: the `main` tag; pin the pushed digest here.
   image = {
     repo = "ghcr.io/charlie-horse/flake/open-terminal";

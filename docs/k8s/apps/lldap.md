@@ -6,7 +6,7 @@ LLDAP is a small LDAP user directory. Web UI:
 `kubectl -n lldap port-forward svc/lldap 17170:17170`, then
 http://localhost:17170, user `admin`. LDAP clients in the cluster use the
 Service `lldap.lldap.svc.cluster.local` and the base DN in
-`components/apps/lldap/default.nix`. Rule: give each LDAP client its own
+`components/apps/lldap.nix`. Rule: give each LDAP client its own
 user in the group `lldap_strict_readonly`, not the admin.
 
 The Secret `lldap/lldap-secrets`:

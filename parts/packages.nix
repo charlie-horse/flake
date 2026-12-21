@@ -7,7 +7,7 @@
     let
       pkgs = inputs.nixpkgs.legacyPackages.${system};
       pkiTools = pkgs.callPackage ../pkgs/pki-tools {
-        leaves = import ../k8s/components/infra/cluster-pki/leaves.nix {
+        leaves = import ../cluster/pki-leaves.nix {
           inherit (pkgs) lib;
           cluster = import ../cluster/definition.nix;
         };
@@ -54,25 +54,16 @@
         # kubelet-cert and kubelet-bootstrap-token (docs/pki.md#kubelet-bootstrap).
         kubelet-cert = pkgs.callPackage ../pkgs/kubelet-cert { };
       }
-      # <name>-image: the ATProto service images (pkgs/atproto-images).
+      # <name>-image: the images in pkgs/images (ATProto services, Open
+      # Terminal).
       // pkgs.lib.mapAttrs' (n: v: pkgs.lib.nameValuePair "${n}-image" v) (
-        import ../pkgs/atproto-images {
+        import ../pkgs/images {
           inherit pkgs;
           pkgsUnstable = inputs.nixpkgs-unstable.legacyPackages.${system};
-          # CI builds the images for x86_64 only.
+          # CI builds the spindle image for x86_64 only.
           tangled = if system == "x86_64-linux" then inputs.tangled.packages.${system} else null;
         }
       )
-      # The Open Terminal image (pkgs/open-terminal-image.nix), amd64 and arm64.
-      //
-        pkgs.lib.optionalAttrs
-          (pkgs.lib.elem system [
-            "x86_64-linux"
-            "aarch64-linux"
-          ])
-          {
-            open-terminal-image = import ../pkgs/open-terminal-image.nix { inherit pkgs; };
-          }
       # Installer ISO for the desktop host (lib/mkHost.nix).
       // (config.flake.lib.system.${system}.mkHostIso "famine").${system};
     };

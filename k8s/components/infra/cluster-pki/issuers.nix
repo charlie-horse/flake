@@ -26,10 +26,11 @@ let
       ;
   };
 
-  leaves = import ./leaves.nix { inherit lib cluster; };
+  leaves = import ../../../../cluster/pki-leaves.nix { inherit lib cluster; };
 
-  inherit (import ./policy.nix { inherit lib; }) labels issuerRef;
-  policy = (import ./policy.nix { inherit lib; }).policy namespace duration;
+  policyLib = import ./policy.nix { inherit lib; };
+  inherit (policyLib) labels issuerRef;
+  policy = policyLib.policy namespace duration;
 
   policyName = l: "cluster-pki-${l.name}";
   policyRole = "cert-manager-policy:${namespace}";

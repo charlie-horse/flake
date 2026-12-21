@@ -8,10 +8,10 @@
 #
 # One replica, state in a node-local volume (/data): repos/, lfs/,
 # sealed-keys, ssh_host_key. Secret atproto/tangled-knot-secrets (sops:
-# KNOT_MASTER_KEY, unseals sealed-keys). Image: pkgs/atproto-images/
+# KNOT_MASTER_KEY, unseals sealed-keys). Image: pkgs/images/
 # tangled-knot.nix, pushed to GHCR by .github/workflows/atproto-images.yml;
 # replicas 0 while digest is null.
-# CI runner: the spindle (apps/tangled-spindle).
+# CI runner: the spindle (apps/tangled-spindle.nix).
 # Operation: docs/k8s/apps/atproto.md
 {
   lib,

@@ -54,7 +54,7 @@
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
 
-    # The Tangled spindle (CI runner) image, pkgs/atproto-images/
+    # The Tangled spindle (CI runner) image, pkgs/images/
     # tangled-spindle.nix: the Tangled monorepo at a release tag. No
     # nixpkgs.follows, so the spindle and its microVM image are upstream's
     # tested set; move it with the tag.
