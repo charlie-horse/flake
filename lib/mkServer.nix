@@ -14,9 +14,10 @@ let
     ;
 in
 {
-  # Server host builder. Unlike mkHost it does NOT import ../modules
-  # wholesale: a server gets its host dir, modules/cluster, the server
-  # baseline (modules/server) and `modules`.
+  # Server host builder. Unlike mkHost it does NOT import modules/desktop:
+  # a server gets its host dir, modules/cluster, the server baseline
+  # (modules/server, which imports the modules/shared files) and
+  # `modules`.
   #   mkServer {
   #       path = ./hosts/c4130;         # host dir (or file)
   #       name = "c4130";               # optional; default: path's base name

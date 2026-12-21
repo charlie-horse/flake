@@ -1,5 +1,4 @@
-# YubiKey smart-card support on every host (servers import this from
-# modules/server, the desktops get it with modules/ wholesale):
+# YubiKey smart-card support on every host (modules/shared):
 #
 #   pcscd                the smart-card daemon (PC/SC), with the CCID driver
 #   sops, age-plugin-yubikey, ykman   on PATH for every user

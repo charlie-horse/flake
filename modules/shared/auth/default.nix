@@ -1,9 +1,6 @@
 # Authentication policy for every host: sshd, sudo, polkit, the console
-# and the desktop's YubiKey. Servers import this directory from
-# modules/server/default.nix; the desktops get it with modules/ wholesale
-# (modules/default.nix imports a directory's default.nix only, so the
-# helper file u2f-keys is not a module). Registering keys, enabling and
-# recovery: docs/auth.md, "custom.auth".
+# and the desktop's YubiKey (modules/shared). Registering keys, enabling
+# and recovery: docs/auth.md, "custom.auth".
 #
 # hardwareFactor needs a SECOND FIDO2 key registered (u2f-keys: two
 # credentials, rsshKeys: two sk- keys; both asserted). In Linux-PAM
@@ -265,7 +262,7 @@ in
 
       rsshKeys = mkOption {
         type = types.listOf types.str;
-        # admin's FIDO2 (sk-) SSH login keys, set in modules/system/admin.nix:
+        # admin's FIDO2 (sk-) SSH login keys, set in modules/shared/admin.nix:
         # one place to replace a key. Plain keys are left out: a key that
         # needs no touch on the YubiKey would not be a hardware factor.
         default = filter (hasPrefix "sk-") config.users.users.admin.openssh.authorizedKeys.keys;
@@ -273,7 +270,7 @@ in
         description = ''
           Public keys (authorized_keys format) whose signature through the
           forwarded ssh-agent authenticates sudo. By default admin's FIDO2
-          (`sk-`) SSH login keys (modules/system/admin.nix). Kept in a
+          (`sk-`) SSH login keys (modules/shared/admin.nix). Kept in a
           root-owned store file, never in a user-writable authorized_keys.
         '';
       };
@@ -294,7 +291,7 @@ in
       pam_u2f as an alternative to the password in every PAM service
       (NixOS's security.pam.u2f, per-user mappings in
       ~/.config/Yubico/u2f_keys). Set by custom.yubikey.enable
-      (modules/system/yubikey.nix), which also places the mapping'';
+      (modules/desktop/system/yubikey.nix), which also places the mapping'';
   };
 
   config = mkMerge [
@@ -381,7 +378,7 @@ in
             && u2fCredentials (lib.head u2fMappings) >= 2;
           message = ''
             custom.auth.hardwareFactor: u2fKeysFile (by default
-            modules/system/auth/u2f-keys) must hold one
+            modules/shared/auth/u2f-keys) must hold one
             `admin:<KeyHandle>,<UserKey>,<CoseType>,<Options>:<second key>`
             line with at least TWO credentials. Register both keys first
             (docs/auth.md, "Registering the keys"):
@@ -396,7 +393,7 @@ in
             custom.auth.hardwareFactor: rsshKeys holds ${toString (length (filter (hasPrefix "sk-") hw.rsshKeys))} sk- key(s); at least TWO are
             required (one per FIDO2 key). By default rsshKeys is admin's sk-
             keys in users.users.admin.openssh.authorizedKeys.keys
-            (modules/system/admin.nix): make an `ssh:admin` resident key on
+            (modules/shared/admin.nix): make an `ssh:admin` resident key on
             the second key and add its public key there (docs/auth.md,
             "Registering the keys"):
               ssh-keygen -t ed25519-sk -O resident -O application=ssh:admin'';

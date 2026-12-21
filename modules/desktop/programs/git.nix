@@ -12,7 +12,7 @@ let
     toGitINI
     ;
   # The ssh:admin FIDO2 key (admin's sk- authorized key,
-  # modules/system/admin.nix): git signs through the ssh agent with it.
+  # modules/shared/admin.nix): git signs through the ssh agent with it.
   signingKey =
     lib.findFirst (lib.hasPrefix "sk-") null
       config.users.users.admin.openssh.authorizedKeys.keys;

@@ -6,11 +6,11 @@
   imports = [
     ./tailscale.nix
     # The flake's binary cache as a substituter (custom.nixCache.*).
-    # Shared with the desktops, which get modules/system wholesale.
+    # Shared with the desktops (modules/shared).
     ../shared/nix-cache.nix
     # sops-nix (secrets/<host>.yaml, secrets/common.yaml) and the admin
-    # account (wheel). The desktops get both with modules/ wholesale, plus
-    # their own user (modules/system/user.nix). Host-specific admin
+    # account (wheel). The desktops get both through modules/shared, plus
+    # their own user (modules/desktop/system/user.nix). Host-specific admin
     # settings live in the host's directory.
     ../shared/sops.nix
     ../shared/admin.nix

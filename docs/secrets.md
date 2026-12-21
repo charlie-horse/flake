@@ -11,7 +11,7 @@ declares it. Add a row for every new secret. In-cluster sops Secrets:
 
 Every host runs pcscd (the smart-card daemon) and has sops and
 age-plugin-yubikey installed, and sops finds the YubiKey by itself
-(`modules/system/yubikey-tools.nix`). On a host, with the YubiKey plugged
+(`modules/shared/yubikey-tools.nix`). On a host, with the YubiKey plugged
 in, from a checkout of this repo:
 
 1. Run `sops …`.

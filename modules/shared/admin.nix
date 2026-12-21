@@ -17,7 +17,7 @@ in
 {
   # sops.secrets.admin-password (neededForUsers) and its derived hash.
   # builtins.path: only this file goes to the store, not the flake source
-  # (modules/system/sops.nix, header).
+  # (modules/shared/sops.nix, header).
   custom.sopsPasswords.admin.sopsFile = builtins.path {
     path = "${inputs.self}/secrets/common.yaml";
     name = "common.yaml";
@@ -39,5 +39,5 @@ in
   };
 
   # sudo, polkit, console and sshd policy (admin's password, or the
-  # hardware factor): modules/system/auth.
+  # hardware factor): modules/shared/auth.
 }

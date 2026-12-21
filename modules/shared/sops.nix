@@ -1,6 +1,5 @@
-# sops-nix on every host (desktops via modules/, servers via
-# modules/server/default.nix). Operating it: docs/auth.md, "sops-nix on the
-# hosts".
+# sops-nix on every host (modules/shared). Operating it: docs/auth.md,
+# "sops-nix on the hosts".
 #
 # Every sops file goes through builtins.path (defaultSopsFile below too), so
 # a host's closure holds only its own sops files, not the flake source.
@@ -192,7 +191,7 @@ in
           || (
             !config.systemd.sysusers.enable && !(options.services ? userborn && config.services.userborn.enable)
           );
-        message = "modules/system/sops.nix: custom.sopsPasswords needs the perl `users` activation script (no systemd.sysusers, no userborn).";
+        message = "modules/shared/sops.nix: custom.sopsPasswords needs the perl `users` activation script (no systemd.sysusers, no userborn).";
       }
     ];
 

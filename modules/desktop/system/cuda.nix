@@ -21,7 +21,7 @@ in
     default = false;
   };
   config = mkIf (gpu == "nvidia") {
-    # nixpkgs' CUDA cache (modules/system/nix-cache.nix).
+    # nixpkgs' CUDA cache (modules/shared/nix-cache.nix).
     custom.nixCache.cuda.enable = true;
     environment.systemPackages = with pkgs.cudaPackages; [
       cudatoolkit

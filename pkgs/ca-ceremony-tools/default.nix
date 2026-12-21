@@ -2,7 +2,7 @@
 # step + step-kms-plugin, ca-pcscd, ca-ceremony = ./ceremony.sh, sops,
 # age-plugin-yubikey, yq, softhsm for MODE=rehearsal, ca-openssl), as one
 # package entered ad hoc with `nix shell <flake>#ca-ceremony-tools`. No host
-# installs it; hosts run pcscd (modules/system/yubikey-tools.nix).
+# installs it; hosts run pcscd (modules/shared/yubikey-tools.nix).
 # Usage and gotchas: docs/pki.md, "Tools: ca-ceremony-tools".
 # Nothing here writes to the card by itself (slot 82 and FIDO2 untouched).
 {
