@@ -53,7 +53,7 @@ bucket, addresses and public key: `cluster/definition.nix` `nixCache` and
   Service `garage/garage-web`, and kube-proxy sends the request to the
   Garage on the same node, else to any. Garage picks the bucket by the
   host name: the bucket's name plus `.web.garage`.
-- **Read, other clients** (Famine, CI): `https://cache.neuros.is`, with a
+- **Read, other clients** (famine, CI): `https://cache.neuros.is`, with a
   netrc line (`machine cache.neuros.is login <user> password <pw>`). The
   edge checks the password and sends the request to `garage/garage-web`
   on the edge node; the bucket has the alias `cache.neuros.is`. Only the
@@ -130,9 +130,9 @@ After the merge, in this order:
    ([public edge](k8s/apps/public-edge.md)).
 3. **CI's netrc:**
    `secret ci-netrc | gh secret set NIX_CACHE_NETRC --repo charlie-horse/flake`.
-4. **Famine's netrc:** `sops secrets/famine.yaml`, key `nix-cache-netrc`,
+4. **famine's netrc:** `sops secrets/famine.yaml`, key `nix-cache-netrc`,
    value the output of `secret famine-netrc` (pasted in the editor, never
-   on a command line). PR, merge, switch Famine.
+   on a command line). PR, merge, switch famine.
 5. **Cluster nodes:** switch r440, c4130 (GC first,
    [c4130.md](hosts/c4130.md#deploying-c4130)) and m2mini (with its
    `--override-input`, [m2mini.md](hosts/m2mini.md#deploy)), one at a
@@ -147,7 +147,7 @@ After the merge, in this order:
    `curl -sI https://cache.neuros.is/nix-cache-info` → 401,
    `cache-control: private, no-store`;
    `curl -s --netrc-file probe.netrc https://cache.neuros.is/nix-cache-info`
-   → `StoreDir: /nix/store`; then `shred -u probe.netrc`. On Famine:
+   → `StoreDir: /nix/store`; then `shred -u probe.netrc`. On famine:
    `sudo nix store info --store https://cache.neuros.is --option netrc-file /run/secrets/nix-cache-netrc`.
 
 ### Flake outputs from main

@@ -26,7 +26,7 @@ in
     )).custom;
 
   flake.nixosConfigurations = lib.merge [
-    (lib.system.x86_64-linux.mkHost ../hosts/Famine)
+    (lib.system.x86_64-linux.mkHost ../hosts/famine)
 
     # Servers: only the host dir + modules/cluster + modules/server (no
     # desktop or home-manager; sops-nix and the admin account come through

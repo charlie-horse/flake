@@ -16,9 +16,9 @@
 let
   repo = "charlie-horse/flake";
   dir = "/var/lib/flake-checks";
-  # Left out: the Famine ISO (large, past niks3's NAR size limit).
+  # Left out: the famine ISO (large, past niks3's NAR size limit).
   skip = pkgs.writeText "flake-outputs-skip.json" (
-    builtins.toJSON [ "packages.x86_64-linux.Famine" ]
+    builtins.toJSON [ "packages.x86_64-linux.famine" ]
   );
 in
 {

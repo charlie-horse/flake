@@ -52,11 +52,11 @@ at it.
 | Remote-build SSH key `nixremote` (shared by the cluster nodes) | `nix-builder-ssh-key` in `secrets/nix-builders.yaml`; public half `nixBuilders.publicKey` in `cluster/definition.nix` | [build-cache.md](build-cache.md#remote-builds) |
 | Tailscale auth key (reinstall only) | `/var/lib/tailscale/authkey` (root, 0600) on the new server; delete after enrolment | admin console: pre-approved, non-ephemeral, tagged `tag:node` ([cluster.md](cluster.md#tailscale)) |
 | Admin password | `admin-password` (plaintext) in `secrets/common.yaml` | `sops secrets/common.yaml`, switch every host ([auth.md](auth.md#sops-nix-on-the-hosts)) |
-| charlie's password (Famine only) | `charlie-password` in `secrets/famine.yaml` | `sops secrets/famine.yaml` |
+| charlie's password (famine only) | `charlie-password` in `secrets/famine.yaml` | `sops secrets/famine.yaml` |
 | sops-nix host identities | each host's `/etc/ssh/ssh_host_ed25519_key` (never in git); its `ssh-to-age` recipient is an anchor in `.sops.yaml` | a reinstalled host has a new key ([auth.md](auth.md#sops-nix-on-the-hosts)) |
 | sops admin identities | admin YubiKey, PIV slot 82 (`admin_yubikey`); offline passphrase-protected backup age key (`admin_backup`). The same YubiKey holds FIDO2 `ssh:admin` and the root CA key ([pki.md](pki.md#yubikey-root-ca)). PINs are never in git | never `ykman piv reset` it. `age-plugin-yubikey --generate`, `age-keygen \| age -p`, `ssh-keygen -t ed25519-sk -O resident` |
 | YubiKey PIV PUK | `yubikey-19830800-piv-puk` in `secrets/admin.yaml` (admin keys only) | unblocks the PIV PIN after 3 wrong tries; while the PIN is blocked, read `admin.yaml` with `admin_backup` |
-| Desktop YubiKey files | `pam-yubikeys` in `secrets/famine.yaml` | made at Famine with the YubiKey ([hosts/famine.md](hosts/famine.md)) |
+| Desktop YubiKey files | `pam-yubikeys` in `secrets/famine.yaml` | made at famine with the YubiKey ([hosts/famine.md](hosts/famine.md)) |
 | Cloud session: Tailscale auth key, sudo password, YubiKey PIN | env vars of the Claude Code cloud environment ([CLAUDE.md](../CLAUDE.md#access)) | environment settings |
 
 No plaintext secret goes into git, the Nix store or a command line; in git
