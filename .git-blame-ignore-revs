@@ -1,5 +1,13 @@
-# Formatting-only commits, skipped by `git blame` (GitHub does this
-# automatically; locally: git config blame.ignoreRevsFile .git-blame-ignore-revs).
+# Formatting-only and rename-only commits, skipped by `git blame` (GitHub
+# does this automatically; locally:
+# git config blame.ignoreRevsFile .git-blame-ignore-revs).
+# A listed hash must be a commit on main.
 
 # nix fmt: reformat every .nix file (formatting only)
 028aea4add8c11400fb69d920286f69f6771003f
+
+# Rename host Famine to famine
+b08789aef9d1451c220282a087afbf8bdd8e57d7
+
+# Move every repo option under custom. (rename only)
+09c7c97c9bae466d644439936accd7aa9d45ba93
