@@ -18,9 +18,9 @@ let
         ) (builtins.readDir dir)
       )
     );
-  # modules/cluster and modules/server are server-only (lib/system/
-  # mkServer.nix imports them). The mkHost hosts, which import this file,
-  # must not get them.
+  # modules/cluster and modules/server are server-only (lib/mkServer.nix
+  # imports them). The mkHost hosts, which import this file, must not get
+  # them.
   serverOnly = [
     "${./.}/cluster"
     "${./.}/server"

@@ -1,7 +1,7 @@
 # Cluster definition: network, public services and nodes of the cluster.
 #
 # PURE DATA: no functions, no Nix paths, no secrets. Read by modules/cluster
-# (via the `cluster` specialArg from lib/system/mkServer.nix),
+# (via the `cluster` specialArg from lib/mkServer.nix),
 # k8s/components/infra/cluster-pki/leaves.nix and k8s/. Keep the shape
 # stable: add fields, don't rename them.
 let

@@ -17,9 +17,6 @@ let
   inherit (lib.strings)
     makeBinPath
     ;
-  inherit (lib.custom)
-    flakePath
-    ;
   inherit (pkgs)
     writeScript
     ;
@@ -27,6 +24,12 @@ let
   inherit (inputs.generators)
     nixosGenerate
     ;
+
+  # The flake source as a named store path (https://nix.dev/anti-patterns).
+  flakePath = builtins.path {
+    path = ../.;
+    name = "flake";
+  };
 in
 {
   mkHost =

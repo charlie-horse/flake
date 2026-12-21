@@ -73,7 +73,7 @@
           {
             open-terminal-image = import ../pkgs/open-terminal-image.nix { inherit pkgs; };
           }
-      # Installer ISO for the desktop host (lib/system/mkHost.nix).
+      # Installer ISO for the desktop host (lib/mkHost.nix).
       // (config.flake.lib.system.${system}.mkHostIso "famine").${system};
     };
 }

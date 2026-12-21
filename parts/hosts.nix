@@ -20,17 +20,18 @@ in
       final: _: {
         custom = import ../lib {
           inherit inputs;
+          inherit (config) systems;
           lib = final;
         };
       }
     )).custom;
 
-  flake.nixosConfigurations = lib.merge [
+  flake.nixosConfigurations = inputs.nixpkgs.lib.mergeAttrsList [
     (lib.system.x86_64-linux.mkHost ../hosts/famine)
 
     # Servers: only the host dir + modules/cluster + modules/server (no
     # desktop or home-manager; sops-nix and the admin account come through
-    # modules/server). See lib/system/mkServer.nix.
+    # modules/server). See lib/mkServer.nix.
     (lib.system.x86_64-linux.mkServer {
       path = ../hosts/c4130;
       nixpkgs = inputs.nixpkgs;
