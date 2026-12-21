@@ -4,9 +4,6 @@
 let
   # Every node but the edge nodes (cluster.edge.nodes).
   workloadNodes = removeAttrs cluster.nodes (cluster.edge.nodes or [ ]);
-in
-{
-  inherit workloadNodes;
 
   # A node-local volume: a hostPath PersistentVolume pinned to `node` and
   # pre-bound (claimRef) to the claim of the same name in `namespace`, plus
@@ -57,6 +54,12 @@ in
         };
       };
     };
+in
+{
+  inherit workloadNodes localVolume;
+
+  # PostgreSQL StatefulSet, Service and volume (./postgres.nix).
+  postgres = import ./postgres.nix { inherit localVolume; };
 
   # Tolerations for every taint of the workloadNodes (cluster/definition.nix,
   # nodes.<n>.taints), for workloads that must run on each of them (one

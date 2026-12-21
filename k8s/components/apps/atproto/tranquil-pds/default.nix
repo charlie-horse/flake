@@ -6,7 +6,7 @@
 #   https://*.<handleDomain> (handle resolution) -> apps/edge
 #     -> the same Service
 #
-# One replica; repos in PostgreSQL (./postgres.nix), blobs in a node-local
+# One replica; repos in PostgreSQL (k8sLib.postgres), blobs in a node-local
 # volume. Accounts are did:web:<handle>, hosted here, or did:plc. Login:
 # password/passkey, or SSO through authentik's provider `tranquil-pds`
 # (group `pds-users`); new accounts need an invite code either way. Secret atproto/tranquil-pds-secrets (sops). Image:
@@ -89,7 +89,12 @@ let
 in
 {
   imports = [
-    ./postgres.nix
+    (k8sLib.postgres {
+      inherit namespace db;
+      node = "r440";
+      path = "/var/lib/tranquil-pds/postgres";
+      size = "10Gi";
+    })
     (k8sLib.localVolume {
       inherit namespace name;
       node = "r440";

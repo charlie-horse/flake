@@ -1,6 +1,6 @@
 # authentik server and worker from the authentik Helm chart
 # (charts.authentik, image ghcr.io/goauthentik/server). The chart's bundled
-# postgresql subchart is off (postgres.nix runs our own).
+# postgresql subchart is off (k8sLib.postgres runs our own, in default.nix).
 {
   lib,
   pkgs,

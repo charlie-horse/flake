@@ -37,7 +37,7 @@ in
   };
 
   # authentik server and worker (the bundled postgresql subchart is off;
-  # components/apps/authentik/postgres.nix runs its own).
+  # k8sLib.postgres in components/apps/authentik runs its own).
   authentik = fetch {
     repo = "https://charts.goauthentik.io";
     name = "authentik";
