@@ -56,7 +56,7 @@
       }
       # <name>-image: the ATProto service images (pkgs/atproto-images).
       // pkgs.lib.mapAttrs' (n: v: pkgs.lib.nameValuePair "${n}-image" v) (
-        import ../pkgs/atproto-images {
+        import ../pkgs/images {
           inherit pkgs;
           pkgsUnstable = inputs.nixpkgs-unstable.legacyPackages.${system};
           # CI builds the images for x86_64 only.
@@ -71,7 +71,7 @@
             "aarch64-linux"
           ])
           {
-            open-terminal-image = import ../pkgs/open-terminal-image.nix { inherit pkgs; };
+            open-terminal-image = import ../pkgs/images/open-terminal.nix { inherit pkgs; };
           }
       # Installer ISO for the desktop host (lib/mkHost.nix).
       // (config.flake.lib.system.${system}.mkHostIso "famine").${system};
