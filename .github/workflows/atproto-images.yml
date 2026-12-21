@@ -2,10 +2,13 @@
 # Terminal image (pkgs/open-terminal-image.nix) to GHCR from main,
 # only those whose Nix build changed.
 #
-#   plan   evaluates each image's store path and looks for the GHCR tag
-#          nix-<store hash>. Images that already have it are skipped.
-#   image  builds and pushes each remaining image, tagged <sha12>, main and
-#          nix-<store hash>.
+#   plan      evaluates each image's store path per architecture and looks
+#             for the GHCR tag nix-<hash>. Images that already have it are
+#             skipped.
+#   image     builds each remaining image on a runner of each architecture
+#             and pushes it as nix-<hash>-<arch>.
+#   manifest  joins those into one multi-arch tag per image, tagged <sha12>,
+#             main and nix-<hash>.
 #
 # Pin each printed digest in its component under
 # k8s/components/apps/ (atproto/, open-terminal.nix).
@@ -32,6 +35,8 @@ concurrency:
 
 env:
   IMAGES: tranquil-pds tangled-knot tangled-spindle atcr-appview atcr-hold open-terminal
+  # Images also built for arm64; the rest are amd64 only.
+  ARM64_IMAGES: open-terminal
 
 jobs:
   plan:
@@ -44,6 +49,7 @@ jobs:
       packages: read
     outputs:
       images: ${{ steps.plan.outputs.images }}
+      builds: ${{ steps.plan.outputs.builds }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,32 +63,51 @@ jobs:
           install_url: https://releases.nixos.org/nix/nix-2.35.6/install
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           extra_nix_config: ${{ steps.nix-cache.outputs.nix-conf }}
-      # A missing tag, or any failed lookup, marks the image changed.
+      # The tag is the store hash for one architecture, or a hash of
+      # all architectures' store paths. A missing tag, or any failed
+      # lookup, marks the image changed.
       - id: plan
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           echo "$TOKEN" | skopeo login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          changed=()
+          images='[]'
+          builds='[]'
           for image in $IMAGES; do
-            out=$(nix eval --raw ".#packages.x86_64-linux.$image-image.outPath")
-            tag="nix-$(basename "$out" | cut -c1-32)"
+            arches=amd64
+            [[ " $ARM64_IMAGES " == *" $image "* ]] && arches="amd64 arm64"
+            outs=()
+            for arch in $arches; do
+              system=$([ "$arch" = arm64 ] && echo aarch64-linux || echo x86_64-linux)
+              outs+=("$(nix eval --raw ".#packages.$system.$image-image.outPath")")
+            done
+            if [ "${#outs[@]}" = 1 ]; then
+              tag="nix-$(basename "${outs[0]}" | cut -c1-32)"
+            else
+              tag="nix-$(printf '%s\n' "${outs[@]}" | sha256sum | cut -c1-32)"
+            fi
             repo="ghcr.io/${GITHUB_REPOSITORY,,}/$image"
             if skopeo inspect --raw "docker://$repo:$tag" > /dev/null 2>&1; then
               echo "$image: unchanged ($tag)" | tee -a "$GITHUB_STEP_SUMMARY"
-            else
-              echo "$image: changed ($tag)" | tee -a "$GITHUB_STEP_SUMMARY"
-              changed+=("$image")
+              continue
             fi
+            echo "$image: changed ($tag, $arches)" | tee -a "$GITHUB_STEP_SUMMARY"
+            images=$(jq -c --arg i "$image" --arg t "$tag" --arg a "$arches" \
+              '. + [{image: $i, tag: $t, arches: $a}]' <<< "$images")
+            for arch in $arches; do
+              builds=$(jq -c --arg i "$image" --arg t "$tag" --arg a "$arch" \
+                '. + [{image: $i, tag: $t, arch: $a}]' <<< "$builds")
+            done
           done
-          echo "images=$(jq -cn '$ARGS.positional' --args "${changed[@]}")" >> "$GITHUB_OUTPUT"
+          echo "images=$images" >> "$GITHUB_OUTPUT"
+          echo "builds=$builds" >> "$GITHUB_OUTPUT"
 
   image:
-    name: Push ${{ matrix.image }}
+    name: Push ${{ matrix.image }} (${{ matrix.arch }})
     needs: [plan]
-    if: needs.plan.outputs.images != '[]'
-    runs-on: ubuntu-24.04
+    if: needs.plan.outputs.builds != '[]'
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 90
     permissions:
       contents: read
@@ -90,7 +115,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ${{ fromJSON(needs.plan.outputs.images) }}
+        include: ${{ fromJSON(needs.plan.outputs.builds) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -109,24 +134,54 @@ jobs:
       - name: nix build .#${{ matrix.image }}-image
         env:
           IMAGE: ${{ matrix.image }}
+          ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
-          nix build -L --out-link stream ".#packages.x86_64-linux.$IMAGE-image"
+          system=$([ "$ARCH" = arm64 ] && echo aarch64-linux || echo x86_64-linux)
+          nix build -L --out-link stream ".#packages.$system.$IMAGE-image"
           ./stream > image.tar
-          echo "TAG=nix-$(basename "$(readlink stream)" | cut -c1-32)" >> "$GITHUB_ENV"
 
       - name: Push to GHCR
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE: ${{ matrix.image }}
+          TAG: ${{ matrix.tag }}
+          ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
           repo="ghcr.io/${GITHUB_REPOSITORY,,}/$IMAGE"
           echo "$TOKEN" | skopeo login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          skopeo copy --digestfile digest docker-archive:image.tar "docker://$repo:${GITHUB_SHA::12}"
-          skopeo copy docker-archive:image.tar "docker://$repo:main"
-          skopeo copy docker-archive:image.tar "docker://$repo:$TAG"
-          digest=$(cat digest)
+          skopeo copy docker-archive:image.tar "docker://$repo:$TAG-$ARCH"
+
+  manifest:
+    name: Tag ${{ matrix.image }}
+    needs: [plan, image]
+    if: needs.plan.outputs.images != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.images) }}
+    steps:
+      - name: Push the multi-arch tags
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE: ${{ matrix.image }}
+          TAG: ${{ matrix.tag }}
+          ARCHES: ${{ matrix.arches }}
+        run: |
+          set -euo pipefail
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}/$IMAGE"
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          sources=()
+          for arch in $ARCHES; do sources+=("$repo:$TAG-$arch"); done
+          docker buildx imagetools create \
+            -t "$repo:${GITHUB_SHA::12}" -t "$repo:main" -t "$repo:$TAG" "${sources[@]}"
+          digest=$(docker buildx imagetools inspect "$repo:$TAG" --format '{{json .Manifest}}' | jq -r .digest)
           echo "pushed $repo@$digest"
           {
             echo "### $IMAGE image"

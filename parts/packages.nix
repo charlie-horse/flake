@@ -63,8 +63,8 @@
           tangled = if system == "x86_64-linux" then inputs.tangled.packages.${system} else null;
         }
       )
-      # The Open Terminal image (pkgs/open-terminal-image.nix); amd64 base only.
-      // pkgs.lib.optionalAttrs (system == "x86_64-linux") {
+      # The Open Terminal image (pkgs/open-terminal-image.nix), amd64 and arm64.
+      // pkgs.lib.optionalAttrs (pkgs.lib.elem system [ "x86_64-linux" "aarch64-linux" ]) {
         open-terminal-image = import ../pkgs/open-terminal-image.nix { inherit pkgs; };
       }
       # Installer ISO for the desktop host (lib/system/mkHost.nix).
