@@ -9,7 +9,7 @@ let
   imageRepo = "ghcr.io/charlie-horse/flake/pki-export";
   image = if digest == null then "${imageRepo}:main" else "${imageRepo}@${digest}";
 
-  leafSecrets = map (l: l.name) (import ./leaves.nix { inherit lib cluster; });
+  leafSecrets = map (l: l.name) (import ../../../../cluster/pki-leaves.nix { inherit lib cluster; });
 
   tokenDir = "/var/run/secrets/pki-export-github";
 in

@@ -7,7 +7,7 @@
     let
       pkgs = inputs.nixpkgs.legacyPackages.${system};
       pkiTools = pkgs.callPackage ../pkgs/pki-tools {
-        leaves = import ../k8s/components/infra/cluster-pki/leaves.nix {
+        leaves = import ../cluster/pki-leaves.nix {
           inherit (pkgs) lib;
           cluster = import ../cluster/definition.nix;
         };

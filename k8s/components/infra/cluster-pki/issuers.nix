@@ -26,7 +26,7 @@ let
       ;
   };
 
-  leaves = import ./leaves.nix { inherit lib cluster; };
+  leaves = import ../../../../cluster/pki-leaves.nix { inherit lib cluster; };
 
   inherit (import ./policy.nix { inherit lib; }) labels issuerRef;
   policy = (import ./policy.nix { inherit lib; }).policy namespace duration;

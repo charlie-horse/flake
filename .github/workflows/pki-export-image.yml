@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths:
       - "pkgs/pki-tools/**"
-      - "k8s/components/infra/cluster-pki/leaves.nix"
+      - "cluster/pki-leaves.nix"
       - "cluster/definition.nix"
       - "parts/packages.nix"
       - "flake.lock"

@@ -17,7 +17,7 @@ let
   dir = dirOf kubelet.cert;
 
   leaves = lib.filter (l: l.node == cfg.name) (
-    import ../../k8s/components/infra/cluster-pki/leaves.nix {
+    import ../../cluster/pki-leaves.nix {
       inherit lib cluster;
       bootstrapped = true;
     }
