@@ -1,3 +1,6 @@
+# Modules only the desktops get (lib/mkHost.nix imports this directory).
+# Imports every .nix file below it, and every directory that has a
+# default.nix, so a new module needs no import line.
 { lib, ... }:
 let
   modules =

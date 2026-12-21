@@ -32,6 +32,8 @@ let
   };
 in
 {
+  # Desktop host builder: a desktop gets modules/desktop, modules/shared
+  # and its host file `path`. Servers use mkServer (lib/mkServer.nix).
   mkHost =
     path:
     let
