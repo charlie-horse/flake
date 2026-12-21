@@ -1,6 +1,6 @@
 # Tailscale on every server, declaratively. The flags below must match the
 # live prefs (`tailscale debug prefs`); per-host values are
-# server.tailscale.* in configuration.nix.
+# custom.server.tailscale.* in configuration.nix.
 #
 #   - tailscaled-set (every start of the unit: boot, any switch that changes
 #     the flags) runs `tailscale set <setFlags>`. `set` only touches the
@@ -18,7 +18,7 @@
 }:
 let
   inherit (lib) mkOption types concatStringsSep;
-  cfg = config.server.tailscale;
+  cfg = config.custom.server.tailscale;
 
   b = v: if v then "true" else "false";
   setFlags = [
@@ -40,7 +40,7 @@ let
     ) "--advertise-tags=${concatStringsSep "," cfg.advertiseTags}";
 in
 {
-  options.server.tailscale = {
+  options.custom.server.tailscale = {
     ssh = mkOption {
       type = types.bool;
       default = true;
@@ -107,7 +107,7 @@ in
     assertions = [
       {
         assertion = lib.hasPrefix "/" cfg.authKeyFile && !(lib.hasPrefix builtins.storeDir cfg.authKeyFile);
-        message = "server.tailscale.authKeyFile must be an absolute path outside the Nix store.";
+        message = "custom.server.tailscale.authKeyFile must be an absolute path outside the Nix store.";
       }
     ];
 

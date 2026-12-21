@@ -12,7 +12,7 @@
   ...
 }:
 let
-  cfg = config.clusterNode;
+  cfg = config.custom.cluster;
   name = cfg.name;
   # Fixed member order, so the generated config stays the same.
   memberOrder = [

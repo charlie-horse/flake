@@ -5,7 +5,7 @@
 #   nvidia  gpu nodes only (cluster.nodes.<n>.gpu): nodeSelector
 #           nvidia.com/gpu.present=true
 #   crun    optional, off (`enableCrun`); only together with
-#           clusterNode.crun.enable on those nodes and a node label that
+#           custom.cluster.crun.enable on those nodes and a node label that
 #           crunNodeSelector names
 { lib, cluster, ... }:
 let

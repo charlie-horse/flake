@@ -7,7 +7,7 @@
   ...
 }:
 let
-  cfg = config.clusterNode;
+  cfg = config.custom.cluster;
   name = cfg.name;
 
   # By roles, not rollout stage: the set the export job writes to secrets/pki/<node>.yaml.
@@ -180,7 +180,7 @@ in
         # A node with certs = "bootstrap" and no other role has no file.
         assertion = leaves == [ ] || pkiSopsExists;
         message = ''
-          clusterNode: secrets/pki/${name}.yaml does not exist (the export
+          custom.cluster: secrets/pki/${name}.yaml does not exist (the export
           job's PR must be merged first).
         '';
       }
@@ -188,7 +188,7 @@ in
     ++ map (u: {
       assertion = config.users.users ? ${u};
       message = ''
-        clusterNode: user ${u} owns cluster keys on ${name} but does not
+        custom.cluster: user ${u} owns cluster keys on ${name} but does not
         exist here (etcd/kubernetes create it).
       '';
     }) owners;

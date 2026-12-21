@@ -7,11 +7,11 @@
 { lib, config, ... }:
 let
   inherit (lib) mkOption types;
-  dir = config.m2mini.vendorFirmware;
+  dir = config.custom.m2mini.vendorFirmware;
   hasFirmware = dir != null && builtins.pathExists "${dir}/firmware.cpio";
 in
 {
-  options.m2mini.vendorFirmware = mkOption {
+  options.custom.m2mini.vendorFirmware = mkOption {
     type = types.nullOr types.path;
     default = null;
     description = ''

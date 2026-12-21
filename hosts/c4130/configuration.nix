@@ -35,7 +35,7 @@
   # (useRoutingFeatures = "server") and the kubelet module.
 
   # Tailscale options: modules/server/tailscale.nix.
-  server.tailscale = {
+  custom.server.tailscale = {
     advertiseRoutes = [ "10.0.1.0/24" ];
     advertiseTags = [ "tag:node" ];
   };

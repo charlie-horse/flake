@@ -11,7 +11,7 @@
   ...
 }:
 let
-  cfg = config.clusterNode;
+  cfg = config.custom.cluster;
   settings = import ../../k8s/components/infra/cluster-pki/settings.nix;
   kubelet = cfg.leaf "kubelet";
   dir = dirOf kubelet.cert;
@@ -63,7 +63,7 @@ in
         assertions = [
           {
             assertion = lib.all (l: l.ca == "k8s") leaves && map (l: l.component) ordered != [ ];
-            message = "clusterNode: ${cfg.name} has certs = \"bootstrap\" but no bootstrap leaves.";
+            message = "custom.cluster: ${cfg.name} has certs = \"bootstrap\" but no bootstrap leaves.";
           }
         ];
 

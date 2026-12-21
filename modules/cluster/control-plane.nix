@@ -10,7 +10,7 @@
 }:
 let
   inherit (lib) mkOption types;
-  cfg = config.clusterNode;
+  cfg = config.custom.cluster;
   node = cfg.node;
   k8s = config.services.kubernetes;
   port = toString cluster.apiserverPort;
@@ -91,7 +91,7 @@ let
   };
 in
 {
-  options.clusterNode.oidc = {
+  options.custom.cluster.oidc = {
     enable = mkOption {
       type = types.bool;
       default = cluster ? oidc;
@@ -156,7 +156,7 @@ in
     assertions = [
       {
         assertion = oidc.enable -> oidc.issuerUrl != null;
-        message = "clusterNode.oidc.enable needs clusterNode.oidc.issuerUrl.";
+        message = "custom.cluster.oidc.enable needs custom.cluster.oidc.issuerUrl.";
       }
     ];
 

@@ -45,7 +45,7 @@ in
       # apple-silicon is imported before the host dir.
       preModules = [ inputs.apple-silicon-m2mini.nixosModules.default ];
       modules = [
-        { m2mini.vendorFirmware = inputs.m2mini-vendorfw; }
+        { custom.m2mini.vendorFirmware = inputs.m2mini-vendorfw; }
       ];
     })
     # The VPS edge nodes (docs/hosts/vps.md).

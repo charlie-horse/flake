@@ -23,7 +23,7 @@
 
   # Tailscale (modules/server/tailscale.nix, which also turns on IP
   # forwarding). No tag is advertised: tag:node is set in the admin console.
-  server.tailscale.advertiseRoutes = [ "10.0.0.0/16" ];
+  custom.server.tailscale.advertiseRoutes = [ "10.0.0.0/16" ];
 
   system.stateVersion = "26.05";
 }

@@ -18,7 +18,7 @@ let
     concatStrings
     concatStringsSep
     ;
-  cfg = config.clusterNode;
+  cfg = config.custom.cluster;
   node = cfg.node;
   has = r: lib.elem r cfg.activeRoles;
   vipHolder = cfg.keepalived.enable;
@@ -46,7 +46,7 @@ let
     '';
 in
 {
-  options.clusterNode.firewall.apiserverAllowedSources = mkOption {
+  options.custom.cluster.firewall.apiserverAllowedSources = mkOption {
     type = types.listOf types.str;
     default = [ ];
     example = [ "10.0.0.0/16" ];
@@ -63,7 +63,7 @@ in
       {
         assertion = isEdge -> !config.services.openssh.enable;
         message = ''
-          clusterNode: ${cfg.name} is an edge node; turn sshd off there
+          custom.cluster: ${cfg.name} is an edge node; turn sshd off there
           (Traefik listens on port 22; Tailscale SSH is the way in).
         '';
       }

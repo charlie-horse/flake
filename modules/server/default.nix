@@ -2,7 +2,7 @@
 { pkgs, ... }:
 {
   # Tailscale prefs and autoconnect; per-host values (routes, tags) are
-  # server.tailscale.* in each host's configuration.nix.
+  # custom.server.tailscale.* in each host's configuration.nix.
   imports = [
     ./tailscale.nix
     # The flake's binary cache as a substituter (custom.nixCache.*).
