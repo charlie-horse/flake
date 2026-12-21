@@ -117,7 +117,8 @@ in
                   })
                   {
                     TS_USERSPACE = "true";
-                    TS_STATE_DIR = "/var/lib/tailscale";
+                    # A subdirectory: tailscaled chmods its state dir, which it must own.
+                    TS_STATE_DIR = "/var/lib/tailscale/state";
                     TS_SOCKET = "${tailscaleRun}/tailscaled.sock";
                     TS_KUBE_SECRET = "";
                     TS_ACCEPT_DNS = "false";
