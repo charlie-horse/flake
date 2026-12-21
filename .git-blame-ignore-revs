@@ -11,3 +11,33 @@ b08789aef9d1451c220282a087afbf8bdd8e57d7
 
 # Move every repo option under custom. (rename only)
 09c7c97c9bae466d644439936accd7aa9d45ba93
+
+# lib: move mkHost.nix and mkServer.nix up to lib/
+12180ba481faec62e636157d4fa4e97b41ff653d
+
+# hosts: move ash and nether into hosts/vps
+021589cccfd9b62b95df989a2fa2f2aab00b2a6c
+
+# parts: move check-sops.py next to the check that runs it
+8ef4a9c05aa8a194874d4e68f548176a5086043c
+
+# modules: split into shared/ and desktop/
+58ac9627ea028fc62e372fde6d42461d8bfe1882
+
+# c4130: move vllm/default.nix to vllm.nix
+c58222ea4662bc30ef5206c59cec0415682cf695
+
+# shared: move the Neovim module from modules/desktop to modules/shared
+09b1ab11863d4bcca0c897fb31cdcd499c3bdc6f
+
+# cluster: move the PKI leaf table to cluster/pki-leaves.nix
+c73fed654b727e4a39d89c763e4aecc9780917b2
+
+# pkgs: move the image files into pkgs/images
+9262ccaf4905c26e45d68ecfaa2db233d3819462
+
+# k8s/apps: flatten one-file components, move public-routes.nix into edge
+7f9a2315e8f3e3b5138306f21ba8f6fce24f5359
+
+# docs/k8s: rename sops-secrets.md, apps/edge.md, cert-manager.md
+4031af0187cbae2567e1658cffa78edc3182d164
