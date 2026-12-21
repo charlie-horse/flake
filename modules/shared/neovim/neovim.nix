@@ -74,6 +74,7 @@ in
     (with pkgs; [
       fd
       ripgrep
+      git
     ])
     ++ (
       if neovimCfg.dev then
@@ -105,6 +106,6 @@ in
       else
         [ ]
     )
-    ++ [ pkgs.xclip ]
+    ++ lib.optional neovimCfg.xclip pkgs.xclip
   );
 }

@@ -1,5 +1,5 @@
-# r440's base system: host name, locale, firewall, logins, ssh, Tailscale,
-# rootless podman and the minecraft data directory.
+# r440's base system: firewall, logins, ssh, Tailscale, rootless podman
+# and the minecraft data directory.
 
 {
   config,
@@ -12,12 +12,7 @@
   imports = [ ./hardware-configuration.nix ];
 
   nixpkgs.config.allowUnfree = true;
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
 
-  networking.hostName = "r440";
   # r440's own firewall rules. Never open the cluster ports here:
   # modules/cluster opens them, to the cluster nodes only, and
   # modules/cluster/firewall.nix trusts tailscale0 on every node.
@@ -31,10 +26,6 @@
     # tailscaled's WireGuard port, for direct (non-relayed) connections.
     allowedUDPPorts = [ 41641 ];
   };
-
-  time.timeZone = "America/New_York";
-
-  i18n.defaultLocale = "en_US.UTF-8";
 
   environment.systemPackages = with pkgs; [
     neovim

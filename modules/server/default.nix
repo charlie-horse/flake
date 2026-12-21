@@ -1,5 +1,6 @@
 # Baseline for every server host built with lib.system.<system>.mkServer.
-{ pkgs, ... }:
+# lib/mkServer.nix sets networking.hostName and nixpkgs.hostPlatform.
+{ lib, pkgs, ... }:
 {
   # Tailscale prefs and autoconnect; per-host values (routes, tags) are
   # custom.server.tailscale.* in each host's configuration.nix.
@@ -23,6 +24,9 @@
     # The ssh client (cluster Host block, known host keys), shared with the
     # desktops.
     ../shared/ssh.nix
+    # Neovim with the flake's config (custom.neovim.*, default off), shared
+    # with the desktops.
+    ../shared/neovim
   ];
 
   # No local ssh-agent: ssh and sudo (pam_rssh) must use the agent
@@ -31,6 +35,14 @@
 
   # nixpkgs' newest Nix, the same release line as the desktops.
   nix.package = pkgs.nixVersions.latest;
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
+
+  # The desktops set the same pair in modules/desktop/system/localization.nix.
+  time.timeZone = lib.mkDefault "America/New_York";
+  i18n.defaultLocale = "en_US.UTF-8";
 
   environment.systemPackages = [
     # /etc/nixos is a checkout of this flake on the servers.

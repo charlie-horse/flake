@@ -14,16 +14,8 @@
     ''}
   '';
 
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
-  nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   nixpkgs.config.allowUnfree = true;
 
-  time.timeZone = "America/New_York";
-  i18n.defaultLocale = "en_US.UTF-8";
-  networking.hostName = "c4130";
   networking.firewall.enable = true;
   # modules/cluster opens the cluster ports, to the cluster nodes only.
   networking.firewall.allowedTCPPorts = [

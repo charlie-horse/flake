@@ -1,3 +1,12 @@
+-- pcall: a missing nvim-treesitter module must not stop nvim from starting.
+local ok, ts = pcall(require, 'nvim-treesitter.configs')
+if ok then
+    ts.setup({
+        highlight = { enable = true }
+    })
+end
+
+
 require('nvim-highlight-colors').setup({
     render = 'background',
     enable_tailwind = true

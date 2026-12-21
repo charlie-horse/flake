@@ -1,11 +1,6 @@
 { lib, config, ... }:
 let
   inherit (lib)
-    mkIf
-    types
-    mkMerge
-    mkOption
-    mkOverride
     mkDefault
     ;
 in

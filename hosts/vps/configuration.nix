@@ -1,15 +1,6 @@
-# A VPS's base system: Nix settings, locale, logins, network and
-# Tailscale.
+# A VPS's base system: logins, network and Tailscale.
 { pkgs, ... }:
 {
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
-
-  time.timeZone = "America/New_York";
-  i18n.defaultLocale = "en_US.UTF-8";
-
   # One NIC, IPv4 by DHCP from the provider.
   networking.useDHCP = true;
 
