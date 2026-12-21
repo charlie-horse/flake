@@ -50,11 +50,9 @@
     sysfsutils
   ];
 
-  # system.copySystemConfiguration = true;
-
   # First NixOS release installed here; keeps stateful data compatible.
   # Never change it without migrating that data by hand (see
   # https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion).
-  system.stateVersion = "26.05"; # Did you read the comment?
+  system.stateVersion = "26.05";
 
 }

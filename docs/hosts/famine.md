@@ -24,7 +24,7 @@ sudo. To enable it:
    the comments of `modules/desktop/system/yubikey.nix`.
 2. Add the output to `secrets/famine.yaml` as `pam-yubikeys`
    (`sops secrets/famine.yaml`).
-3. Set `custom.yubikey.enable = true` in `hosts/famine/default.nix`.
+3. Set `custom.yubikey.enable = true` in `hosts/famine/configuration.nix`.
 
 ssh and git signing need no secret: they use the `ssh:admin` key from the
 agent (`ssh-keygen -K` + `ssh-add` where the YubiKey is plugged in). PAM

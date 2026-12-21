@@ -1,5 +1,5 @@
-# r440's base system: Nix settings, host name, locale, logins, ssh and
-# Tailscale.
+# r440's base system: host name, locale, firewall, logins, ssh, Tailscale,
+# rootless podman and the minecraft data directory.
 
 {
   config,
@@ -16,34 +16,35 @@
     "nix-command"
     "flakes"
   ];
-  # CUDA redist packages (nvcc, cuBLAS, ...) from nixpkgs' CUDA cache, for
-  # builds here and for the other nodes (builders-use-substitutes).
-  custom.nixCache.cuda.enable = true;
-  # The flake's binary cache, read inside the cluster
-  # (modules/shared/nix-cache.nix).
-  custom.nixCache.enable = true;
-  custom.nixCache.inCluster = true;
-
-  #system.copySystemConfiguration = true;
 
   networking.hostName = "r440";
-  networking.firewall.enable = true; # rules: ./firewall.nix
-  networking.firewall.allowedTCPPorts = [
-    22
-  ];
+  # r440's own firewall rules. Never open the cluster ports here:
+  # modules/cluster opens them, to the cluster nodes only, and
+  # modules/cluster/firewall.nix trusts tailscale0 on every node.
+  networking.firewall = {
+    enable = true;
+    # minecraft (25565), and ssh on every interface.
+    allowedTCPPorts = [
+      25565
+      22
+    ];
+    # tailscaled's WireGuard port, for direct (non-relayed) connections.
+    allowedUDPPorts = [ 41641 ];
+  };
 
   time.timeZone = "America/New_York";
 
   i18n.defaultLocale = "en_US.UTF-8";
-  #console = {
-  #  font = "Lat2-Terminus16";
-  #  keyMap = "us";
-  #  useXkbConfig = true; # use xkb.options in tty.
-  #};
 
   environment.systemPackages = with pkgs; [
     neovim
   ];
+
+  # /etc/containers for rootless podman.
+  virtualisation.containers.enable = true;
+
+  # The minecraft server's data directory.
+  systemd.tmpfiles.rules = [ "d /var/lib/minecraft/cobblemon 0750 1000 1000 -" ];
 
   # nix-ld lets generic Linux binaries built outside Nix, such as conda
   # tools in a user's home, run here with its default libraries.

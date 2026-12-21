@@ -13,7 +13,7 @@
   imports = [
     ./configuration.nix
     ./hardware-configuration.nix
-    ./vllm
+    ./vllm.nix
     ./llama-cpp.nix
     ./nix.nix
   ];

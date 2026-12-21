@@ -23,7 +23,7 @@ let
       lmcacheChunkSize = if dflash == null then 2112 else 2240;
       asyncScheduling = true;
       maxModelLen = 1048576;
-      # Leaves room for bge-m3 on GPU 1 (../llama-cpp.nix).
+      # Leaves room for bge-m3 on GPU 1 (./llama-cpp.nix).
       gpuMemoryUtilization = 0.83;
       maxNumSeqs = 8;
       maxNumBatchedTokens = 8192;

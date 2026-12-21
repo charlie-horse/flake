@@ -5,7 +5,7 @@ OpenAI-style API. LMCache stores vLLM's KV cache (the per-request attention
 state) outside the GPUs: L1 in RAM, L2 on disk, so repeated prompts start
 faster. Both come from flake input `vllm-sm70` (the vllm-sm70 repo: modules,
 built-in models and per-model fields in its `nix/module.nix`);
-`hosts/c4130/vllm/default.nix` sets the host values. The V100 GPUs are
+`hosts/c4130/vllm.nix` sets the host values. The V100 GPUs are
 sm_70 (CUDA compute capability 7.0). Deploying:
 [c4130.md](c4130.md#deploying-c4130).
 
@@ -59,7 +59,7 @@ sm_70 (CUDA compute capability 7.0). Deploying:
    one vllm-sm70's patch series supports. Full BF16/FP16 weights must fit
    in the two 32 GB GPUs with room for KV, and run as fp16.
 2. **Add `services.vllm-sm70.models."<name>" = { ... };`** in
-   `hosts/c4130/vllm/default.nix` on a branch through CI (or a built-in in
+   `hosts/c4130/vllm.nix` on a branch through CI (or a built-in in
    vllm-sm70's `nix/module.nix`). Pin each `downloads` `revision` to a
    commit sha. Hybrid Qwen3.5/3.6/3.8 GDN models need
    `--language-model-only --mamba-cache-mode align` plus their tool and

@@ -277,7 +277,7 @@ in
         value = "vllm";
         effect = "NoSchedule";
       };
-      # Open only the cluster ports on tailscale0; hosts/c4130/vllm opens
+      # Open only the cluster ports on tailscale0; hosts/c4130/vllm.nix opens
       # its own ports there.
       trustTailscale = false;
       extraSANs = [ ];
@@ -332,7 +332,7 @@ in
       extraSANs = [ ];
       rollout.stage = "full";
       # maxJobs x cores at most 16 CUDA compiler jobs, or the builds run
-      # this host out of RAM (hosts/r440/memory.nix caps nix-daemon).
+      # this host out of RAM (hosts/r440/nix.nix caps nix-daemon).
       nixBuilder = {
         maxJobs = 2;
         cores = 8;

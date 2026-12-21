@@ -24,6 +24,22 @@ Rules for `/etc/nixos` (no edits, no `nix flake update`, no git as root):
 there, a switch or reboot gives the tree back to admin. Builds are shared
 between the nodes ([build-cache.md](build-cache.md#remote-builds)).
 
+### Files in a host directory
+
+Every `hosts/<host>/` directory follows one layout:
+
+| File | Holds |
+| --- | --- |
+| `default.nix` | A header comment and the import list |
+| `configuration.nix` | The base system |
+| `hardware-configuration.nix` | Disks, boot loader, kernel modules |
+| `nix.nix` | Nix daemon settings: substituters, memory caps |
+| `<service>.nix` | One flat file per service |
+
+Don't reorder an existing import list: list options (such as firewall
+ports) merge in module order. `hosts/famine/default.nix` merges its files
+with `mkMerge` in place of `imports`; keep it that way.
+
 ### etcd health check (any member, in bash)
 
 etcd is the database that stores the cluster state; each node with the

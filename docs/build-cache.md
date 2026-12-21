@@ -20,7 +20,7 @@ picks the highest `speedFactor`. When none is free, it builds locally.
 Any user that may use Nix on a node gets this, admin included; no sudo.
 
 - Keep `maxJobs × cores` of a node within its nix-daemon memory cap
-  (`hosts/r440/memory.nix`, `hosts/c4130/nix.nix`). A build that hits
+  (`hosts/r440/nix.nix`, `hosts/c4130/nix.nix`). A build that hits
   the cap fails with an OOM kill; retry it.
 - The build user `nixremote` must stay in `trusted-users` on every node.
 - A node with its own `nix.settings.allowed-users` list adds `nixremote`
