@@ -71,7 +71,7 @@ let
     # sops MAC) to <dir>/<name>/<namespace>/<name>.sops.yaml and applied
     # by the Kustomization `<name>`, which decrypts them with the age key
     # in flux-system/sops-age (components/flux/secrets.nix,
-    # docs/k8s/secrets.md).
+    # docs/k8s/sops-secrets.md).
     secrets = {
       name = "secrets";
       src = ./secrets;

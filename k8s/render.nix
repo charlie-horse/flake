@@ -7,7 +7,7 @@
 # --kube-version); components (name -> module); deferred ({ dir, modules,
 # secrets }). Returns { manifests, components }.
 #
-# Rules for components and secrets: docs/k8s/README.md#render, docs/k8s/secrets.md
+# Rules for components and secrets: docs/k8s/README.md#render, docs/k8s/sops-secrets.md
 {
   inputs,
   pkgs,
@@ -189,7 +189,7 @@ let
   # Checks one sops-encrypted Secret (read only; the file is copied as is):
   # a single v1 Secret whose namespace and name match its path, top-level
   # keys only apiVersion kind metadata type data stringData sops (the same
-  # set as parts/check-sops.py; no `immutable`, docs/k8s/secrets.md),
+  # set as parts/check-sops.py; no `immutable`, docs/k8s/sops-secrets.md),
   # every data/stringData value encrypted, sops metadata with an age
   # recipient and a MAC, encrypted_regex
   # ^(data|stringData)$ (so metadata stays readable for kustomize and Flux),
@@ -220,7 +220,7 @@ let
     # kustomize re-serialises with keys sorted (kustomize-controller
     # decrypts after its build): a file whose keys were not sorted when it
     # was encrypted fails with "MAC mismatch". Encrypt only key-sorted files
-    # (yq -i 'sort_keys(..)'; docs/k8s/secrets.md#sorted-keys).
+    # (yq -i 'sort_keys(..)'; docs/k8s/sops-secrets.md#sorted-keys).
     [ "$($yq 'del(.sops)' "$file")" = "$($yq 'del(.sops) | sort_keys(..)' "$file")" ] \
       || fail "keys not sorted (sort with yq 'sort_keys(..)' BEFORE encrypting, then re-encrypt)"
   '';

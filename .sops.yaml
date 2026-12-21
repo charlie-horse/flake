@@ -19,7 +19,7 @@ keys:
   - &nether age1wr62sln8t5aje6hexsgp6uv5gsjz9e2tszuu3tzl80mdptlqwdxsglhp5d
   - &ash age1snjek74mwq5t2urvdp6x6lgrczsp2766ynfzvrhcgd6hjakcualsvvf0yy
   # A host that is not listed here cannot decrypt and must not switch.
-  # Enrolling a host: docs/hosts/famine.md.
+  # Enrolling a host: docs/auth.md#enrolling-a-host.
   # Flux (in-cluster decryption of k8s secrets).
   - &flux age1ynj83hcd8zmscx4us80q6hqzxmr0d69hv3vr8extl5kvjqd92agqypgdux # flux-system/sops-age
 
@@ -74,7 +74,7 @@ creation_rules:
   # Kubernetes secrets decrypted in-cluster by Flux (kustomize-controller's
   # sops decryption). Only the values under data/stringData are encrypted.
   # Layout enforced by k8s/render.nix: k8s/secrets/<namespace>/<name>.sops.yaml.
-  # Sort keys before encrypting (docs/k8s/secrets.md).
+  # Sort keys before encrypting (docs/k8s/sops-secrets.md).
   - path_regex: (^|/)k8s/secrets/[^/]+/[^/]+\.sops\.yaml$
     encrypted_regex: ^(data|stringData)$
     key_groups:

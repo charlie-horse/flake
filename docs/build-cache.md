@@ -76,8 +76,8 @@ bucket, addresses and public key: `cluster/definition.nix` `nixCache` and
   A pinned closure stays ([Pushing](#pushing)).
 - Every client trusts niks3's key, `nixCache.publicKey`.
 - Every host that pushes is a recipient of `secrets/common.yaml`
-  (`.sops.yaml`): a new host is added there and the file re-wrapped with
-  `sops updatekeys -y secrets/common.yaml`, else its switch is refused.
+  (`.sops.yaml`); a new host is enrolled first
+  ([auth.md](auth.md#enrolling-a-host)), else its switch is refused.
 
 Rules:
 
@@ -127,7 +127,7 @@ After the merge, in this order:
 
 2. **DNS:** `cache.neuros.is` has one A record per node in
    `binaryCache.edgeNodes`, and no others
-   ([public edge](k8s/apps/public-edge.md)).
+   ([public edge](k8s/apps/edge.md)).
 3. **CI's netrc:**
    `secret ci-netrc | gh secret set NIX_CACHE_NETRC --repo charlie-horse/flake`.
 4. **famine's netrc:** `sops secrets/famine.yaml`, key `nix-cache-netrc`,

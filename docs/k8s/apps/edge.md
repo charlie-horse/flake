@@ -1,6 +1,6 @@
 # Public edge
 
-Terms and the list of apps: [README.md](README.md).
+Terms: [README.md](README.md).
 
 The edge nodes (`cluster.edge.nodes` in `cluster/definition.nix`) carry
 public traffic into the cluster: `components/apps/edge/` runs Traefik (a

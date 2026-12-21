@@ -1,6 +1,6 @@
 # LLDAP
 
-Terms and the list of apps: [README.md](README.md).
+Terms: [README.md](README.md).
 
 LLDAP is a small LDAP user directory. Web UI:
 `kubectl -n lldap port-forward svc/lldap 17170:17170`, then

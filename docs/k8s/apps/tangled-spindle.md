@@ -1,6 +1,6 @@
 # Tangled spindle
 
-Terms and the list of apps: [README.md](README.md).
+Terms: [README.md](README.md).
 
 The CI runner for repositories on the knot: `components/apps/tangled-spindle.nix`,
 namespace `tangled-spindle`, image `pkgs/images/tangled-spindle.nix`
@@ -59,7 +59,7 @@ g="kubectl -n garage exec deploy/garage-r440 -- /garage"
    $g bucket allow --read --write tangled-spindle-artifacts --key tangled-spindle-executor
    ```
 
-2. Write the mill's Secret ([../secrets.md](../secrets.md#adding-one)) with the
+2. Write the mill's Secret ([../sops-secrets.md](../sops-secrets.md#adding-one)) with the
    mill key and a new signing key (an EC P-256 PEM), without plaintext on disk:
 
    ```sh

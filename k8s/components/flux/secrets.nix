@@ -8,7 +8,7 @@
 # Fenced off from `flux-system` like the deferred components (stages.nix):
 # a missing key or a bad file fails only this one. prune: removing the last
 # file removes this Kustomization and every Secret it applied.
-# Docs: docs/k8s/secrets.md
+# Docs: docs/k8s/sops-secrets.md
 {
   lib,
   deferred,

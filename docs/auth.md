@@ -18,12 +18,13 @@ Terms:
   console login require the key.
 
 - [sops-nix on the hosts](#sops-nix-on-the-hosts)
+  - [Enrolling a host](#enrolling-a-host)
 - [custom.auth](#customauth)
   - [Registering the keys](#registering-the-keys)
   - [Clients: forwarding the agent](#clients-forwarding-the-agent)
   - [Enabling the factor on a host](#enabling-the-factor-on-a-host)
   - [Lockout and recovery](#lockout-and-recovery)
-- [Desktop YubiKey](#desktop-yubikey)
+- Desktop YubiKey (pam_u2f on famine): [hosts/famine.md](hosts/famine.md#yubikey)
 
 ## sops-nix on the hosts
 
@@ -32,11 +33,11 @@ Recipients are in `.sops.yaml`; the host module is `modules/shared/sops.nix`.
 - **Edit** a file with `sops secrets/<file>.yaml` from the dev shell.
 - **After changing a recipient list**, re-encrypt the affected files with
   `sops updatekeys <file>`.
-- **A host's recipient** is `ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub`.
-- **A reinstalled host** gets a new host key: update its `.sops.yaml`
-  anchor and its `sshHostKey` in `cluster/definition.nix`, re-encrypt every
-  file it reads, merge, all **before** its first switch, or admin has no
-  password there.
+- **A reinstalled host** gets a new host key: replace its `.sops.yaml`
+  anchor and re-encrypt every file it reads as in
+  [Enrolling a host](#enrolling-a-host), update its `sshHostKey` in
+  `cluster/definition.nix`, merge, all **before** its first switch, or
+  admin has no password there.
 - **A file other than the host's own** is selected with
   `sopsFile = builtins.path { path = "${inputs.self}/secrets/<file>.yaml"; name = "<file>.yaml"; }`.
   Never a bare `"${inputs.self}/secrets/..."` (every system then depends on
@@ -52,6 +53,39 @@ Recipients are in `.sops.yaml`; the host module is `modules/shared/sops.nix`.
 - **Lockout:** a host that cannot decrypt `secrets/common.yaml` has no
   admin password and, with root locked, no sudo. If decryption fails at
   activation anyway, the previous hash is kept.
+
+### Enrolling a host
+
+A host can decrypt a sops file only if its key is one of the file's
+recipients. Enroll it before its first switch to a generation that uses
+sops; until then the pre-switch check refuses the switch.
+
+1. **Host key.** The host's SSH ed25519 host key,
+   `/etc/ssh/ssh_host_ed25519_key`, is its sops identity, and it must exist
+   before the first sops switch. On an installed host that has none,
+   `sudo ssh-keygen -A` creates it without enabling sshd. A host installed
+   with nixos-anywhere gets its key before the install
+   ([hosts/vps.md](hosts/vps.md#installing-a-vps)).
+2. **Recipient.** Print the key's age recipient:
+   `nix run nixpkgs#ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub`.
+3. **`.sops.yaml`.** On a branch, add `- &<host> <that age1… key>` to
+   `keys:`, and `- *<host>` to the rule of every file the host reads:
+   always `secrets/common.yaml`, and `secrets/<host>.yaml` if it exists.
+4. **Re-wrap** each changed file with the backup key or the YubiKey
+   (commands: [secrets.md](secrets.md)):
+   `sops updatekeys -y <file>...`.
+5. **Check decryption** (a host that is already installed), on the host
+   from the branch checkout; list every file it reads after `in`:
+   ```sh
+   for f in secrets/common.yaml secrets/<host>.yaml; do
+     sudo SOPS_AGE_KEY_CMD="$(nix build --no-link --print-out-paths nixpkgs#ssh-to-age)/bin/ssh-to-age -private-key -i /etc/ssh/ssh_host_ed25519_key" \
+       "$(nix build --no-link --print-out-paths nixpkgs#sops)/bin/sops" -d "$f" >/dev/null && echo "$f OK"
+   done
+   ```
+   Each must print OK. Use `SOPS_AGE_KEY_CMD` with `ssh-to-age`;
+   `SOPS_AGE_SSH_PRIVATE_KEY_FILE` doesn't work.
+6. **Merge.** PR, CI, merge. CI fails if a file's recipients don't match
+   `.sops.yaml`. Then switch the host.
 
 ## custom.auth
 
@@ -165,14 +199,3 @@ With the factor on, a host needs a key for sudo **and** for console login.
      factor or adds new keys.
 
   Emergency and rescue targets give no shell, because root is locked.
-
-## Desktop YubiKey
-
-To enable `custom.yubikey.enable` on a desktop:
-
-1. At the machine with the YubiKey:
-   `pamu2fcfg -o pam://sortofasian -i pam://sortofasian` (one line,
-   `<user>:<keyHandle>,<pubkey>,es256,+presence`).
-2. Store it as the sops key `pam-yubikeys` in the host's
-   `secrets/<hostname>.yaml`; evaluation fails without it.
-3. Set `custom.yubikey.enable = true;` for the host, PR, merge, switch.

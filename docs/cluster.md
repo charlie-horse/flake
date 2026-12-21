@@ -66,7 +66,7 @@ joins in two PRs:
 1. **Declare it.** Give the host a directory `hosts/<node>/` (a VPS uses
    the shared `hosts/vps/` instead, named as its `path` in `nodeArgs` in
    `parts/hosts.nix`: [hosts/vps.md](hosts/vps.md)), and enroll it in sops
-   ([auth.md](auth.md#sops-nix-on-the-hosts)). Add it to `nodes` in
+   ([auth.md](auth.md#enrolling-a-host)). Add it to `nodes` in
    `cluster/definition.nix` with its `system`, `rollout.stage = "none"`
    (the host runs nothing of the cluster yet), its `tailnetIP`
    (`tailscale ip -4` on the host) and `sshHostKey`

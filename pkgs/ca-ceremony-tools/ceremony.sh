@@ -187,7 +187,7 @@ done
 cmp <(openssl x509 -in "$OUT/workload.pem" -noout -pubkey) <(openssl pkey -in "$WORK/workload.key" -pubout) || die "workload key mismatch"
 
 # --- 5. Workload Secret, sops-encrypted straight from tmpfs ----------------
-# docs/k8s/secrets.md "Adding one": keys sorted, data = base64 of exact bytes.
+# docs/k8s/sops-secrets.md "Adding one": keys sorted, data = base64 of exact bytes.
 # type must be kubernetes.io/tls, like cert-manager's Secret (a Secret's type is immutable).
 say "Encrypting cert-manager/cluster-ca -> $OUT/cluster-ca.sops.yaml (for $SECRET_PATH)"
 b64() { base64 -w0 "$@"; }

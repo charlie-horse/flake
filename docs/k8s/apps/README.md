@@ -1,10 +1,11 @@
-# Kubernetes apps: operating them
+# Kubernetes apps: shared terms
 
-Procedures for the apps that run in the cluster. What each app runs and
-with which settings: read its component under `k8s/components/`. Render,
+Terms shared by the app docs in this folder. The list of app docs is
+[docs/README.md](../../README.md). What each app runs and with which
+settings: read its component under `k8s/components/`. Render,
 Flux and bootstrap: [../README.md](../README.md) (it also defines Flux,
 component and Kustomization). Changing a Secret value:
-[../secrets.md](../secrets.md#changing-a-value-rotation).
+[../sops-secrets.md](../sops-secrets.md#changing-a-value-rotation).
 
 Terms:
 
@@ -19,17 +20,3 @@ Terms:
 - **port-forward**: `kubectl port-forward` makes a cluster Service reachable
   on your machine's localhost.
 - **PDS** (Personal Data Server): hosts ATProto (Bluesky protocol) accounts.
-
-| Doc | App |
-| --- | --- |
-| [cert-manager.md](cert-manager.md) | cert-manager |
-| [authentik.md](authentik.md) | authentik |
-| [headlamp.md](headlamp.md) | Headlamp |
-| [public-edge.md](public-edge.md) | Public edge |
-| [open-webui.md](open-webui.md) | Open WebUI |
-| [open-terminal.md](open-terminal.md) | Open Terminal |
-| [garage.md](garage.md) | Garage |
-| [atproto.md](atproto.md) | ATProto services |
-| [tangled-spindle.md](tangled-spindle.md) | Tangled spindle |
-| [lldap.md](lldap.md) | LLDAP |
-| [uptime-kuma.md](uptime-kuma.md) | Uptime Kuma |
