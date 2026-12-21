@@ -49,7 +49,8 @@ in
             ;
         };
         modules = [
-          ../modules
+          ../modules/desktop
+          ../modules/shared
           { networking.hostName = name; }
           path
         ];
