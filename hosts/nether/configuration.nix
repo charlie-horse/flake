@@ -25,9 +25,6 @@
   # identity) comes from modules/system/sops.nix.
   services.openssh.enable = false;
 
-  # admin (modules/system/admin.nix) is the only login.
-  custom.server.legacyCharlie.enable = false;
-
   environment.systemPackages = [ pkgs.neovim ];
 
   # First NixOS version installed here; never change it (see

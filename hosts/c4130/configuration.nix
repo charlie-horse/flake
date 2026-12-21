@@ -42,9 +42,6 @@
   services.openssh.enable = true;
 
   users.groups.video = { };
-  # Off: admin (modules/system/admin.nix) is the only login
-  # (modules/server/legacy-charlie.nix).
-  custom.server.legacyCharlie.enable = false;
 
   environment.systemPackages = with pkgs; [
     pciutils

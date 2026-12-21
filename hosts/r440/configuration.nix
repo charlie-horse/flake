@@ -41,9 +41,6 @@
   #  useXkbConfig = true; # use xkb.options in tty.
   #};
 
-  # admin (modules/system/admin.nix) is the only login.
-  custom.server.legacyCharlie.enable = false;
-
   environment.systemPackages = with pkgs; [
     neovim
   ];

@@ -48,7 +48,7 @@ in
         { m2mini.vendorFirmware = inputs.m2mini-vendorfw; }
       ];
     })
-    # VPS outside the cluster (docs/hosts/vps.md).
+    # The VPS edge nodes (docs/hosts/vps.md).
     (lib.system.x86_64-linux.mkServer {
       path = ../hosts/nether;
       nixpkgs = inputs.nixpkgs;

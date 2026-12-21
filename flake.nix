@@ -1,7 +1,7 @@
 {
   inputs = {
     # Two nixpkgs, pinned by flake.lock (`nix flake update <name>` moves one):
-    #   nixpkgs           the servers, the per-system packages and apps.
+    #   nixpkgs           the servers and the per-system packages.
     #   nixpkgs-unstable  only the desktops, their ISOs and the flake-level
     #                     `lib`. Every desktop-side input follows it.
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
@@ -17,9 +17,6 @@
 
     generators.url = "github:nix-community/nixos-generators";
     generators.inputs.nixpkgs.follows = "nixpkgs-unstable";
-
-    aagl.url = "github:ezKEa/aagl-gtk-on-nix";
-    aagl.inputs.nixpkgs.follows = "nixpkgs-unstable";
 
     # ---- Secrets (every host) --------------------------------------------
     # sops-nix (modules/system/sops.nix) decrypts secrets/*.yaml on the hosts.
@@ -47,13 +44,13 @@
     m2mini-vendorfw.url = "path:./hosts/m2mini/vendorfw";
     m2mini-vendorfw.flake = false;
 
-    # Declarative disk layout for hosts installed with nixos-anywhere
-    # (modules/server/vps-disk.nix). docs/hosts/vps.md.
     # niks3's client, the same release as its server image
     # (k8s/components/apps/nix-cache/settings.nix).
     niks3.url = "github:Mic92/niks3/v1.19.0";
     niks3.inputs.nixpkgs.follows = "nixpkgs";
 
+    # Declarative disk layout for hosts installed with nixos-anywhere
+    # (modules/server/vps-disk.nix). docs/hosts/vps.md.
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
 
@@ -70,8 +67,8 @@
   };
 
   # flake-parts: ./parts/hosts.nix holds `lib` and nixosConfigurations,
-  # ./parts/packages.nix the per-system packages and apps, ./parts/k8s.nix
-  # the system-independent k8s render (`k8s`).
+  # ./parts/packages.nix the per-system packages, ./parts/k8s.nix the
+  # system-independent k8s render (`k8s`), ./parts/checks.nix the checks.
   outputs =
     inputs@{ flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
