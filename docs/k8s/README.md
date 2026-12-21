@@ -23,7 +23,7 @@ Terms:
 
 Related: [sops-secrets.md](sops-secrets.md) (sops-encrypted Secrets),
 [cert-manager.md](cert-manager.md) (certificates),
-[apps/README.md](apps/README.md) (operating the apps), [../pki.md](../pki.md),
+[apps/README.md](apps/README.md) (terms for the app docs), [../pki.md](../pki.md),
 [../ci.md](../ci.md) (`render.yml`), [../cluster.md](../cluster.md).
 
 ## Render

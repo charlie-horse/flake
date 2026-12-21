@@ -1,6 +1,6 @@
 # Headlamp
 
-Terms and the list of apps: [README.md](README.md).
+Terms: [README.md](README.md).
 
 Log in with authentik (group `cluster-admins`); a user sees what their
 `oidc:` groups allow.

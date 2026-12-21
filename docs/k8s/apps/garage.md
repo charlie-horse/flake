@@ -1,6 +1,6 @@
 # Garage
 
-Terms and the list of apps: [README.md](README.md).
+Terms: [README.md](README.md).
 
 Garage is the cluster's S3 object store (S3: the Amazon storage API most
 tools speak): `components/apps/garage/`, namespace `garage`. One Garage

@@ -76,8 +76,8 @@ bucket, addresses and public key: `cluster/definition.nix` `nixCache` and
   A pinned closure stays ([Pushing](#pushing)).
 - Every client trusts niks3's key, `nixCache.publicKey`.
 - Every host that pushes is a recipient of `secrets/common.yaml`
-  (`.sops.yaml`): a new host is added there and the file re-wrapped with
-  `sops updatekeys -y secrets/common.yaml`, else its switch is refused.
+  (`.sops.yaml`); a new host is enrolled first
+  ([auth.md](auth.md#enrolling-a-host)), else its switch is refused.
 
 Rules:
 

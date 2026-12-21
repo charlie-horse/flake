@@ -8,16 +8,11 @@ they only render and publish (`render.yml`). Each workflow's header comment says
 use the binary cache (cache.neuros.is) through `.github/actions/nix-cache`
 ([build-cache.md](build-cache.md#github-actions)).
 
-- Run `nix flake check` before every commit. The hook in `.githooks/` does
-  it; enable it once per clone with `git config core.hooksPath .githooks`.
-  A Claude Code cloud session skips the local run (`git commit --no-verify`)
-  and relies on CI's run on the pull request
-  ([CLAUDE.md](../CLAUDE.md#checks)).
-- Merge a pull request only after CI's `nix flake check` passes.
-- A new check goes in `parts/checks.nix` as a flake check, never as a CI
-  step. It must fetch only through fixed-output derivations (builds whose
-  output hash is fixed in the source) and build nothing heavier than the
-  k8s render.
+- When to run `nix flake check`, the pre-commit hook, cloud sessions,
+  merging and where a new check goes: [CLAUDE.md](../CLAUDE.md#checks).
+- A new check must fetch only through fixed-output derivations (builds
+  whose output hash is fixed in the source) and build nothing heavier than
+  the k8s render.
 - A pull request that changes only files under `docs/` or `.md` files
   passes the check without running `nix flake check`. Nix code must never
   read those files.

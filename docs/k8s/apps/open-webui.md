@@ -1,6 +1,6 @@
 # Open WebUI
 
-Terms and the list of apps: [README.md](README.md).
+Terms: [README.md](README.md).
 
 Log in with the local form or **Continue with authentik** (members of the
 authentik group `local-ai`). New SSO users get the instance's default

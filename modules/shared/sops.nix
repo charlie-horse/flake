@@ -209,7 +209,7 @@ in
       if [ ! -s "$key" ]; then
         echo "sops: $key does not exist, so this host cannot decrypt its secrets"
         echo "  (admin would have no password). Create it and enroll it first:"
-        echo "  docs/hosts/famine.md, steps 1-2 (sudo ssh-keygen -A; add its"
+        echo "  docs/auth.md#enrolling-a-host (sudo ssh-keygen -A; add its"
         echo "  ssh-to-age recipient to .sops.yaml; sops updatekeys; merge)."
         exit 1
       fi
@@ -234,7 +234,7 @@ in
       if [ "$failed" -ne 0 ]; then
         echo "sops: refusing to switch: this host is not a recipient of the file(s)"
         echo "  above (or they were not re-encrypted). Add its ssh-to-age recipient"
-        echo "  to .sops.yaml and run sops updatekeys (docs/hosts/famine.md, step 2)."
+        echo "  to .sops.yaml and run sops updatekeys (docs/auth.md#enrolling-a-host)."
         exit 1
       fi
     '';

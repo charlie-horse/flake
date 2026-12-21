@@ -8,11 +8,12 @@ it is one of the file's recipients in `.sops.yaml`.
 
 On famine, from its checkout: `sudo nixos-rebuild switch --flake .#famine`.
 
-**Never switch famine to a sops generation before step 4 of the
-[enrolment](#enrolling-famine-in-sops).** Users are not mutable and root is
-locked, so a famine that can't decrypt `secrets/common.yaml` and
-`secrets/famine.yaml` boots with no usable password for admin or charlie.
-To recover, pick an older generation in the boot menu.
+**Never switch famine to a sops generation before it is
+[enrolled](#enrolling-famine-in-sops) and the decryption check passes on
+famine.** Users are not mutable and root is locked, so a famine that
+can't decrypt `secrets/common.yaml` and `secrets/famine.yaml` boots with
+no usable password for admin or charlie. To recover, pick an older
+generation in the boot menu.
 
 ## YubiKey
 
@@ -20,11 +21,13 @@ To recover, pick an older generation in the boot menu.
 sudo. To enable it:
 
 1. At famine, with the YubiKey 5 plugged in, run
-   `pamu2fcfg -o pam://sortofasian -i pam://sortofasian`. The format is in
-   the comments of `modules/desktop/system/yubikey.nix`.
+   `pamu2fcfg -o pam://sortofasian -i pam://sortofasian`. It prints one
+   line; the format is in the comments of
+   `modules/desktop/system/yubikey.nix`.
 2. Add the output to `secrets/famine.yaml` as `pam-yubikeys`
-   (`sops secrets/famine.yaml`).
-3. Set `custom.yubikey.enable = true` in `hosts/famine/configuration.nix`.
+   (`sops secrets/famine.yaml`). Evaluation fails without it.
+3. Set `custom.yubikey.enable = true` in `hosts/famine/configuration.nix`,
+   then PR, merge, switch.
 
 ssh and git signing need no secret: they use the `ssh:admin` key from the
 agent (`ssh-keygen -K` + `ssh-add` where the YubiKey is plugged in). PAM
@@ -38,36 +41,17 @@ PIV PIN and a touch):
 
 ### Procedure
 
-1. **Host key.** On famine, still on a pre-sops generation, run
-   `sudo ssh-keygen -A`. It creates `/etc/ssh/ssh_host_ed25519_key` without
-   enabling sshd. The key must exist before the first sops switch. Print the
-   recipient:
-   `nix run nixpkgs#ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub`
-2. **Recipients.** On a branch, edit `.sops.yaml`:
-   - add `- &famine <that age1… key>` to `keys:`;
-   - add `- *famine` to the `secrets/common.yaml` rule;
-   - change the `secrets/famine.yaml` rule to
-     `[*admin_yubikey, *admin_backup, *famine]`;
-   - delete the comment that says famine is not a recipient.
+Follow [Enrolling a host](../auth.md#enrolling-a-host), with these
+famine steps:
 
-   Then re-wrap both files with the backup key or the YubiKey
-   (commands: [secrets.md](../secrets.md)):
-   `sops updatekeys -y secrets/common.yaml secrets/famine.yaml`
-3. **YubiKey (optional, needs the YubiKey 5 at famine):** [YubiKey](#yubikey).
-4. **Check decryption.** The pre-switch check `sopsDecrypt`
-   (`modules/shared/sops.nix`) aborts the switch, with nothing changed, if
-   the host key can't decrypt every file. CI fails if a file's recipients
-   don't match `.sops.yaml`. To check by hand before merging, on famine
-   from the branch checkout:
-   ```sh
-   for f in secrets/common.yaml secrets/famine.yaml; do
-     sudo SOPS_AGE_KEY_CMD="$(nix build --no-link --print-out-paths nixpkgs#ssh-to-age)/bin/ssh-to-age -private-key -i /etc/ssh/ssh_host_ed25519_key" \
-       "$(nix build --no-link --print-out-paths nixpkgs#sops)/bin/sops" -d "$f" >/dev/null && echo "$f OK"
-   done
-   ```
-   Each must print OK. Use `SOPS_AGE_KEY_CMD` with `ssh-to-age`;
-   `SOPS_AGE_SSH_PRIVATE_KEY_FILE` doesn't work.
-5. **Deploy.** PR, CI, merge. Then on famine:
-   `sudo nixos-rebuild switch --flake .#famine`. Log in as charlie with the
-   `charlie-password` secret; use `admin` for sudo (charlie is not in
-   wheel).
+- Make the host key and print its recipient on famine while it still runs
+  a pre-sops generation.
+- famine reads `secrets/common.yaml` and `secrets/famine.yaml`: add
+  `*famine` to both rules and re-wrap both files. The `secrets/famine.yaml`
+  rule becomes `[*admin_yubikey, *admin_backup, *famine]`.
+- Run the decryption check on famine, for both files, before merging.
+- Optional, in the same PR, with the YubiKey 5 at famine:
+  [YubiKey](#yubikey).
+- After the merge, on famine: `sudo nixos-rebuild switch --flake .#famine`.
+  Log in as charlie with the `charlie-password` secret; use `admin` for
+  sudo (charlie is not in wheel).

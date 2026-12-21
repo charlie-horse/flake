@@ -36,14 +36,13 @@ host's name in `nodes` in `cluster/definition.nix`.
    ssh-keygen -q -t ed25519 -N "" -C "" -f "$X/etc/ssh/ssh_host_ed25519_key"
    ```
    The key is the host's SSH host key and its sops identity.
-2. **Enroll the host in sops.** Print its recipient:
+2. **Enroll the host in sops** and merge, as in
+   [Enrolling a host](../auth.md#enrolling-a-host), with the key from
+   step 1. Its recipient:
    `nix run nixpkgs#ssh-to-age < "$X/etc/ssh/ssh_host_ed25519_key.pub"`.
-   On a branch, add `- &<host> <that age1… key>` to `keys:` in
-   `.sops.yaml` and `- *<host>` to the `secrets/common.yaml` rule. Re-wrap
-   the file ([secrets.md](../secrets.md)):
-   `sops updatekeys -y secrets/common.yaml`. PR, CI, merge. Without this
-   step the install stops at the pre-switch check
-   ([auth.md](../auth.md#sops-nix-on-the-hosts)).
+   The install needs only `secrets/common.yaml`; skip the decryption
+   check, as the host does not exist yet. Without this step the install
+   stops at the pre-switch check.
 3. **Tailscale auth key.** Make one as in
    [cluster.md](../cluster.md#tailscale) and paste it into the file
    (end with Ctrl-D):

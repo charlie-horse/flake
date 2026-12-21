@@ -1,6 +1,6 @@
 # Tangled spindle
 
-Terms and the list of apps: [README.md](README.md).
+Terms: [README.md](README.md).
 
 The CI runner for repositories on the knot: `components/apps/tangled-spindle.nix`,
 namespace `tangled-spindle`, image `pkgs/images/tangled-spindle.nix`

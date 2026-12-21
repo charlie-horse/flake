@@ -1,6 +1,6 @@
 # Uptime Kuma
 
-Terms and the list of apps: [README.md](README.md).
+Terms: [README.md](README.md).
 
 Uptime Kuma checks every service in the cluster and on the hosts once a
 minute and shows which are up. Web UI: `https://` + `cluster.uptimeKuma.host`

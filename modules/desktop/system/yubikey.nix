@@ -7,7 +7,7 @@
 #
 # The PAM side is custom.auth.desktopU2f (modules/shared/auth), which this
 # turns on. Off by default: the key must exist in the host's sops file
-# first, or evaluation fails. docs/auth.md, "Desktop YubiKey".
+# first, or evaluation fails. docs/hosts/famine.md#yubikey.
 { lib, config, ... }:
 let
   inherit (lib)

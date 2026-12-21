@@ -1,6 +1,6 @@
 # Open Terminal
 
-Terms and the list of apps: [README.md](README.md).
+Terms: [README.md](README.md).
 
 Open Terminal gives the model in Open WebUI a shell and a file browser
 inside its own pod. Anyone holding its API key can run any command there,

@@ -1,6 +1,6 @@
 # authentik
 
-Terms and the list of apps: [README.md](README.md).
+Terms: [README.md](README.md).
 
 Single sign-on (OIDC) for people. If authentik is down, only OIDC logins
 fail; the break-glass is

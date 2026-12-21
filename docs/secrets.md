@@ -56,7 +56,7 @@ at it.
 | sops-nix host identities | each host's `/etc/ssh/ssh_host_ed25519_key` (never in git); its `ssh-to-age` recipient is an anchor in `.sops.yaml` | a reinstalled host has a new key ([auth.md](auth.md#sops-nix-on-the-hosts)) |
 | sops admin identities | admin YubiKey, PIV slot 82 (`admin_yubikey`); offline passphrase-protected backup age key (`admin_backup`). The same YubiKey holds FIDO2 `ssh:admin` and the root CA key ([pki.md](pki.md#yubikey-root-ca)). PINs are never in git | never `ykman piv reset` it. `age-plugin-yubikey --generate`, `age-keygen \| age -p`, `ssh-keygen -t ed25519-sk -O resident` |
 | YubiKey PIV PUK | `yubikey-19830800-piv-puk` in `secrets/admin.yaml` (admin keys only) | unblocks the PIV PIN after 3 wrong tries; while the PIN is blocked, read `admin.yaml` with `admin_backup` |
-| Desktop YubiKey files | `pam-yubikeys` in `secrets/famine.yaml` | made at famine with the YubiKey ([hosts/famine.md](hosts/famine.md)) |
+| Desktop YubiKey files | `pam-yubikeys` in `secrets/famine.yaml` | made at famine with the YubiKey ([hosts/famine.md](hosts/famine.md#yubikey)) |
 | Cloud session: Tailscale auth key, sudo password, YubiKey PIN | env vars of the Claude Code cloud environment ([CLAUDE.md](../CLAUDE.md#access)) | environment settings |
 
 No plaintext secret goes into git, the Nix store or a command line; in git

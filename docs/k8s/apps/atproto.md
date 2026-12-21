@@ -1,6 +1,6 @@
 # ATProto services
 
-Terms and the list of apps: [README.md](README.md).
+Terms: [README.md](README.md).
 
 Tranquil PDS, the Tangled knot and ATCR, in the namespace `atproto`
 (`components/apps/atproto/`). Each host in `cluster/definition.nix`, and
