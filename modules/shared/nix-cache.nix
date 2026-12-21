@@ -29,8 +29,7 @@ let
     ;
   cfg = config.custom.nixCache;
 
-  # Through inputs.self, not a relative path: mkHost imports modules/ from
-  # its own store copy, which has no ../cluster.
+  # The cluster's data, read through inputs.self (the flake's source).
   cluster = import "${inputs.self}/cluster/definition.nix";
   cache = cluster.nixCache;
   garage = import "${inputs.self}/k8s/components/apps/garage/settings.nix";

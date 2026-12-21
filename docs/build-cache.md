@@ -42,7 +42,7 @@ niks3 is a server that uploads Nix store paths to an S3 bucket in Garage
 (the cluster's object store, [k8s/apps/garage.md](k8s/apps/garage.md)), signs
 them and deletes old ones. Garage's website endpoint serves the bucket as
 plain files, which is all a Nix cache needs. Code:
-`k8s/components/apps/nix-cache/` and `modules/system/nix-cache.nix`;
+`k8s/components/apps/nix-cache/` and `modules/shared/nix-cache.nix`;
 bucket, addresses and public key: `cluster/definition.nix` `nixCache` and
 `binaryCache`; public routes: `k8s/components/apps/public-routes.nix`
 `binaryCache`.

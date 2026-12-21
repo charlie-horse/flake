@@ -3,7 +3,7 @@
 { ... }:
 {
   # Substitutes from the binary cache inside the cluster
-  # (modules/system/nix-cache.nix). docs/build-cache.md#binary-cache.
+  # (modules/shared/nix-cache.nix). docs/build-cache.md#binary-cache.
   custom.nixCache.enable = true;
   custom.nixCache.inCluster = true;
   # CUDA redist packages (nvcc, cuBLAS, ...) from nixpkgs' CUDA cache.

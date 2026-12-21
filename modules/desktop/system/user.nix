@@ -1,6 +1,6 @@
 # The desktop user (custom.user.name). Desktops only
-# (mkHost imports modules/ wholesale; mkServer does not). admin, root and
-# users.mutableUsers: modules/system/admin.nix.
+# (mkHost imports modules/desktop; mkServer does not). admin, root and
+# users.mutableUsers: modules/shared/admin.nix.
 { lib, config, ... }:
 let
   inherit (lib)
@@ -31,7 +31,7 @@ in
     # The desktop user's password (greeter, hyprlock; no sudo): the sops
     # key <user>-password in secrets/<hostname>.yaml. The host derives the
     # hash and sets hashedPasswordFile (custom.sopsPasswords,
-    # modules/system/sops.nix).
+    # modules/shared/sops.nix).
     custom.sopsPasswords.${user.name} = { };
 
     users = {
@@ -43,8 +43,8 @@ in
         inherit (user) name home;
         group = "users";
         isNormalUser = true;
-        # Not wheel: sudo is admin's (modules/system/admin.nix); likewise
-        # not a nix trusted-user (modules/system/nix.nix).
+        # Not wheel: sudo is admin's (modules/shared/admin.nix); likewise
+        # not a nix trusted-user (modules/desktop/system/nix.nix).
         extraGroups = [
           "dialout"
           "plugdev"

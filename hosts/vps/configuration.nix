@@ -22,7 +22,7 @@
 
   # No sshd: Traefik owns port 22 here. Tailscale SSH
   # (modules/server/tailscale.nix) is the way in; the host key (the sops
-  # identity) comes from modules/system/sops.nix.
+  # identity) comes from modules/shared/sops.nix.
   services.openssh.enable = false;
 
   environment.systemPackages = [ pkgs.neovim ];

@@ -1,5 +1,4 @@
-# The OpenSSH client on every host (desktops via modules/, servers via
-# modules/server/default.nix).
+# The OpenSSH client on every host (modules/shared).
 #
 #   /etc/ssh/ssh_config  Host block for the cluster nodes, by name only
 #                        (no IPs): user admin, agent forwarding, and one
@@ -34,9 +33,7 @@ let
     optionalAttrs
     ;
   cfg = config.programs.ssh;
-  # Through inputs.self, like modules/system/nix-cache.nix: on the desktops
-  # modules/ is its own store path (modules/default.nix), so a relative
-  # path out of it does not resolve.
+  # The cluster's data, read through inputs.self (the flake's source).
   cluster = import "${inputs.self}/cluster/definition.nix";
 
   # The names ssh is called with: the bare node name (MagicDNS search
@@ -47,7 +44,7 @@ let
   ];
 
   # admin's FIDO2 keys (`ssh:admin` resident key on the YubiKey), from the
-  # same list sshd authorizes (modules/system/admin.nix). Public halves only.
+  # same list sshd authorizes (modules/shared/admin.nix). Public halves only.
   adminSkKeys = filter (hasPrefix "sk-") config.users.users.admin.openssh.authorizedKeys.keys;
   adminSkKeyFiles = imap1 (
     i: key: pkgs.writeText "admin-sk-${toString i}.pub" "${key}\n"
@@ -59,7 +56,7 @@ in
     assertions = [
       {
         assertion = adminSkKeys != [ ];
-        message = "modules/programs/ssh.nix: admin has no sk- authorized key (modules/system/admin.nix) for the cluster Host block's IdentityFile.";
+        message = "modules/shared/ssh.nix: admin has no sk- authorized key (modules/shared/admin.nix) for the cluster Host block's IdentityFile.";
       }
     ];
 

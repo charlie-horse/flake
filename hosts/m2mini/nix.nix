@@ -30,7 +30,7 @@
       };
   };
 
-  # The cluster's binary cache (modules/system/nix-cache.nix). It holds
+  # The cluster's binary cache (modules/shared/nix-cache.nix). It holds
   # x86_64 paths, so this host gets only arch-independent paths from it
   # (sources, fixed-output downloads, data). Read inside the cluster, with
   # no password (docs/build-cache.md#binary-cache).

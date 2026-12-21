@@ -1,3 +1,6 @@
+# Modules only the desktops get (lib/mkHost.nix imports this directory).
+# Imports every .nix file below it, and every directory that has a
+# default.nix, so a new module needs no import line.
 { lib, ... }:
 let
   modules =
@@ -18,14 +21,7 @@ let
         ) (builtins.readDir dir)
       )
     );
-  # modules/cluster and modules/server are server-only (lib/mkServer.nix
-  # imports them). The mkHost hosts, which import this file, must not get
-  # them.
-  serverOnly = [
-    "${./.}/cluster"
-    "${./.}/server"
-  ];
 in
 {
-  imports = builtins.filter (p: !(builtins.elem p serverOnly)) (modules ./.);
+  imports = modules ./.;
 }

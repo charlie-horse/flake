@@ -6,23 +6,23 @@
   imports = [
     ./tailscale.nix
     # The flake's binary cache as a substituter (custom.nixCache.*).
-    # Shared with the desktops, which get modules/system wholesale.
-    ../system/nix-cache.nix
+    # Shared with the desktops (modules/shared).
+    ../shared/nix-cache.nix
     # sops-nix (secrets/<host>.yaml, secrets/common.yaml) and the admin
-    # account (wheel). The desktops get both with modules/ wholesale, plus
-    # their own user (modules/system/user.nix). Host-specific admin
+    # account (wheel). The desktops get both through modules/shared, plus
+    # their own user (modules/desktop/system/user.nix). Host-specific admin
     # settings live in the host's directory.
-    ../system/sops.nix
-    ../system/admin.nix
+    ../shared/sops.nix
+    ../shared/admin.nix
     # Authentication policy (sshd keys only, sudo, polkit, console; the
     # hardware factor): one module for every host, docs/auth.md.
-    ../system/auth
+    ../shared/auth
     # pcscd, sops and age-plugin-yubikey for editing sops files with the
     # YubiKey, shared with the desktops.
-    ../system/yubikey-tools.nix
+    ../shared/yubikey-tools.nix
     # The ssh client (cluster Host block, known host keys), shared with the
     # desktops.
-    ../programs/ssh.nix
+    ../shared/ssh.nix
   ];
 
   # No local ssh-agent: ssh and sudo (pam_rssh) must use the agent

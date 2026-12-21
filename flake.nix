@@ -19,8 +19,8 @@
     generators.inputs.nixpkgs.follows = "nixpkgs-unstable";
 
     # ---- Secrets (every host) --------------------------------------------
-    # sops-nix (modules/system/sops.nix) decrypts secrets/*.yaml on the hosts.
-    # Must follow `nixpkgs`, not nixpkgs-unstable: modules/system/sops.nix
+    # sops-nix (modules/shared/sops.nix) decrypts secrets/*.yaml on the hosts.
+    # Must follow `nixpkgs`, not nixpkgs-unstable: modules/shared/sops.nix
     # takes its sops tools from sops-nix's nixpkgs, on the desktops too.
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";

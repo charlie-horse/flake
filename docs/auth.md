@@ -1,7 +1,7 @@
 # Authentication and host secrets
 
 How to operate sops-nix on the hosts, login passwords and the
-authentication policy (`custom.auth`, `modules/system/auth/`). What each
+authentication policy (`custom.auth`, `modules/shared/auth/`). What each
 option sets is in the module. The inventory of every secret is
 [secrets.md](secrets.md); the cluster PKI is [pki.md](pki.md).
 
@@ -27,7 +27,7 @@ Terms:
 
 ## sops-nix on the hosts
 
-Recipients are in `.sops.yaml`; the host module is `modules/system/sops.nix`.
+Recipients are in `.sops.yaml`; the host module is `modules/shared/sops.nix`.
 
 - **Edit** a file with `sops secrets/<file>.yaml` from the dev shell.
 - **After changing a recipient list**, re-encrypt the affected files with
@@ -85,14 +85,14 @@ are done for both keys.
    nix shell nixpkgs#pam_u2f -c pamu2fcfg -n -o pam://neurosis -i pam://neurosis         # key 2, touch
    ```
 
-   Write ONE line under the comment in `modules/system/auth/u2f-keys`: the
+   Write ONE line under the comment in `modules/shared/auth/u2f-keys`: the
    first output (`admin:<KH1>,<PK1>,es256,+presence`) followed directly by
    the second (`:<KH2>,<PK2>,es256,+presence`). If pamu2fcfg finds no
    device as a normal user, run it with sudo.
 
 2. **rssh**: make an `ssh:admin` resident key on the second key
    (`ssh-keygen -t ed25519-sk -O resident -O application=ssh:admin`) and
-   add its public key to `adminAuthorizedKeys` in `modules/system/admin.nix`.
+   add its public key to `adminAuthorizedKeys` in `modules/shared/admin.nix`.
 
 ### Clients: forwarding the agent
 
@@ -147,7 +147,7 @@ With the factor on, a host needs a key for sudo **and** for console login.
 
 - **One key lost, the other at hand.** Use the other key for sudo. Remove
   the lost key's credential from `u2f-keys` and its public key from
-  `modules/system/admin.nix`, and switch every host. Register a
+  `modules/shared/admin.nix`, and switch every host. Register a
   replacement before relying on a single key.
 - **Both keys lost, a pre-factor generation still on the host.** Boot it
   from the boot menu; sudo and the console take the password there. Switch

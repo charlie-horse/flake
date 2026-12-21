@@ -5,7 +5,7 @@
 #                   `<user>:<keyHandle>,<pubkey>,es256,+presence`, one line,
 #                   from `pamu2fcfg -o pam://sortofasian -i pam://sortofasian`.
 #
-# The PAM side is custom.auth.desktopU2f (modules/system/auth), which this
+# The PAM side is custom.auth.desktopU2f (modules/shared/auth), which this
 # turns on. Off by default: the key must exist in the host's sops file
 # first, or evaluation fails. docs/auth.md, "Desktop YubiKey".
 { lib, config, ... }:

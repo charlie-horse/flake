@@ -84,7 +84,7 @@ let
     );
 
   # Only this file goes to the store, not the flake source
-  # (modules/system/sops.nix, header).
+  # (modules/shared/sops.nix, header).
   pkiSopsPath = "${inputs.self}/secrets/pki/${name}.yaml";
   pkiSopsExists = builtins.pathExists pkiSopsPath;
   pkiSopsFile =

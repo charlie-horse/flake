@@ -21,7 +21,7 @@ sudo. To enable it:
 
 1. At famine, with the YubiKey 5 plugged in, run
    `pamu2fcfg -o pam://sortofasian -i pam://sortofasian`. The format is in
-   the comments of `modules/system/yubikey.nix`.
+   the comments of `modules/desktop/system/yubikey.nix`.
 2. Add the output to `secrets/famine.yaml` as `pam-yubikeys`
    (`sops secrets/famine.yaml`).
 3. Set `custom.yubikey.enable = true` in `hosts/famine/default.nix`.
@@ -55,7 +55,7 @@ PIV PIN and a touch):
    `sops updatekeys -y secrets/common.yaml secrets/famine.yaml`
 3. **YubiKey (optional, needs the YubiKey 5 at famine):** [YubiKey](#yubikey).
 4. **Check decryption.** The pre-switch check `sopsDecrypt`
-   (`modules/system/sops.nix`) aborts the switch, with nothing changed, if
+   (`modules/shared/sops.nix`) aborts the switch, with nothing changed, if
    the host key can't decrypt every file. CI fails if a file's recipients
    don't match `.sops.yaml`. To check by hand before merging, on famine
    from the branch checkout:

@@ -1,6 +1,7 @@
 { config, inputs, ... }:
 let
-  # modules/ is desktop-only (mkHost), so the desktops' nixpkgs.
+  # modules/desktop is for the desktops only (mkHost), so the desktops'
+  # nixpkgs.
   nixpkgs = inputs.nixpkgs-unstable;
   inherit (config.custom)
     user
