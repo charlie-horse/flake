@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ ... }:
 {
   # The apple-silicon module is imported by the flake
   # (inputs.apple-silicon-m2mini); peripheral firmware: ./firmware.nix.
@@ -7,11 +7,7 @@
     avd.enable = false;
   };
 
-  networking.hostName = "m2mini";
   networking.networkmanager.enable = false;
-
-  time.timeZone = lib.mkDefault "America/New_York";
-  i18n.defaultLocale = "en_US.UTF-8";
 
   # Never put a plaintext `password = ...` here.
   users.users.admin.extraGroups = [ "dialout" ];

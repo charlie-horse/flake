@@ -1,7 +1,6 @@
 {
   environment.variables.NIXPKGS_ALLOW_UNFREE = "1";
 
-  nixpkgs.hostPlatform = "aarch64-linux";
   nixpkgs.config.allowUnfree = true;
 
   nix = {
@@ -15,10 +14,6 @@
         ];
       in
       {
-        experimental-features = [
-          "flakes"
-          "nix-command"
-        ];
         auto-optimise-store = true;
         trusted-users = users;
         # Plus the remote-build user (modules/cluster/nix-builders.nix) and
