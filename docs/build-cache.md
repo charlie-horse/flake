@@ -75,9 +75,9 @@ bucket, addresses and public key: `cluster/definition.nix` `nixCache` and
   more than `gcOlderThan` ago (`k8s/components/apps/nix-cache/niks3.nix`).
   A pinned closure stays ([Pushing](#pushing)).
 - Every client trusts niks3's key, `nixCache.publicKey`.
-- Every host that pushes is a recipient of `secrets/niks3.yaml`
+- Every host that pushes is a recipient of `secrets/common.yaml`
   (`.sops.yaml`): a new host is added there and the file re-wrapped with
-  `sops updatekeys -y secrets/niks3.yaml`, else its switch is refused.
+  `sops updatekeys -y secrets/common.yaml`, else its switch is refused.
 
 Rules:
 
@@ -187,7 +187,7 @@ nix shell github:Mic92/niks3/v1.19.0 -c \
   pins; `niks3 pins delete <name>` lets GC take the closure again. Each
   takes the same `--server-url` and `--auth-token-path`.
 - The token can push and delete. It is `niks3-api-token` in
-  `secrets/niks3.yaml`, which every host reads; the copy in the Secret
+  `secrets/common.yaml`, which every host reads; the copy in the Secret
   `nix-cache/niks3` changes with it.
 
 ### Using it

@@ -93,7 +93,7 @@ in
       description = ''
         Push every path this host builds to the cache (niks3's
         post-build-hook and upload queue). Needs the host among the
-        recipients of secrets/niks3.yaml.
+        recipients of secrets/common.yaml.
       '';
     };
 
@@ -141,8 +141,8 @@ in
       sops.secrets.niks3-push-token = {
         key = "niks3-api-token";
         sopsFile = builtins.path {
-          path = "${inputs.self}/secrets/niks3.yaml";
-          name = "niks3.yaml";
+          path = "${inputs.self}/secrets/common.yaml";
+          name = "common.yaml";
         };
         owner = "root";
         group = "root";
