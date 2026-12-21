@@ -5,7 +5,7 @@
 #   atcr/          ATCR AppView and hold (OCI registry)
 #
 # Public through apps/edge (hosts in cluster/definition.nix).
-# Docs: docs/k8s/apps.md#atproto-services
+# Docs: docs/k8s/apps/atproto.md
 { ... }:
 let
   namespace = "atproto";

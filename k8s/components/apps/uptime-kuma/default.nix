@@ -8,7 +8,7 @@
 # user, own login off), and AutoKuma, a sidecar that keeps Uptime Kuma's
 # monitors equal to monitors.nix (creates, changes and deletes them). Data
 # in a node-local volume. Secret uptime-kuma/uptime-kuma-admin (sops:
-# USERNAME, PASSWORD), read at start. Docs: docs/k8s/apps.md#uptime-kuma
+# USERNAME, PASSWORD), read at start. Docs: docs/k8s/apps/uptime-kuma.md
 {
   lib,
   cluster,

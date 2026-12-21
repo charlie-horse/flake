@@ -155,7 +155,7 @@ how to log in.
   any node, `sudo kubectl --kubeconfig /etc/kubernetes/admin.kubeconfig …`
   ([pki.md](pki.md#break-glass)).
 - **People:** OIDC (single sign-on) through authentik, with kubectl and
-  kubelogin, or Headlamp ([k8s/apps.md](k8s/apps.md)).
+  kubelogin, or Headlamp ([k8s/apps/headlamp.md](k8s/apps/headlamp.md)).
 - **kubeconfig server:** on the LAN, the API's virtual IP (`vip`); from the
   tailnet, the Tailscale Service
   `https://<apiserverTailscaleService>.<domain>:<apiserverPort>`. All values

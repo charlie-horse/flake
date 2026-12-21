@@ -5,7 +5,7 @@ rec {
   # sops-encrypted in k8s/secrets/authentik/authentik-secrets.sops.yaml,
   # applied by the Flux Kustomization `secrets`. Keys AUTHENTIK_SECRET_KEY,
   # AUTHENTIK_POSTGRESQL__PASSWORD, AUTHENTIK_BOOTSTRAP_PASSWORD
-  # (docs/k8s/apps.md#the-secret-authentikauthentik-secrets).
+  # (docs/k8s/apps/authentik.md#the-secret-authentikauthentik-secrets).
   secretName = "authentik-secrets";
 
   blueprintsConfigMap = "authentik-blueprints";

@@ -39,7 +39,7 @@ Any user that may use Nix on a node gets this, admin included; no sudo.
 ## Binary cache
 
 niks3 is a server that uploads Nix store paths to an S3 bucket in Garage
-(the cluster's object store, [k8s/apps.md](k8s/apps.md#garage)), signs
+(the cluster's object store, [k8s/apps/garage.md](k8s/apps/garage.md)), signs
 them and deletes old ones. Garage's website endpoint serves the bucket as
 plain files, which is all a Nix cache needs. Code:
 `k8s/components/apps/nix-cache/` and `modules/system/nix-cache.nix`;
@@ -92,7 +92,7 @@ Rules:
 - A missing or wrong netrc, or a down cache, costs only a warning: Nix
   disables the cache for 60 s and falls back to cache.nixos.org.
 
-`$g` is Garage's command line ([k8s/apps.md](k8s/apps.md#garage)).
+`$g` is Garage's command line ([k8s/apps/garage.md](k8s/apps/garage.md)).
 Secret values are read straight from the cluster, never put on a command
 line:
 
@@ -115,7 +115,7 @@ After the merge, in this order:
    ```
 
    Import the key `niks3` as in
-   [Adding a consumer](k8s/apps.md#adding-a-consumer), with the Secret
+   [Adding a consumer](k8s/apps/garage.md#adding-a-consumer), with the Secret
    `nix-cache/niks3` and this filter:
    `{name: "niks3", accessKeyId: (.data["s3-access-key"]|@base64d), secretAccessKey: (.data["s3-secret-key"]|@base64d)}`.
    Then:
@@ -127,7 +127,7 @@ After the merge, in this order:
 
 2. **DNS:** `cache.neuros.is` has one A record per node in
    `binaryCache.edgeNodes`, and no others
-   ([public edge](k8s/apps.md#public-edge)).
+   ([public edge](k8s/apps/public-edge.md)).
 3. **CI's netrc:**
    `secret ci-netrc | gh secret set NIX_CACHE_NETRC --repo charlie-horse/flake`.
 4. **Famine's netrc:** `sops secrets/famine.yaml`, key `nix-cache-netrc`,

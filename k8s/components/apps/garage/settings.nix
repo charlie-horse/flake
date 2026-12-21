@@ -1,7 +1,7 @@
 # How other components reach Garage (plain data). Nodes and copies:
 # `garage` in cluster/definition.nix. Endpoint: `endpoint clusterDomain`,
 # path-style URLs, region `region`. Each consumer has its own buckets and
-# key: docs/k8s/apps.md#garage. Website endpoint: Service `webName`, port
+# key: docs/k8s/apps/garage.md. Website endpoint: Service `webName`, port
 # 80; the Host header names the bucket: `webHost <bucket>` (the bucket's
 # name plus `webRootDomain`), or any other global alias of the bucket.
 rec {

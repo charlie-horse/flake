@@ -13,7 +13,7 @@
 #                the rules that set it; noStore: responses get
 #                `Cache-Control: private, no-store`
 #
-# Add a public hostname here and in cluster/definition.nix; DNS: docs/k8s/apps.md#public-edge
+# Add a public hostname here and in cluster/definition.nix; DNS: docs/k8s/apps/public-edge.md
 { cluster, ... }:
 let
   route =

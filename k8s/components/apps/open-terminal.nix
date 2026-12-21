@@ -12,7 +12,7 @@
 # does not enforce NetworkPolicy: it applies only where an enforcer runs.
 #
 # Secret open-terminal/open-terminal-secrets (sops: OPEN_TERMINAL_API_KEY,
-# TS_AUTHKEY), read at start. Setup: docs/k8s/apps.md#open-terminal
+# TS_AUTHKEY), read at start. Setup: docs/k8s/apps/open-terminal.md
 { lib, cluster, ... }:
 let
   namespace = "open-terminal";

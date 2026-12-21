@@ -14,7 +14,7 @@
 # the layout (zones, capacity) is set by hand once; buckets and keys live
 # in Garage's metadata, one key per consumer.
 # Secrets (sops): garage/garage-secrets (rpc-secret), garage/garage-admin
-# (admin-token: bearer token of the admin API, :3903). Docs: docs/k8s/apps.md#garage
+# (admin-token: bearer token of the admin API, :3903). Docs: docs/k8s/apps/garage.md
 {
   lib,
   cluster,

@@ -6,7 +6,7 @@
 # One replica (SQLite in /data), data in a node-local volume. The init
 # container chowns /data to `uid`, the server runs as it.
 # Secret lldap/lldap-secrets (sops: LLDAP_JWT_SECRET, LLDAP_KEY_SEED,
-# LLDAP_LDAP_USER_PASS), read at start. Operating it: docs/k8s/apps.md#lldap
+# LLDAP_LDAP_USER_PASS), read at start. Operating it: docs/k8s/apps/lldap.md
 { lib, k8sLib, ... }:
 let
   namespace = "lldap";

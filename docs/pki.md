@@ -119,7 +119,7 @@ sudo kubectl --kubeconfig /etc/kubernetes/admin.kubeconfig -s https://127.0.0.1:
 ```
 
 The admin cert never leaves the node. People use OIDC
-([k8s/apps.md](k8s/apps.md#authentik)).
+([k8s/apps/authentik.md](k8s/apps/authentik.md)).
 
 ## Offline signing when the cluster is down
 

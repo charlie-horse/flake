@@ -12,7 +12,7 @@
 # (group `pds-users`); new accounts need an invite code either way. Secret atproto/tranquil-pds-secrets (sops). Image:
 # pkgs/atproto-images/tranquil-pds.nix, pushed to GHCR by
 # .github/workflows/atproto-images.yml; replicas 0 while digest is null.
-# Operating it: docs/k8s/apps.md#tranquil-pds
+# Operating it: docs/k8s/apps/atproto.md#tranquil-pds
 {
   lib,
   cluster,

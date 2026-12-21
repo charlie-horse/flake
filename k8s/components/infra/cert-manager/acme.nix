@@ -9,7 +9,7 @@
 # Kustomization `secrets`). cert-manager makes each ACME account key itself
 # (Secret `cert-manager/<issuer>-account`). One CertificateRequestPolicy per
 # issuer allows only DNS names in `acmeZone`.
-# Docs: docs/k8s/apps.md#public-certificates-lets-encrypt
+# Docs: docs/k8s/apps/cert-manager.md#public-certificates-lets-encrypt
 {
   lib,
   pkgs,
