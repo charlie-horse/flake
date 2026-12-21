@@ -117,7 +117,7 @@ console access to the host known. One host at a time
 1. **Enable it.** On a branch, set `custom.auth.hardwareFactor.enable = true;`
    in the host's `configuration.nix` in `hosts/`. For a VPS, which shares
    `hosts/vps/` with the others, set it in that host's `modules` list in
-   `parts/hosts.nix` instead ([hosts/vps.md](hosts/vps.md#settings-for-one-vps)).
+   `nodeArgs` in `parts/hosts.nix` instead ([hosts/vps.md](hosts/vps.md#settings-for-one-vps)).
    CI, merge.
 2. **Session A: root shell and switch.** Keep this session open until step
    6. Open a root shell **before** switching, while sudo still takes the

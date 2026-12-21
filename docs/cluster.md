@@ -47,14 +47,15 @@ A node's certificates must be in git before its host can join, and the
 cluster issues them only for nodes in `cluster/definition.nix`. So a node
 joins in two PRs:
 
-1. **Declare it.** Give the host a directory in `hosts/` (a VPS uses the
-   shared `hosts/vps/`: [hosts/vps.md](hosts/vps.md)) and an output in
-   `parts/hosts.nix` (`mkServer`), and enroll it in sops
+1. **Declare it.** Give the host a directory `hosts/<node>/` (a VPS uses
+   the shared `hosts/vps/` instead, named as its `path` in `nodeArgs` in
+   `parts/hosts.nix`: [hosts/vps.md](hosts/vps.md)), and enroll it in sops
    ([auth.md](auth.md#sops-nix-on-the-hosts)). Add it to `nodes` in
-   `cluster/definition.nix` with `rollout.stage = "none"` (the host runs
-   nothing of the cluster yet), its `tailnetIP` (`tailscale ip -4` on the
-   host) and `sshHostKey` (`/etc/ssh/ssh_host_ed25519_key.pub` on the
-   host). Add a `.sops.yaml` rule for `secrets/pki/<node>.yaml` (the
+   `cluster/definition.nix` with its `system`, `rollout.stage = "none"`
+   (the host runs nothing of the cluster yet), its `tailnetIP`
+   (`tailscale ip -4` on the host) and `sshHostKey`
+   (`/etc/ssh/ssh_host_ed25519_key.pub` on the host). The flake builds one
+   host for each entry of `nodes`. Add a `.sops.yaml` rule for `secrets/pki/<node>.yaml` (the
    admins and the host), next to the others. PR, merge. cert-manager
    issues the node's certificates.
 2. **Bring its certificates.** Run the export job
@@ -72,6 +73,9 @@ joins in two PRs:
 
 Rules:
 
+- Removing a node from `nodes` in `cluster/definition.nix` removes its
+  host from the flake's outputs. A server that is not a cluster node goes
+  in `extraServers` in `parts/hosts.nix`.
 - A node with no `lanIP` has no LAN: its INTERNAL-IP is its tailnet IP,
   it reaches the API by the Tailscale Service, never the VIP, and it takes
   no part in keepalived. As a control plane, it serves the API on the

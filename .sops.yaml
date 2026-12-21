@@ -24,7 +24,9 @@ keys:
   - &flux age1ynj83hcd8zmscx4us80q6hqzxmr0d69hv3vr8extl5kvjqd92agqypgdux # flux-system/sops-age
 
 creation_rules:
-  # Host PKI from the export job: only the keys are encrypted; certs stay
+  # Host PKI from the export job: one rule per node of
+  # cluster/definition.nix whose certificates come from the export job
+  # (not `certs = "bootstrap"`). Only the keys are encrypted; certs stay
   # plaintext. These rules must stay first, before any broader secrets/ rule.
   - path_regex: ^secrets/pki/c4130\.yaml$
     encrypted_regex: -key\.pem$

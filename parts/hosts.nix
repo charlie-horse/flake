@@ -13,6 +13,35 @@
 { inputs, config, ... }:
 let
   lib = config.flake.lib;
+  inherit (inputs.nixpkgs.lib) concatMapAttrs mapAttrs;
+
+  cluster = import ../cluster/definition.nix;
+
+  # mkServer arguments of the cluster nodes that need more than the
+  # defaults in `servers` below. A setting for one VPS goes in a `modules`
+  # list in its entry here.
+  nodeArgs = {
+    m2mini = {
+      # apple-silicon is imported before the host dir.
+      preModules = [ inputs.apple-silicon-m2mini.nixosModules.default ];
+      modules = [
+        { custom.m2mini.vendorFirmware = inputs.m2mini-vendorfw; }
+      ];
+    };
+    # The VPS edge nodes share one host dir (docs/hosts/vps.md).
+    nether.path = ../hosts/vps;
+    ash.path = ../hosts/vps;
+  };
+
+  # Servers that are not cluster nodes: per name, `system` plus any
+  # mkServer argument.
+  extraServers = { };
+
+  # Every server: one per node of cluster/definition.nix, plus
+  # extraServers.
+  servers =
+    mapAttrs (name: node: { inherit (node) system; } // (nodeArgs.${name} or { })) cluster.nodes
+    // extraServers;
 in
 {
   flake.lib =
@@ -26,40 +55,21 @@ in
       }
     )).custom;
 
-  flake.nixosConfigurations = inputs.nixpkgs.lib.mergeAttrsList [
+  flake.nixosConfigurations =
     (lib.system.x86_64-linux.mkHost ../hosts/famine)
-
     # Servers: only the host dir + modules/cluster + modules/server (no
     # desktop or home-manager; sops-nix and the admin account come through
-    # modules/server). See lib/mkServer.nix.
-    (lib.system.x86_64-linux.mkServer {
-      path = ../hosts/c4130;
-      nixpkgs = inputs.nixpkgs;
-    })
-    (lib.system.x86_64-linux.mkServer {
-      path = ../hosts/r440;
-      nixpkgs = inputs.nixpkgs;
-    })
-    (lib.system.aarch64-linux.mkServer {
-      path = ../hosts/m2mini;
-      nixpkgs = inputs.nixpkgs;
-      # apple-silicon is imported before the host dir.
-      preModules = [ inputs.apple-silicon-m2mini.nixosModules.default ];
-      modules = [
-        { custom.m2mini.vendorFirmware = inputs.m2mini-vendorfw; }
-      ];
-    })
-    # The VPS edge nodes share one host dir (docs/hosts/vps.md). A setting
-    # for one of them goes in a `modules` list in its entry here.
-    (lib.system.x86_64-linux.mkServer {
-      path = ../hosts/vps;
-      name = "nether";
-      nixpkgs = inputs.nixpkgs;
-    })
-    (lib.system.x86_64-linux.mkServer {
-      path = ../hosts/vps;
-      name = "ash";
-      nixpkgs = inputs.nixpkgs;
-    })
-  ];
+    # modules/server). See lib/mkServer.nix. The host dir is hosts/<name>
+    # unless the server's arguments give a `path`.
+    // concatMapAttrs (
+      name: server:
+      lib.system.${server.system}.mkServer (
+        {
+          inherit name;
+          path = ../hosts + "/${name}";
+          nixpkgs = inputs.nixpkgs;
+        }
+        // removeAttrs server [ "system" ]
+      )
+    ) servers;
 }
