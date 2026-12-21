@@ -3,7 +3,7 @@
 Terms and the list of apps: [README.md](README.md).
 
 The CI runner for repositories on the knot: `components/apps/tangled-spindle/`,
-namespace `tangled-spindle`, image `pkgs/atproto-images/tangled-spindle.nix`
+namespace `tangled-spindle`, image `pkgs/images/tangled-spindle.nix`
 (deployed like the [ATProto images](atproto.md)). It runs as two
 roles of the same image:
 

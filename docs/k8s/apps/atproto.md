@@ -8,7 +8,7 @@ Tranquil PDS, the Tangled knot and ATCR, in the namespace `atproto`
 ([Public edge](public-edge.md)).
 
 Images: Tranquil PDS, the knot and ATCR's AppView and hold are built from
-`pkgs/atproto-images/` and pushed to `ghcr.io/charlie-horse/flake/<image>`
+`pkgs/images/` and pushed to `ghcr.io/charlie-horse/flake/<image>`
 by `.github/workflows/atproto-images.yml` on `main`. A component whose
 `digest` is `null` runs no pods. To deploy or update one: merge the image
 change, run or wait for the workflow, copy the digest from its summary

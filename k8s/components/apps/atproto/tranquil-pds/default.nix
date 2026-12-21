@@ -10,7 +10,7 @@
 # volume. Accounts are did:web:<handle>, hosted here, or did:plc. Login:
 # password/passkey, or SSO through authentik's provider `tranquil-pds`
 # (group `pds-users`); new accounts need an invite code either way. Secret atproto/tranquil-pds-secrets (sops). Image:
-# pkgs/atproto-images/tranquil-pds.nix, pushed to GHCR by
+# pkgs/images/tranquil-pds.nix, pushed to GHCR by
 # .github/workflows/atproto-images.yml; replicas 0 while digest is null.
 # Operating it: docs/k8s/apps/atproto.md#tranquil-pds
 {
