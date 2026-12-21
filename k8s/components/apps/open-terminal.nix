@@ -5,7 +5,8 @@
 # Image: pkgs/open-terminal-image.nix (non-root, Nix, ssh). A Tailscale
 # sidecar (userspace, non-root) joins the tailnet as `tag:open-terminal`;
 # ssh goes through it. Namespace enforces `restricted`; no ServiceAccount
-# token, no host access; the edge and GPU taints keep it off those nodes.
+# token, no host access; amd64 nodes only, and the edge and GPU taints
+# keep it off those nodes.
 # /home/user and /nix are wiped when the pod restarts.
 # NetworkPolicy: ingress from Open WebUI only; egress to DNS and the
 # public internet (tailnet traffic rides the sidecar's tunnel). flannel
@@ -93,6 +94,8 @@ in
       template = {
         metadata.labels = labels;
         spec = {
+          # The image is amd64 only (pkgs/open-terminal-image.nix).
+          nodeSelector."kubernetes.io/arch" = "amd64";
           automountServiceAccountToken = false;
           enableServiceLinks = false;
           securityContext = {
