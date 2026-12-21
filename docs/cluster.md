@@ -47,7 +47,8 @@ A node's certificates must be in git before its host can join, and the
 cluster issues them only for nodes in `cluster/definition.nix`. So a node
 joins in two PRs:
 
-1. **Declare it.** Give the host a directory in `hosts/` and an output in
+1. **Declare it.** Give the host a directory in `hosts/` (a VPS uses the
+   shared `hosts/vps/`: [hosts/vps.md](hosts/vps.md)) and an output in
    `parts/hosts.nix` (`mkServer`), and enroll it in sops
    ([auth.md](auth.md#sops-nix-on-the-hosts)). Add it to `nodes` in
    `cluster/definition.nix` with `rollout.stage = "none"` (the host runs

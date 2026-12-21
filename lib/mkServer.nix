@@ -19,6 +19,7 @@ in
   # baseline (modules/server) and `modules`.
   #   mkServer {
   #       path = ./hosts/c4130;         # host dir (or file)
+  #       name = "c4130";               # optional; default: path's base name
   #       nixpkgs = inputs.nixpkgs;     # per-host nixpkgs input
   #       preModules = [ ... ];         # optional, imported BEFORE path
   #       modules = [ ... ];            # optional extra modules (after)

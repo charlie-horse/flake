@@ -1,5 +1,5 @@
-# KVM guest with virtio devices, BIOS boot. The disk layout is
-# modules/server/vps-disk.nix (disko).
+# KVM guest with virtio devices, BIOS boot. The disk layout is ./disk.nix
+# (disko).
 { modulesPath, ... }:
 {
   imports = [

@@ -49,7 +49,8 @@ in
         { custom.m2mini.vendorFirmware = inputs.m2mini-vendorfw; }
       ];
     })
-    # The VPS edge nodes (docs/hosts/vps.md).
+    # The VPS edge nodes share one host dir (docs/hosts/vps.md). A setting
+    # for one of them goes in a `modules` list in its entry here.
     (lib.system.x86_64-linux.mkServer {
       path = ../hosts/vps;
       name = "nether";
