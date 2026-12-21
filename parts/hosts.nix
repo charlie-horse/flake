@@ -51,11 +51,13 @@ in
     })
     # The VPS edge nodes (docs/hosts/vps.md).
     (lib.system.x86_64-linux.mkServer {
-      path = ../hosts/nether;
+      path = ../hosts/vps;
+      name = "nether";
       nixpkgs = inputs.nixpkgs;
     })
     (lib.system.x86_64-linux.mkServer {
-      path = ../hosts/ash;
+      path = ../hosts/vps;
+      name = "ash";
       nixpkgs = inputs.nixpkgs;
     })
   ];

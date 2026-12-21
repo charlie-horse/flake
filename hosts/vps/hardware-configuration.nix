@@ -4,7 +4,7 @@
 {
   imports = [
     (modulesPath + "/profiles/qemu-guest.nix")
-    ../../modules/server/vps-disk.nix
+    ./disk.nix
   ];
 
   boot.initrd.availableKernelModules = [
