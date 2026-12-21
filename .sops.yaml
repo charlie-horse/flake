@@ -74,7 +74,7 @@ creation_rules:
   # Kubernetes secrets decrypted in-cluster by Flux (kustomize-controller's
   # sops decryption). Only the values under data/stringData are encrypted.
   # Layout enforced by k8s/render.nix: k8s/secrets/<namespace>/<name>.sops.yaml.
-  # Sort keys before encrypting (docs/k8s/secrets.md).
+  # Sort keys before encrypting (docs/k8s/sops-secrets.md).
   - path_regex: (^|/)k8s/secrets/[^/]+/[^/]+\.sops\.yaml$
     encrypted_regex: ^(data|stringData)$
     key_groups:

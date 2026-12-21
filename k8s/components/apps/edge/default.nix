@@ -14,7 +14,7 @@
 #   settings.nix     names shared by them
 #
 # hostNetwork needs the namespace to be `privileged`.
-# Docs: docs/k8s/apps/public-edge.md
+# Docs: docs/k8s/apps/edge.md
 { ... }:
 {
   imports = [

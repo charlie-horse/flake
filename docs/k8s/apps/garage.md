@@ -64,7 +64,7 @@ $g key create <consumer>              # prints the key ID and secret key
 $g bucket allow --read --write <bucket> --key <consumer>
 ```
 
-Put the key in the consumer's sops Secret ([../secrets.md](../secrets.md#adding-one)).
+Put the key in the consumer's sops Secret ([../sops-secrets.md](../sops-secrets.md#adding-one)).
 
 To give Garage a key that already exists in a Secret, import it through
 the admin API (HTTP on port 3903, bearer token in `garage/garage-admin`),

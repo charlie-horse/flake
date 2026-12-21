@@ -21,7 +21,7 @@ Terms:
 - **Admission webhook**: a service the API server asks to accept or reject
   each object before it stores it.
 
-Related: [secrets.md](secrets.md) (sops-encrypted Secrets),
+Related: [sops-secrets.md](sops-secrets.md) (sops-encrypted Secrets),
 [apps/README.md](apps/README.md) (operating the apps), [../pki.md](../pki.md),
 [../ci.md](../ci.md) (`render.yml`), [../cluster.md](../cluster.md).
 
@@ -59,7 +59,7 @@ Check or force a deploy: [../cluster.md](../cluster.md)
 
 Changing the Receiver's token (`flux-system/webhook-token`) also means
 updating the GitHub secrets `FLUX_WEBHOOK_TOKEN` and `FLUX_WEBHOOK_URL`
-([../ci.md](../ci.md), [secrets.md](secrets.md)).
+([../ci.md](../ci.md), [sops-secrets.md](sops-secrets.md)).
 
 ### Deferred components
 
@@ -103,7 +103,7 @@ flux get kustomizations --watch   # or: kubectl -n flux-system get ks
 ```
 
 Then create `flux-system/sops-age`
-([secrets.md](secrets.md#the-bootstrap-key-flux-systemsops-age)) so the
+([sops-secrets.md](sops-secrets.md#the-bootstrap-key-flux-systemsops-age)) so the
 Kustomization `secrets` can decrypt. The apps and `deferred/` need no
 manual apply.
 

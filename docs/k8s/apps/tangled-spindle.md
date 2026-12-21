@@ -59,7 +59,7 @@ g="kubectl -n garage exec deploy/garage-r440 -- /garage"
    $g bucket allow --read --write tangled-spindle-artifacts --key tangled-spindle-executor
    ```
 
-2. Write the mill's Secret ([../secrets.md](../secrets.md#adding-one)) with the
+2. Write the mill's Secret ([../sops-secrets.md](../sops-secrets.md#adding-one)) with the
    mill key and a new signing key (an EC P-256 PEM), without plaintext on disk:
 
    ```sh

@@ -7,7 +7,7 @@
 # --kube-version); components (name -> module); deferred ({ dir, modules,
 # secrets }). Returns { manifests, components }.
 #
-# Rules for components and secrets: docs/k8s/README.md#render, docs/k8s/secrets.md
+# Rules for components and secrets: docs/k8s/README.md#render, docs/k8s/sops-secrets.md
 {
   inputs,
   pkgs,
@@ -189,7 +189,7 @@ let
   # Checks one sops-encrypted Secret (read only; the file is copied as is):
   # a single v1 Secret whose namespace and name match its path, top-level
   # keys only apiVersion kind metadata type data stringData sops (the same
-  # set as parts/check-sops.py; no `immutable`, docs/k8s/secrets.md),
+  # set as parts/check-sops.py; no `immutable`, docs/k8s/sops-secrets.md),
   # every data/stringData value encrypted, sops metadata with an age
   # recipient and a MAC, encrypted_regex
   # ^(data|stringData)$ (so metadata stays readable for kustomize and Flux),

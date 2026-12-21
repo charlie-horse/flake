@@ -1,11 +1,11 @@
 # cert-manager
 
-Terms and the list of apps: [README.md](README.md).
+Terms and the list of apps: [apps/README.md](apps/README.md).
 
 Workloads get TLS from the ClusterIssuer `cluster-ca` (the workload
 intermediate under the YubiKey root, Secret `cert-manager/cluster-ca` from
 sops). The cluster's own certificates come from the `cluster-pki` Issuers
-instead ([../../pki.md](../../pki.md)).
+instead ([../pki.md](../pki.md)).
 
 ## Requesting a certificate
 
@@ -30,10 +30,10 @@ Rules:
   `resources."cert-manager.io".v1.Certificate.<name>`, which needs the
   cert-manager CRDs imported (as `components/infra/cert-manager/issuers.nix`
   does), and the component must be **deferred**
-  ([../README.md](../README.md#deferred-components)).
+  ([README.md](README.md#deferred-components)).
 - Keep durations under the intermediate's remaining life.
 - Use `cluster-ca` for in-cluster TLS only. Public hostnames go through the
-  [public edge](public-edge.md), which serves a
+  [public edge](apps/edge.md), which serves a
   [Let's Encrypt](#public-certificates-lets-encrypt) certificate. Clients
   trust `ca.crt` from any issued Secret, or `cluster/pki/root-ca.pem`.
 - Anyone who may create a Certificate may get any non-CA name signed by
@@ -74,7 +74,7 @@ no token) but every challenge fails. To create or replace it:
    Resources: Include / Specific zone / `neuros.is`. Set an expiry and
    note it.
 2. On a machine with an admin sops identity
-   ([../secrets.md](../secrets.md#changing-a-value-rotation)), on a branch, paste
+   ([sops-secrets.md](sops-secrets.md#changing-a-value-rotation)), on a branch, paste
    the token at the prompt:
 
    ```sh
@@ -93,7 +93,7 @@ no token) but every challenge fails. To create or replace it:
 
 Nothing renews `cert-manager/cluster-ca`. Before it expires
 (`sops decrypt --extract '["data"]["tls.crt"]' k8s/secrets/cert-manager/cluster-ca.sops.yaml | base64 -d | openssl x509 -noout -enddate`):
-get a new signature from the root ([../../pki.md](../../pki.md)), then edit the
+get a new signature from the root ([../pki.md](../pki.md)), then edit the
 sops file, PR, merge. Without the Secret only `cluster-ca` (and the
 Kustomization `cert-manager-issuers`) is NotReady.
 

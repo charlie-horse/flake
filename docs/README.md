@@ -24,12 +24,12 @@ tool these procedures use, except the root-CA tools in `ca-ceremony-tools`
 | [hosts/vps.md](hosts/vps.md) | The VPS hosts' shared directory and per-host settings, installing them with nixos-anywhere, enrolling them in sops, joining them to the cluster as edge nodes |
 | [hosts/famine.md](hosts/famine.md) | Deploying famine, YubiKey, enrolling it in sops |
 | [k8s/README.md](k8s/README.md) | Render, deployment, bootstrapping a fresh cluster |
-| [k8s/secrets.md](k8s/secrets.md) | In-cluster sops Secrets: rotating, adding, the Flux bootstrap key |
+| [k8s/sops-secrets.md](k8s/sops-secrets.md) | In-cluster sops Secrets: rotating, adding, the Flux bootstrap key |
 | [k8s/apps/README.md](k8s/apps/README.md) | Index of the app docs, shared terms |
-| [k8s/apps/cert-manager.md](k8s/apps/cert-manager.md) | Requesting a certificate, Let's Encrypt certificates, the Cloudflare API token, renewing the intermediate |
+| [k8s/cert-manager.md](k8s/cert-manager.md) | Requesting a certificate, Let's Encrypt certificates, the Cloudflare API token, renewing the intermediate |
 | [k8s/apps/authentik.md](k8s/apps/authentik.md) | authentik: its Secret, cluster login (kube-apiserver OIDC), automation login (service accounts) |
 | [k8s/apps/headlamp.md](k8s/apps/headlamp.md) | Headlamp and its Secret |
-| [k8s/apps/public-edge.md](k8s/apps/public-edge.md) | Public edge (Traefik, Gateway API), DNS for public names |
+| [k8s/apps/edge.md](k8s/apps/edge.md) | Public edge (Traefik, Gateway API), DNS for public names |
 | [k8s/apps/open-webui.md](k8s/apps/open-webui.md) | Open WebUI |
 | [k8s/apps/open-terminal.md](k8s/apps/open-terminal.md) | Open Terminal: joining the tailnet, connecting Open WebUI, updating the image |
 | [k8s/apps/garage.md](k8s/apps/garage.md) | Garage: starting the cluster, adding a consumer, adding or removing a node, operating it |

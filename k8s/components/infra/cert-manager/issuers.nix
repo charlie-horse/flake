@@ -10,7 +10,7 @@
 # `secrets`. Nothing renews it. Deferred (its own Kustomization, after
 # `flux-system`) because cert-manager's webhook validates every
 # cert-manager.io object with failurePolicy Fail.
-# Contents, renewal and approval: docs/k8s/apps/cert-manager.md
+# Contents, renewal and approval: docs/k8s/cert-manager.md
 #
 # Only the charts' CRDs are read here (crds.nix, to type the objects below).
 {

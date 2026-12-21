@@ -127,7 +127,7 @@ After the merge, in this order:
 
 2. **DNS:** `cache.neuros.is` has one A record per node in
    `binaryCache.edgeNodes`, and no others
-   ([public edge](k8s/apps/public-edge.md)).
+   ([public edge](k8s/apps/edge.md)).
 3. **CI's netrc:**
    `secret ci-netrc | gh secret set NIX_CACHE_NETRC --repo charlie-horse/flake`.
 4. **famine's netrc:** `sops secrets/famine.yaml`, key `nix-cache-netrc`,

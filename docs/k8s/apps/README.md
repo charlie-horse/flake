@@ -4,7 +4,7 @@ Procedures for the apps that run in the cluster. What each app runs and
 with which settings: read its component under `k8s/components/`. Render,
 Flux and bootstrap: [../README.md](../README.md) (it also defines Flux,
 component and Kustomization). Changing a Secret value:
-[../secrets.md](../secrets.md#changing-a-value-rotation).
+[../sops-secrets.md](../sops-secrets.md#changing-a-value-rotation).
 
 Terms:
 
@@ -22,10 +22,10 @@ Terms:
 
 | Doc | App |
 | --- | --- |
-| [cert-manager.md](cert-manager.md) | cert-manager |
+| [../cert-manager.md](../cert-manager.md) | cert-manager |
 | [authentik.md](authentik.md) | authentik |
 | [headlamp.md](headlamp.md) | Headlamp |
-| [public-edge.md](public-edge.md) | Public edge |
+| [edge.md](edge.md) | Public edge |
 | [open-webui.md](open-webui.md) | Open WebUI |
 | [open-terminal.md](open-terminal.md) | Open Terminal |
 | [garage.md](garage.md) | Garage |

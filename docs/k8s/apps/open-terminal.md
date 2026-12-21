@@ -37,7 +37,7 @@ After a change: `kubectl -n open-terminal rollout restart deploy/open-terminal`.
    **Auth Keys** write scope and tag `tag:open-terminal`.
 3. Store it as `TS_AUTHKEY`, with `?ephemeral=true&preauthorized=true`
    appended
-   ([../secrets.md](../secrets.md#changing-a-value-rotation), typed or pasted
+   ([../sops-secrets.md](../sops-secrets.md#changing-a-value-rotation), typed or pasted
    form). PR, merge.
 4. In the terminal: `ssh admin@<host>`.
 

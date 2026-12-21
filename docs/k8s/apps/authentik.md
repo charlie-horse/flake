@@ -36,7 +36,7 @@ New values: `openssl rand -base64 60 | tr -d "\n"` (secret key),
 `openssl rand -hex 32 | tr -d "\n"` (database),
 `openssl rand -base64 24 | tr -d "\n/+="` (bootstrap), each piped into
 `base64 -w0 | jq -R . | sops set --value-stdin` as in
-[../secrets.md](../secrets.md#changing-a-value-rotation).
+[../sops-secrets.md](../sops-secrets.md#changing-a-value-rotation).
 
 ## Cluster login (kube-apiserver OIDC)
 

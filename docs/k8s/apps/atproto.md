@@ -5,7 +5,7 @@ Terms and the list of apps: [README.md](README.md).
 Tranquil PDS, the Tangled knot and ATCR, in the namespace `atproto`
 (`components/apps/atproto/`). Each host in `cluster/definition.nix`, and
 `*.at.neuros.is` for PDS handles, needs its DNS records
-([Public edge](public-edge.md)).
+([Public edge](edge.md)).
 
 Images: Tranquil PDS, the knot and ATCR's AppView and hold are built from
 `pkgs/images/` and pushed to `ghcr.io/charlie-horse/flake/<image>`
@@ -31,7 +31,7 @@ proxied); Cloudflare's Universal SSL covers one level (`*.neuros.is`) only.
   `CLIENT_SECRET`: `atproto/tranquil-pds-oidc` (read by the PDS) and
   `authentik/tranquil-pds-oidc` (read by authentik's worker; the blueprint
   sets it on the provider). To change it, put one new value into both files
-  ([../secrets.md](../secrets.md#changing-a-value-rotation)), merge, then
+  ([../sops-secrets.md](../sops-secrets.md#changing-a-value-rotation)), merge, then
   `kubectl -n authentik rollout restart deploy/authentik-worker` and
   `kubectl -n atproto rollout restart deploy/tranquil-pds`.
 - **Mail.** The PDS sends through iCloud's SMTP. Its sender address
@@ -42,7 +42,7 @@ proxied); Cloudflare's Universal SSL covers one level (`*.neuros.is`) only.
   app-specific password from account.apple.com → Sign-In and Security).
   Create the file with `sops k8s/secrets/atproto/tranquil-pds-mail.sops.yaml`
   (a v1 Secret, values base64 under `data`, keys sorted;
-  [../secrets.md](../secrets.md#changing-a-value-rotation)), merge, then
+  [../sops-secrets.md](../sops-secrets.md#changing-a-value-rotation)), merge, then
   `kubectl -n atproto rollout restart deploy/tranquil-pds`.
 - **The Secret `atproto/tranquil-pds-secrets`:** `JWT_SECRET`, `DPOP_SECRET`
   (changing either logs everyone out), `MASTER_KEY` (encrypts the account
