@@ -17,6 +17,9 @@
     # Authentication policy (sshd keys only, sudo, polkit, console; the
     # hardware factor): one module for every host, docs/auth.md.
     ../system/auth
+    # pcscd, sops and age-plugin-yubikey for editing sops files with the
+    # YubiKey, shared with the desktops.
+    ../system/yubikey-tools.nix
     # The ssh client (cluster Host block, known host keys), shared with the
     # desktops.
     ../programs/ssh.nix

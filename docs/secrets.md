@@ -9,21 +9,19 @@ declares it. Add a row for every new secret. In-cluster sops Secrets:
 
 ## Editing a sops file with the YubiKey
 
-No host has sops, age-plugin-yubikey or pcscd (the smart-card daemon)
-installed permanently. On any machine with the YubiKey plugged in, from a
-checkout of this repo:
+Every host runs pcscd (the smart-card daemon) and has sops and
+age-plugin-yubikey installed, and sops finds the YubiKey by itself
+(`modules/system/yubikey-tools.nix`). On a host, with the YubiKey plugged
+in, from a checkout of this repo:
 
-1. `nix shell nixpkgs#sops nixpkgs#age-plugin-yubikey`. Start pcscd if the
-   machine doesn't already run it.
-2. Once per user, write the identity stub sops uses to find the YubiKey
-   (not secret): `age-plugin-yubikey --identity > ~/.config/sops/age/keys.txt`.
-3. Run `sops …`, enter the PIV PIN and touch the key when it blinks.
+1. Run `sops …`.
+2. Enter the PIV PIN and touch the key when it blinks.
 
-On c4130 (no pcscd, no polkit rule for SSH sessions) run all of this as
-root: as admin, `sudo -i`, add `nixpkgs#pcsclite` to the `nix shell`, and
-start
-`PCSCLITE_HP_DROPDIR=$(nix build --no-link --print-out-paths nixpkgs#ccid)/pcsc/drivers pcscd --foreground --auto-exit &`
-(it exits by itself once idle).
+On another machine, first run
+`nix shell nixpkgs#sops nixpkgs#age-plugin-yubikey` and start pcscd if
+it isn't running. Then write the identity stub sops uses to find the
+YubiKey (not secret), once per user:
+`age-plugin-yubikey --identity > ~/.config/sops/age/keys.txt`.
 
 The offline backup age key needs none of this: point `SOPS_AGE_KEY_FILE`
 at it.

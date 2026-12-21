@@ -73,9 +73,9 @@ fingerprints: `cluster/pki/`.
 ### Tools: ca-ceremony-tools
 
 Enter ad hoc with `nix shell <flake>#ca-ceremony-tools` (on a host:
-`/etc/nixos#ca-ceremony-tools`); contents: `pkgs/ca-ceremony-tools/`. A
-desktop with pcscd needs nothing else; on a server, `sudo -i`, then
-`ca-pcscd &` for a temporary pcscd.
+`/etc/nixos#ca-ceremony-tools`); contents: `pkgs/ca-ceremony-tools/`.
+Every host runs pcscd, so nothing else is needed. `ca-pcscd &` (as root)
+starts a temporary pcscd on a machine that has none.
 
 - `ca-ceremony` is the first-time root ceremony only; it refuses to run
   while slot 9c holds a key. `MODE=rehearsal` uses SoftHSM, no card.
@@ -125,7 +125,7 @@ The admin cert never leaves the node. People use OIDC
 
 If cert-manager can't renew a leaf, sign it with the intermediate from sops
 (the only offline copy of the CA keys). On any machine with a checkout and
-the YubiKey (on a server: `sudo -i`, then `ca-pcscd &`) or `admin_backup`.
+the YubiKey or `admin_backup`.
 Keys only in tmpfs:
 
 ```sh
