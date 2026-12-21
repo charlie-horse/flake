@@ -4,20 +4,27 @@
 # The terminal user (UID 1001, group 0) owns /nix, so it runs Nix in
 # single-user mode without root: `nix shell`, `nix profile install`.
 # ssh reaches tailnet hosts through the pod's Tailscale sidecar
-# (`tailscale nc` on the shared socket). Pushed to GHCR by
-# .github/workflows/atproto-images.yml.
+# (`tailscale nc` on the shared socket). Built for amd64 and arm64 and
+# pushed to GHCR as one multi-arch tag by .github/workflows/atproto-images.yml.
 { pkgs }:
 let
   inherit (pkgs) lib dockerTools;
 
+  # The upstream image for the platform being built (amd64 or arm64).
+  arch = if pkgs.stdenv.hostPlatform.isAarch64 then "arm64" else "amd64";
   base = dockerTools.pullImage {
     imageName = "ghcr.io/open-webui/open-terminal";
     imageDigest = "sha256:0e8e68594b17022b8ad6a785ee8974496ce66bcdef83d851a656e5fc86b7f7ba";
-    hash = "sha256-6wTPtVL4n10DfmNj9fMfbWKORX/0aUgrJxfCstKMABU=";
+    hash =
+      {
+        amd64 = "sha256-6wTPtVL4n10DfmNj9fMfbWKORX/0aUgrJxfCstKMABU=";
+        arm64 = "sha256-4hotebtLAl+ADlj0nkKHGAQJoithJmUV1JyraKDgK60=";
+      }
+      .${arch};
     finalImageName = "ghcr.io/open-webui/open-terminal";
     finalImageTag = "0.19.4-openshift";
     os = "linux";
-    arch = "amd64";
+    inherit arch;
   };
 
   uid = "1001";
