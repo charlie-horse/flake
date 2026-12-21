@@ -7,7 +7,7 @@
 #
 # State in node-local volumes under /var/lib/atcr. AppView and hold
 # images: settings.nix;
-# Secret atproto/atcr-secrets (sops). Operating it: docs/k8s/apps.md#atcr
+# Secret atproto/atcr-secrets (sops). Operating it: docs/k8s/apps/atproto.md#atcr
 { ... }:
 {
   imports = [

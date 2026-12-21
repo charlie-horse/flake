@@ -10,7 +10,7 @@
 # to Garage), job placement. Executors: one privileged Deployment per node in
 # `executors`; QEMU microVMs, state in a hostPath. Logs: the shared Garage
 # bucket. A role starts once the digest is pinned and its sops Secret exists.
-# Operation: docs/k8s/apps.md#tangled-spindle
+# Operation: docs/k8s/apps/tangled-spindle.md
 {
   lib,
   cluster,

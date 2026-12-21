@@ -12,7 +12,7 @@
 # tangled-knot.nix, pushed to GHCR by .github/workflows/atproto-images.yml;
 # replicas 0 while digest is null.
 # CI runner: the spindle (apps/tangled-spindle).
-# Operation: docs/k8s/apps.md#atproto-services
+# Operation: docs/k8s/apps/atproto.md
 {
   lib,
   cluster,

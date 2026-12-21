@@ -92,7 +92,7 @@ with `nix shell nixpkgs#sops nixpkgs#jq nixpkgs#yq-go nixpkgs#openssl`
 
 Some values can't simply be replaced: `AUTHENTIK_SECRET_KEY` never,
 `AUTHENTIK_POSTGRESQL__PASSWORD` only together with the database
-([apps.md](apps.md#the-secret-authentikauthentik-secrets)), the webhook
+([apps/authentik.md](apps/authentik.md#the-secret-authentikauthentik-secrets)), the webhook
 token only with its GitHub secrets ([README.md](README.md#deployment)),
 the CA Secrets only by a new signature from the root ([../pki.md](../pki.md)).
 

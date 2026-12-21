@@ -167,7 +167,7 @@ in
   # Every object is stored `replicationFactor` times, once per `zone`.
   # Per node: its zone and the fixed ClusterIP that the other nodes reach
   # its RPC port at. Never change `replicationFactor` or a node's `rpcIP`
-  # (docs/k8s/apps.md#garage).
+  # (docs/k8s/apps/garage.md).
   garage = {
     replicationFactor = 3;
     nodes = {

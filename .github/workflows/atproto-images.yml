@@ -9,7 +9,7 @@
 #
 # Pin each printed digest in its component under
 # k8s/components/apps/ (atproto/, open-terminal.nix).
-# docs/k8s/apps.md#atproto-services
+# docs/k8s/apps/atproto.md
 name: atproto-images
 
 on:

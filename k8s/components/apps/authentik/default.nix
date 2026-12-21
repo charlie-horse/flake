@@ -8,7 +8,7 @@
 # The Secret `authentik-secrets` (settings.nix) is sops-encrypted in
 # k8s/secrets/authentik/; until it is applied the pods wait in
 # CreateContainerConfigError. Public at cluster.authentik.host through
-# apps/edge. Docs: docs/k8s/apps.md#authentik
+# apps/edge. Docs: docs/k8s/apps/authentik.md
 { ... }:
 let
   inherit (import ./settings.nix) namespace;

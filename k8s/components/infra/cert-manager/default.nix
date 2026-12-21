@@ -11,7 +11,7 @@
 #   settings.nix         names shared by all of them
 #
 # Workloads use ClusterIssuer cluster-ca; public names use
-# letsencrypt-production. Docs: docs/k8s/apps.md#cert-manager
+# letsencrypt-production. Docs: docs/k8s/apps/cert-manager.md
 { ... }:
 let
   inherit (import ./settings.nix) namespace;

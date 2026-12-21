@@ -22,7 +22,7 @@ Terms:
   each object before it stores it.
 
 Related: [secrets.md](secrets.md) (sops-encrypted Secrets),
-[apps.md](apps.md) (operating the apps), [../pki.md](../pki.md),
+[apps/README.md](apps/README.md) (operating the apps), [../pki.md](../pki.md),
 [../ci.md](../ci.md) (`render.yml`), [../cluster.md](../cluster.md).
 
 ## Render

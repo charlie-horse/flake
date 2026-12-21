@@ -10,7 +10,7 @@
 # OIDC via authentik's provider `open-webui` (group `local-ai`); roles are
 # never taken from authentik. Secret open-webui/open-webui-secrets (sops:
 # WEBUI_SECRET_KEY, OAUTH_CLIENT_SECRET), read at start.
-# Placement, login and secrets: docs/k8s/apps.md#open-webui
+# Placement, login and secrets: docs/k8s/apps/open-webui.md
 {
   lib,
   cluster,
@@ -48,7 +48,7 @@ let
 
     # No local embedding/RAG models, nothing downloaded. Embeddings come
     # from bge-m3 on c4130. Once saved in the database, these settings
-    # ignore env changes: docs/k8s/apps.md#open-webui.
+    # ignore env changes: docs/k8s/apps/open-webui.md.
     OFFLINE_MODE = "True";
     HF_HUB_OFFLINE = "1";
     BYPASS_EMBEDDING_AND_RETRIEVAL = "False";
