@@ -58,7 +58,7 @@ proxied); Cloudflare's Universal SSL covers one level (`*.neuros.is`) only.
 - Health: `curl https://knot.neuros.is/xrpc/_health`; relay check:
   `kubectl -n atproto exec deploy/tangled-knot -- knot-server doctor`.
 - Register: tangled.org → Settings → Knots → add `knot.neuros.is`, signed
-  in as the owner DID set in `components/apps/atproto/tangled/`. If no relay
+  in as the owner DID set in `components/apps/atproto/tangled.nix`. If no relay
   has picked the knot up:
   `curl -X POST https://index.tangled.network/xrpc/com.atproto.sync.requestCrawl -H 'Content-Type: application/json' -d '{"hostname":"knot.neuros.is"}'`.
 - Git over HTTPS and over SSH (port 22 of the edge nodes) reach the knot

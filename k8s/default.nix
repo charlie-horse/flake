@@ -26,6 +26,7 @@ let
   # whole tree (except `deferred`, below) as one Kustomization and applies
   # namespaces and CRDs first. Manual bootstrap order: infra/*, flux,
   # apps/* (docs/k8s/README.md#bootstrap-fresh-cluster).
+  # Layout: a component is a directory only if it has 2+ files; each entry in components/apps/ is a component.
   components = {
     "infra/runtime-classes" = ./components/infra/runtime-classes.nix;
     "infra/rbac" = ./components/infra/rbac.nix;

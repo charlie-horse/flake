@@ -1,4 +1,4 @@
-# The public HTTP route table, read by apps/edge (routes.nix and
+# The public HTTP route table, read by this component (routes.nix and
 # certificate.nix) and apps/uptime-kuma (monitors.nix). A plain function,
 # not a component.
 #

@@ -1,3 +1,13 @@
+# Minecraft, two namespaces:
+#
+#   default.nix    mc-router, namespace `minecraft-router`: sends each
+#                  player to the server whose Service annotation
+#                  `mc-router.itzg.me/externalServerName` matches the
+#                  hostname they connected to
+#   cobblemon.nix  the Cobblemon server, namespace `minecraft`
+#
+# Public through apps/edge (TCPRoute minecraft; hosts in
+# cluster/definition.nix).
 {
   lib,
   k8sLib,
