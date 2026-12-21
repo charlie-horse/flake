@@ -2,11 +2,11 @@
 
 The VPS hosts are small virtual servers (VPS) at Bluehost. All of them
 build from one shared directory, `hosts/vps/`: each one's entry in
-`nodeArgs` in `parts/hosts.nix` names it as the host's `path`. They are the cluster's **edge
-nodes** (`edge.nodes` in `cluster/definition.nix`): worker-only nodes with
-a public address and no LAN, which reach the other nodes over the tailnet
-only. A taint keeps every pod off them but the edge and the per-node
-DaemonSets. Each is installed once with
+`nodeArgs` in `parts/hosts.nix` names it as the host's `path`. They are
+the cluster's **edge nodes** (`edge.nodes` in `cluster/definition.nix`):
+worker-only nodes with a public address and no LAN, which reach the other
+nodes over the tailnet only. A taint keeps every pod off them but the edge
+and the per-node DaemonSets. Each is installed once with
 **nixos-anywhere**, a tool that logs in to a running Linux over SSH as
 root, boots a NixOS installer in memory (kexec), partitions the disk with
 **disko** (`hosts/vps/disk.nix`) and installs this flake's host.

@@ -18,8 +18,8 @@ let
   cluster = import ../cluster/definition.nix;
 
   # mkServer arguments of the cluster nodes that need more than the
-  # defaults in `servers` below. A setting for one VPS goes in a `modules`
-  # list in its entry here.
+  # defaults set in `flake.nixosConfigurations` below. A setting for one
+  # VPS goes in a `modules` list in its entry here.
   nodeArgs = {
     m2mini = {
       # apple-silicon is imported before the host dir.

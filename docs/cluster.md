@@ -55,9 +55,9 @@ joins in two PRs:
    (the host runs nothing of the cluster yet), its `tailnetIP`
    (`tailscale ip -4` on the host) and `sshHostKey`
    (`/etc/ssh/ssh_host_ed25519_key.pub` on the host). The flake builds one
-   host for each entry of `nodes`. Add a `.sops.yaml` rule for `secrets/pki/<node>.yaml` (the
-   admins and the host), next to the others. PR, merge. cert-manager
-   issues the node's certificates.
+   host for each entry of `nodes`. Add a `.sops.yaml` rule for
+   `secrets/pki/<node>.yaml` (the admins and the host), next to the
+   others. PR, merge. cert-manager issues the node's certificates.
 2. **Bring its certificates.** Run the export job
    ([pki.md](pki.md#export-job)) and merge its PR, which adds
    `secrets/pki/<node>.yaml`.
