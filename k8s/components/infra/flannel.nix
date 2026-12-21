@@ -53,7 +53,7 @@ let
           // {
             env = c.env ++ [ hostIPEnv ];
             # flanneld runs in the host network: its health port must not be
-            # the chart's 8081, which hosts/c4130/vllm uses.
+            # the chart's 8081, which hosts/c4130/vllm.nix uses.
             command = map (
               a: if a == "--healthz-port=8081" then "--healthz-port=${toString healthzPort}" else a
             ) c.command;
