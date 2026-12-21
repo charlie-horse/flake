@@ -70,15 +70,6 @@ creation_rules:
     key_groups:
       - age: [*admin_yubikey, *admin_backup]
   # One host each (sops.defaultSopsFile = secrets/<lowercase hostname>.yaml).
-  - path_regex: ^secrets/c4130\.yaml$
-    key_groups:
-      - age: [*admin_yubikey, *admin_backup, *c4130]
-  - path_regex: ^secrets/r440\.yaml$
-    key_groups:
-      - age: [*admin_yubikey, *admin_backup, *r440]
-  - path_regex: ^secrets/m2mini\.yaml$
-    key_groups:
-      - age: [*admin_yubikey, *admin_backup, *m2mini]
   - path_regex: ^secrets/famine\.yaml$
     key_groups:
       - age: [*admin_yubikey, *admin_backup]
