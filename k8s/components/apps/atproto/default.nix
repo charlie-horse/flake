@@ -13,7 +13,7 @@ in
 {
   imports = [
     ./tranquil-pds
-    ./tangled
+    ./tangled.nix
     ./atcr
   ];
 

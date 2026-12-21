@@ -19,7 +19,7 @@
 let
   settings = import ./settings.nix { inherit cluster; };
   inherit (settings) namespace parentRefs;
-  table = import ../public-routes.nix { inherit cluster; };
+  table = import ./public-routes.nix { inherit cluster; };
   gatewayGroup = "gateway.networking.k8s.io";
 
   backend = s: {

@@ -42,8 +42,8 @@ let
     "apps/open-terminal" = ./components/apps/open-terminal.nix;
     "apps/garage" = ./components/apps/garage;
     "apps/atproto" = ./components/apps/atproto;
-    "apps/tangled-spindle" = ./components/apps/tangled-spindle;
-    "apps/lldap" = ./components/apps/lldap;
+    "apps/tangled-spindle" = ./components/apps/tangled-spindle.nix;
+    "apps/lldap" = ./components/apps/lldap.nix;
     "apps/minecraft" = ./components/apps/minecraft;
     "apps/edge" = ./components/apps/edge;
     "apps/uptime-kuma" = ./components/apps/uptime-kuma;

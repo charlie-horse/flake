@@ -32,7 +32,7 @@ let
       inherit (cluster.${key}) host;
       inherit namespace name;
     };
-  garage = import ./garage/settings.nix;
+  garage = import ../garage/settings.nix;
   cacheAuth = "nix-cache-auth";
 in
 {

@@ -16,7 +16,7 @@
 }:
 let
   settings = import ./settings.nix { inherit cluster; };
-  table = import ../public-routes.nix { inherit cluster; };
+  table = import ./public-routes.nix { inherit cluster; };
   crds = import ../../infra/cert-manager/crds.nix {
     inherit
       pkgs

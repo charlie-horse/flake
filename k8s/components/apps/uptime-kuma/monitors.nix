@@ -5,7 +5,7 @@
 # Fields: AutoKuma's ENTITY_TYPES.md. A plain function, used by default.nix.
 { lib, cluster }:
 let
-  table = import ../public-routes.nix { inherit cluster; };
+  table = import ../edge/public-routes.nix { inherit cluster; };
   # Every public hostname of the route table, the Nix cache included.
   publicHosts = map (s: s.host) (lib.attrValues table.services) ++ [ table.binaryCache.host ];
   # The admin's handle, served by the edge's *.<handleDomain> route.
