@@ -65,7 +65,7 @@ in
       # applies the first value it finds; extraConfig precedes nixpkgs'
       # `Host *` block).
       (mkAfter ''
-        # Cluster nodes (modules/shared/ssh.nix): admin, the YubiKey's
+        # Cluster nodes (modules/programs/ssh.nix): admin, the YubiKey's
         # ssh:admin key from the agent, agent forwarded for sudo (docs/auth.md).
         Host ${concatStringsSep " " (concatMap nodeNames (attrNames cluster.nodes))}
           User admin
