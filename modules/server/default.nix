@@ -24,6 +24,9 @@
     # The ssh client (cluster Host block, known host keys), shared with the
     # desktops.
     ../shared/ssh.nix
+    # Neovim with the flake's config (custom.neovim.*, default off), shared
+    # with the desktops.
+    ../shared/neovim
   ];
 
   # No local ssh-agent: ssh and sudo (pam_rssh) must use the agent

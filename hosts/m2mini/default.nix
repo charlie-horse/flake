@@ -7,7 +7,6 @@
 {
   imports = [
     ./configuration.nix
-    ./neovim
     ./boot.nix
     ./nix.nix
     ./shell.nix

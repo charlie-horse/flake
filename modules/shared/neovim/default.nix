@@ -20,6 +20,12 @@ in
       type = lib.types.bool;
       default = false;
     };
+    # xclip on nvim's PATH, for the X11 clipboard. The desktops turn it on
+    # (modules/desktop/programs/neovim.nix).
+    xclip = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+    };
   };
   config = lib.mkIf config.custom.neovim.enable {
     environment.systemPackages = [
