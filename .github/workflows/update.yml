@@ -8,7 +8,9 @@
 # the pull request stays open and the failed run is the signal.
 #
 # GITHUB_TOKEN events trigger no workflows; dispatch is the exception. A
-# vllm-sm70 bump is flagged in the commit message and run summary.
+# dispatched run's check does not count for the pull request's required
+# check, so the job copies its result to a commit status of the same name.
+# A vllm-sm70 bump is flagged in the commit message and run summary.
 # Details: docs/ci.md#updateyml
 name: update
 
@@ -21,6 +23,7 @@ permissions:
   contents: write # push the branch, merge, delete the branch
   pull-requests: write # open the pull request
   actions: write # dispatch checks.yml and render.yml
+  statuses: write # report the required "nix flake check" status
 
 env:
   BRANCH: update/flake-lock
@@ -149,6 +152,11 @@ jobs:
             exit 1
           fi
           gh run watch "$id" --exit-status --interval 30 > /dev/null
+          # The required check the ruleset accepts (see the header).
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" \
+            -f state=success -f context="nix flake check" \
+            -f target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/$id" \
+            -f description="checks.yml run passed" > /dev/null
 
       - name: Merge and delete the branch
         if: steps.update.outputs.changed == 'true'

@@ -67,6 +67,10 @@ The render is the Kubernetes manifests the flake builds from `k8s/`; Flux
   `update/flake-lock` branch, which it merges itself once `nix flake check`
   passes. The repository setting "Allow GitHub Actions to create and
   approve pull requests" must be on.
+- A check from a dispatched run does not satisfy the ruleset's required
+  `nix flake check`. When the dispatched checks.yml run passes, the job
+  sets a commit status named `nix flake check` on the branch head, which
+  does. Keep that status name equal to the required check's name.
 - If `main` moves before the merge, the merge fails (the check must run on
   an up-to-date branch). The next run rebuilds the branch from `main`.
 - A failed run leaves the pull request open; the failed run is the signal.
