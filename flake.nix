@@ -33,7 +33,7 @@
     # Tracks the gated branch `latest` or a pinned rev. docs/hosts/c4130-vllm.md.
     vllm-sm70.url = "github:charlie-horse/vllm-sm70/711a198ff327d1b1dd0080420974b64e3379bd43";
     # The request manager page for vLLM (hosts/c4130/vllm.nix).
-    vllm-requests.url = "github:charlie-horse/vllm-requests/f353327c46107d11713e4985e43baa06c79f2416";
+    vllm-requests.url = "github:charlie-horse/vllm-requests/aa165432a8cb52585ac78a41a227e5b0ff13065f";
     vllm-requests.inputs.nixpkgs.follows = "nixpkgs";
 
     # m2mini's Asahi (Apple Silicon) support, pinned to a rev.

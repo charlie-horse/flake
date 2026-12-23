@@ -776,17 +776,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798043024,
+        "lastModified": 1798043243,
         "narHash": "sha256-aU9BMiLrVgHhGN8c1qdJkt1dcjgVBmX0CAKrNepNTBE=",
         "owner": "charlie-horse",
         "repo": "vllm-requests",
-        "rev": "f353327c46107d11713e4985e43baa06c79f2416",
+        "rev": "aa165432a8cb52585ac78a41a227e5b0ff13065f",
         "type": "github"
       },
       "original": {
         "owner": "charlie-horse",
         "repo": "vllm-requests",
-        "rev": "f353327c46107d11713e4985e43baa06c79f2416",
+        "rev": "aa165432a8cb52585ac78a41a227e5b0ff13065f",
         "type": "github"
       }
     },
