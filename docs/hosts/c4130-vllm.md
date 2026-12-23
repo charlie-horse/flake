@@ -110,6 +110,23 @@ curl -s 127.0.0.1:8001/v1/embeddings -H 'Content-Type: application/json' \
   -d '{"model":"bge-m3","input":"hello"}' | head -c 200
 ```
 
+## Request manager
+
+A page at `/admin/requests` on vLLM's port lists the running requests and
+cancels one. It comes from flake input `vllm-requests` (its NixOS module
+`services.vllm-requests`). Using the page: that repo's `docs/usage.md`.
+
+1. Get the admin token on a machine with the admin YubiKey:
+   `sops -d --extract '["vllm-requests-token"]' secrets/c4130.yaml`.
+2. Open `http://c4130:<vLLM port>/admin/requests` over the tailnet and
+   enter the token once.
+
+Rules:
+
+- The active model's `env.VLLM_PLUGINS` names `requests`; the module
+  refuses a switch to a model whose list doesn't.
+- Never paste the token into a chat, an issue or a PR.
+
 ## Bumping vllm-sm70
 
 `vllm-sm70.url` in `flake.nix` names the branch `latest` or one commit

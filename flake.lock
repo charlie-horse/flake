@@ -2,7 +2,7 @@
   "nodes": {
     "apple-silicon-m2mini": {
       "inputs": {
-        "flake-compat": "flake-compat_2",
+        "flake-compat": "flake-compat",
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -122,7 +122,7 @@
         "url": "https://tangled.org/isabelroses.com/fetch-tangled"
       }
     },
-    "flake-compat_2": {
+    "flake-compat": {
       "locked": {
         "lastModified": 1761640442,
         "narHash": "sha256-AtrEP6Jmdvrqiv4x2xa5mrtaIp3OEe8uBYCDZDS+hu8=",
@@ -137,7 +137,7 @@
         "type": "github"
       }
     },
-    "flake-compat_3": {
+    "flake-compat_2": {
       "flake": false,
       "locked": {
         "lastModified": 1751685974,
@@ -594,6 +594,7 @@
         "nixpkgs-unstable": "nixpkgs-unstable",
         "sops-nix": "sops-nix",
         "tangled": "tangled",
+        "vllm-requests": "vllm-requests",
         "vllm-sm70": "vllm-sm70"
       }
     },
@@ -682,7 +683,7 @@
       "inputs": {
         "fenix": "fenix",
         "fetch-tangled": "fetch-tangled",
-        "flake-compat": "flake-compat_3",
+        "flake-compat": "flake-compat_2",
         "gomod2nix": "gomod2nix",
         "hydrant": "hydrant",
         "hydrant-dev": "hydrant-dev",
@@ -765,6 +766,27 @@
       "original": {
         "owner": "pyproject-nix",
         "repo": "uv2nix",
+        "type": "github"
+      }
+    },
+    "vllm-requests": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798043243,
+        "narHash": "sha256-aU9BMiLrVgHhGN8c1qdJkt1dcjgVBmX0CAKrNepNTBE=",
+        "owner": "charlie-horse",
+        "repo": "vllm-requests",
+        "rev": "aa165432a8cb52585ac78a41a227e5b0ff13065f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "charlie-horse",
+        "repo": "vllm-requests",
+        "rev": "aa165432a8cb52585ac78a41a227e5b0ff13065f",
         "type": "github"
       }
     },

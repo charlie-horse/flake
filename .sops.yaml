@@ -71,6 +71,9 @@ creation_rules:
   - path_regex: ^secrets/famine\.yaml$
     key_groups:
       - age: [*admin_yubikey, *admin_backup]
+  - path_regex: ^secrets/c4130\.yaml$
+    key_groups:
+      - age: [*admin_yubikey, *admin_backup, *c4130]
   # Kubernetes secrets decrypted in-cluster by Flux (kustomize-controller's
   # sops decryption). Only the values under data/stringData are encrypted.
   # Layout enforced by k8s/render.nix: k8s/secrets/<namespace>/<name>.sops.yaml.
