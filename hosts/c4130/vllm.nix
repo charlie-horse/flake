@@ -89,7 +89,16 @@ in
 {
   imports = [
     inputs.vllm-sm70.nixosModules.vllm # also imports nixosModules.lmcache
+    inputs.vllm-requests.nixosModules.default
   ];
+
+  # Page at /admin/requests that lists and cancels running requests
+  # (docs/hosts/c4130-vllm.md#request-manager). The active model's
+  # VLLM_PLUGINS must name `requests`; the module refuses one that doesn't.
+  services.vllm-requests = {
+    enable = true;
+    tokenFile = config.sops.secrets.vllm-requests-token.path;
+  };
 
   services.vllm-sm70 = {
     enable = true;
@@ -97,13 +106,7 @@ in
     # on disk, so switching back (e.g. to "inkling-2-mini-uncensored") is
     # this one line.
     activeModel = "qwen4-35b-a3b-uncensored";
-    # Page at /admin/requests that lists and cancels running requests
-    # (docs/hosts/c4130-vllm.md#request-manager). Every Qwen4 entry's
-    # VLLM_PLUGINS names `requests`; the module refuses a model that doesn't.
-    requestManager = {
-      enable = true;
-      tokenFile = config.sops.secrets.vllm-requests-token.path;
-    };
+
     # Interfaces the API is open on. The API has no authentication.
     firewallInterfaces = [
       "eno1"

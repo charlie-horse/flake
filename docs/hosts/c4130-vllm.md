@@ -113,9 +113,8 @@ curl -s 127.0.0.1:8001/v1/embeddings -H 'Content-Type: application/json' \
 ## Request manager
 
 A page at `/admin/requests` on vLLM's port lists the running requests and
-cancels one. It comes from the vllm-requests plugin
-(`services.vllm-sm70.requestManager`). Using the page: that repo's
-`docs/usage.md`.
+cancels one. It comes from flake input `vllm-requests` (its NixOS module
+`services.vllm-requests`). Using the page: that repo's `docs/usage.md`.
 
 1. Get the admin token on a machine with the admin YubiKey:
    `sops -d --extract '["vllm-requests-token"]' secrets/c4130.yaml`.
@@ -124,9 +123,8 @@ cancels one. It comes from the vllm-requests plugin
 
 Rules:
 
-- Every model in `services.vllm-sm70.models` that can be active names
-  `requests` in its `env.VLLM_PLUGINS`; the module refuses a switch to one
-  that doesn't.
+- The active model's `env.VLLM_PLUGINS` names `requests`; the module
+  refuses a switch to a model whose list doesn't.
 - Never paste the token into a chat, an issue or a PR.
 
 ## Bumping vllm-sm70

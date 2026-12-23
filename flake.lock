@@ -594,6 +594,7 @@
         "nixpkgs-unstable": "nixpkgs-unstable",
         "sops-nix": "sops-nix",
         "tangled": "tangled",
+        "vllm-requests": "vllm-requests",
         "vllm-sm70": "vllm-sm70"
       }
     },
@@ -771,21 +772,21 @@
     "vllm-requests": {
       "inputs": {
         "nixpkgs": [
-          "vllm-sm70",
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1798042678,
-        "narHash": "sha256-c38/zCl61BpNjp2Zr/UJJb/FQDQMm+QH0c9q+ukRYOc=",
+        "lastModified": 1798043024,
+        "narHash": "sha256-aU9BMiLrVgHhGN8c1qdJkt1dcjgVBmX0CAKrNepNTBE=",
         "owner": "charlie-horse",
         "repo": "vllm-requests",
-        "rev": "e97b932d44b2e4cd5f4488e991cd6964b1a0b7dc",
+        "rev": "f353327c46107d11713e4985e43baa06c79f2416",
         "type": "github"
       },
       "original": {
         "owner": "charlie-horse",
         "repo": "vllm-requests",
+        "rev": "f353327c46107d11713e4985e43baa06c79f2416",
         "type": "github"
       }
     },
@@ -794,21 +795,20 @@
         "nixpkgs": "nixpkgs_3",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
-        "uv2nix": "uv2nix",
-        "vllm-requests": "vllm-requests"
+        "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1798042750,
-        "narHash": "sha256-iXRqJd9CDKpuldEgDvcynJF8dWp+AU9CnPaPG6bFE0I=",
+        "lastModified": 1797476538,
+        "narHash": "sha256-PJ49XOhOHKTifCN2DNnFUZDx8tBIO3NtefpErGaWQCw=",
         "owner": "charlie-horse",
         "repo": "vllm-sm70",
-        "rev": "486365d17ccd2d1f2461f5b8c1913af09d7ba311",
+        "rev": "711a198ff327d1b1dd0080420974b64e3379bd43",
         "type": "github"
       },
       "original": {
         "owner": "charlie-horse",
         "repo": "vllm-sm70",
-        "rev": "486365d17ccd2d1f2461f5b8c1913af09d7ba311",
+        "rev": "711a198ff327d1b1dd0080420974b64e3379bd43",
         "type": "github"
       }
     }
