@@ -1,7 +1,7 @@
 # Host values for the vLLM service. The modules, packages, models and the
 # Python environment live in vllm-sm70's flake (input `vllm-sm70`, nix/ there).
 # Docs: docs/hosts/c4130-vllm.md
-{ inputs, ... }:
+{ config, inputs, ... }:
 let
   dir = "/var/lib/vllm/models";
   qwen4 =
@@ -30,7 +30,7 @@ let
       env = {
         CUDA_DEVICE_ORDER = "PCI_BUS_ID";
         VLLM_SKIP_P2P_CHECK = "0";
-        VLLM_PLUGINS = "sm70,gguf";
+        VLLM_PLUGINS = "sm70,gguf,requests";
       };
       args = [
         "--tokenizer"
@@ -97,6 +97,13 @@ in
     # on disk, so switching back (e.g. to "inkling-2-mini-uncensored") is
     # this one line.
     activeModel = "qwen4-35b-a3b-uncensored";
+    # Page at /admin/requests that lists and cancels running requests
+    # (docs/hosts/c4130-vllm.md#request-manager). Every Qwen4 entry's
+    # VLLM_PLUGINS names `requests`; the module refuses a model that doesn't.
+    requestManager = {
+      enable = true;
+      tokenFile = config.sops.secrets.vllm-requests-token.path;
+    };
     # Interfaces the API is open on. The API has no authentication.
     firewallInterfaces = [
       "eno1"
@@ -148,6 +155,9 @@ in
       dflash = "${dir}/Qwen4-35B-A3B-Dflash2";
     };
   };
+
+  # Key of secrets/c4130.yaml; vllm.service reads it as a credential.
+  sops.secrets.vllm-requests-token = { };
 
   # Enabled by the active model's `lmcache` field.
   services.lmcache-sm70 = {
