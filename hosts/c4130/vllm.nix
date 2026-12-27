@@ -43,6 +43,11 @@ let
         "nvfp4"
         "--attention-config"
         ''{"indexer_kv_dtype":"nvfp4"}''
+        # While other requests run, a long prompt is read at most 2048
+        # tokens per step, so the others keep getting tokens between its
+        # steps. A prompt that runs alone still uses the whole batch.
+        "--long-prefill-token-threshold"
+        "2048"
         "--speculative-config"
         (builtins.toJSON (
           if dflash != null then
